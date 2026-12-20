@@ -23,6 +23,19 @@ with sync_playwright() as p:
     page.on('console', lambda message: violations.append(message.text) if 'Content Security Policy' in message.text else None)
     page.goto(origin + '/')
     expect(page.locator('#metric-briefs')).to_have_text('01')
+    # Loopback provides a secure context for the same browser verifier as HTTPS.
+    with page.expect_download() as signed:
+        page.locator('#export-brief').click()
+    original = Path(signed.value.path()).read_bytes()
+    page.locator('#verify-link').click()
+    page.locator('#check').click()
+    expect(page.locator('#verified')).to_contain_text('Signature verified')
+    for content, result in [(original.replace(b'4.2.1', b'4.2.2'), 'Could not verify'),
+                            (original, 'Signature verified')]:
+        page.locator('#proof-file').set_input_files({
+            'name': 'example.json', 'mimeType': 'application/json', 'buffer': content})
+        expect(page.locator('#verified')).to_contain_text(result)
+
     page.get_by_role('link', name='Open workspace', exact=True).click()
     expect(page.get_by_role('heading', name='Enter your evidence workspace.')).to_be_visible()
     page.locator('#access-file').set_input_files(access_file)

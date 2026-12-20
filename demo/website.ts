@@ -1,28 +1,44 @@
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { scenarios } from './fixtures'
 import { scenarioResult } from './scenarios'
-
-/** Explicit HTML slots avoid rewriting executable JavaScript during export. */
-export function renderWebsite(template: string, now: number): string {
-  const dataSlot = /<script\b(?=[^>]*\bid=["']demo-scenarios["'])[^>]*>[\s\S]*?<\/script>/g
-  const pilotLink = /<a\b(?=[^>]*\bdata-pilot-link\b)[^>]*>[\s\S]*?<\/a>/g
-  if (
-    [...template.matchAll(dataSlot)].length !== 1 ||
-    [...template.matchAll(pilotLink)].length !== 1
-  ) {
-    throw new Error('Website must contain exactly one scenario-data slot and one pilot link')
-  }
+import { bytes, payload } from '../intelligence/proof'
+export function inline(data: unknown) {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}
+export function demoData(now: number, local = false) {
   const outputs = Object.fromEntries(
-    scenarios.map((scenario) => [scenario, scenarioResult(scenario, now, true)])
+    scenarios.map((scenario) => [scenario, scenarioResult(scenario, now, !local)])
   )
-  const data = JSON.stringify(outputs).replace(/</g, '\\u003c')
+  // The ephemeral key is never persisted or included in the client bundle.
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+  const content = payload(outputs.correlated!.evidenceBriefs)
+  const proof = {
+    key: publicKey.export({ format: 'jwk' }).x!,
+    signature: sign(null, bytes(content), privateKey).toString('base64url'),
+  }
+  return { outputs, proof }
+}
+/** Only the synthetic policy-approved projection is eligible for static export. */
+export function renderWebsite(template: string, now: number, local = false) {
+  const dataSlot = /<script\b(?=[^>]*\bid=["']demo-scenarios["'])[^>]*>[\s\S]*?<\/script>/g
+  const proofSlot = /<script\b(?=[^>]*\bid=["']demo-proof["'])[^>]*>[\s\S]*?<\/script>/g
+  const pilotLink = /<a\b(?=[^>]*\bdata-pilot-link\b)[^>]*>[\s\S]*?<\/a\s*>/g
+  if ([dataSlot, proofSlot, pilotLink].some((slot) => [...template.matchAll(slot)].length !== 1))
+    throw Error('Website must contain exactly one scenario-data slot, proof slot and pilot link')
+  const { outputs, proof } = demoData(now, local)
   return template
     .replace(
-      dataSlot,
-      () => '<script id="demo-scenarios" type="application/json">' + data + '</script>'
+      pilotLink,
+      local
+        ? '<a href="/app" data-pilot-link>Open workspace</a>'
+        : '<a href="#architecture" data-pilot-link>How it works</a>'
     )
-    .replace(pilotLink, '<a href="#architecture" data-pilot-link>Local pilot status</a>')
     .replace(
-      'Synthetic local demonstration.',
-      'Offline synthetic demonstration. Evidence times are fixed samples; no live monitoring or requests are performed.'
+      proofSlot,
+      () => '<script id="demo-proof" type="application/json">' + inline(proof) + '</script>'
+    )
+    .replace(
+      dataSlot,
+      () => '<script id="demo-scenarios" type="application/json">' + inline(outputs) + '</script>'
     )
 }

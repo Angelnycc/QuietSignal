@@ -1,3 +1,5 @@
+import { prepareSite } from '../demo/site'
+import { renderWebsite } from '../demo/website'
 import { policy } from '../correlation/defaults'
 import { createHash } from 'node:crypto'
 import { correlate } from '../correlation/model'
@@ -6,6 +8,7 @@ import { fixture, scenarios, type Scenario } from '../demo/fixtures'
 import type { PilotApi } from './api'
 
 export function createLocalServer(state: { api: PilotApi }) {
+  let showcase: Promise<string> | undefined
   const origin = state.api.options.origin
   const port = Number(new URL(origin).port)
   const assets = new Map([
@@ -72,7 +75,9 @@ export function createLocalServer(state: { api: PilotApi }) {
         response = new Response('Method not allowed', { status: 405 })
       } else if (assets.has(url.pathname)) {
         const asset = assets.get(url.pathname)!
-        const body = await Bun.file(asset.file).text()
+        const body = asset.inline
+          ? await (showcase ??= prepareSite().then((page) => renderWebsite(page, Date.now(), true)))
+          : await Bun.file(asset.file).text()
         const hashes = asset.inline
           ? [...body.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)].map((match) => ({
               kind: match[1],
@@ -96,7 +101,7 @@ export function createLocalServer(state: { api: PilotApi }) {
               scripts +
               "; style-src 'self' " +
               styles +
-              "; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+              "; font-src data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
           },
         })
       } else if (url.pathname === '/health') {

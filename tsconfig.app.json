@@ -9,6 +9,13 @@
     "skipLibCheck": true,
     "lib": ["ESNext", "DOM"]
   },
-  "include": ["app/**/*.ts", "scripts/*.ts", "demo/**/*.ts", "tests/**/*.ts"],
+  "include": [
+    "app/**/*.ts",
+    "scripts/*.ts",
+    "demo/**/*.ts",
+    "tests/**/*.ts",
+    "intelligence/**/*.ts",
+    "web/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist", "tests/workflow.test.ts"]
 }

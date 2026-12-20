@@ -1,6 +1,12 @@
 # Validation evidence
 
-Validated in the Codex cloud workspace on 2026-10-16.
+## Website revision · December 19, 2026
+
+The local Bun suite passed 121 tests across seven files. App, workflow and test type checks, formatting, static export and both Chromium suites passed. New checks cover inventory paths and cycles, missing references, switching between three example businesses, file clearing, catalog filtering and rollback, signature validation, edited downloads and wrong keys. The exported page made zero external HTTP requests during the browser suite. A separate run opened the generated file directly in Chromium and verified its sample. The public catalog refresh also completed against the CISA mirror.
+
+The local pilot still uses disposable synthetic records. This revision does not establish a production multi-company deployment, independent company identities or native CRE execution. The earlier validation below describes its own revision.
+
+## October 16, 2026 baseline
 
 | Check | Outcome |
 | --- | --- |

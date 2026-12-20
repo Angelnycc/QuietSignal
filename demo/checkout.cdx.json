@@ -1,0 +1,35 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "checkout",
+      "name": "Checkout service",
+      "version": "3.1.0",
+      "purl": "pkg:generic/checkout@3.1.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "bridge",
+      "name": "Payment connector",
+      "version": "2.0.0",
+      "purl": "pkg:generic/payment-connector@2.0.0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "tool",
+      "name": "MaintenanceTool",
+      "version": "4.2.1",
+      "purl": "pkg:generic/maintenancetool@4.2.1"
+    }
+  ],
+  "dependencies": [
+    { "ref": "checkout", "dependsOn": ["bridge"] },
+    { "ref": "bridge", "dependsOn": ["tool"] },
+    { "ref": "tool", "dependsOn": [] }
+  ]
+}

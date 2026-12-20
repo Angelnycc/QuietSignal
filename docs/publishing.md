@@ -2,9 +2,13 @@
 
 The user-provided repository is https://github.com/Angelnycc/QuietSignal.git. It is public and Git/API access was verified on 2026-10-16. Publish only to this repository. Do not use or modify sports-settlement-oracle.
 
-The tested source belongs on main. The generated, self-contained dist/index.html belongs on the separate gh-pages branch together with .nojekyll. Only fictional approved outputs are embedded in that website; no raw roster, event records, private access/collector files or backend state should be deployed. The static website contains five interactive scenarios, approved evidence downloads, selective-sharing walkthrough, FAQ and mobile navigation. It does not host the authenticated persistent backend or real monitoring.
+The tested source belongs on main. The generated, self-contained dist/index.html belongs on the separate gh-pages branch together with .nojekyll. Only approved fictional examples and a dated public catalog are embedded in that website; no raw roster, event records, private access/collector files or backend state should be deployed. The static website contains five interactive scenarios, approved evidence downloads, selective-sharing walkthrough, FAQ and mobile navigation. It does not host the authenticated persistent backend or real monitoring.
 
 For GitHub Pages, the repository owner can select Settings → Pages → Deploy from a branch → gh-pages → / (root) → Save. The expected address is https://angelnycc.github.io/QuietSignal/ after a successful build. Do not describe it as live before Pages activation and successful deployment are verified. If the GitHub integration cannot enable Pages (HTTP 403), prepare and push the branch, then request only that account setting. No CRE API key or personal token is needed in chat.
+
+## Review the current version
+
+Follow [the website guide](website.md) to build an offline review copy. Public data refreshes run only during the configured Netlify build or when explicitly invoked. The sample verification key changes between builds. Publish the single generated HTML from a clean build and exclude test screenshots, source inventory files and local state.
 
 ## Confirmed deployment
 
@@ -30,7 +34,7 @@ automation is separately authorized, updates to its branch remain a release step
 To keep the existing Netlify project synchronized, link **that existing project**
 to `Angelnycc/QuietSignal`, select `main`, and use the committed `netlify.toml`:
 
-- Build command: `bun install --frozen-lockfile && bun run build:web`
+- Build command from netlify.toml is `bun install --frozen-lockfile && (bun run refresh:public || echo "Using the dated public catalog") && bun run build:web`
 - Publish directory: `dist`
 - Base directory: repository root (empty)
 

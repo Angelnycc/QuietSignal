@@ -61,6 +61,66 @@ with sync_playwright() as playwright:
         assert withheld not in json.dumps(exported)
         assert withheld not in document.read_text()
 
+    # A named component in a local file can be traced without ever releasing it.
+    page.locator('#forward').click()
+    assert page.locator('#figure-num').inner_text() == '02'
+    page.locator('#back').click()
+    page.locator('#trace-sample').click()
+    page.locator('#result li').last.wait_for()
+    assert 'Payment connector' in page.locator('#result').inner_text()
+    for name, expected in [('Hospital', 'Staff scheduling portal'), ('Web3', 'Wallet service'), ('Online store', 'Checkout service')]:
+        page.get_by_role('button', name=name, exact=True).click()
+        assert expected in page.locator('#result').inner_text()
+    page.locator('#try-id').click()
+    assert page.locator('#package').is_visible()
+    inventory = json.loads((project / 'demo/checkout.cdx.json').read_text())
+    sentinel = 'private-name<img src="https://invalid.example/sentinel">'
+    inventory['components'][1]['name'] = sentinel
+    published = json.loads(page.locator('#public-data').text_content())
+    known_id = published['rows'][0][0]
+    inventory['vulnerabilities'] = [{'id': known_id, 'analysis': {'state': 'resolved'}}]
+    page.locator('#inventory-file').set_input_files({
+        'name': 'inventory.json', 'mimeType': 'application/json',
+        'buffer': json.dumps(inventory).encode()})
+    page.locator('#component').select_option(inventory['components'][1]['purl'])
+    assert sentinel in page.locator('#result').inner_text()
+    assert not page.locator('#result img').count()
+    assert known_id in page.locator('#overlap').inner_text()
+    assert 'private-name' not in page.url
+    page.locator('#package').fill('pkg:generic/maintenancetool@9.0.0')
+    page.locator('#trace').click()
+    assert 'No exact match' in page.locator('#result').inner_text()
+    page.locator('.toolnav [href="#dashboard"]').click()
+    with page.expect_download() as proof:
+        page.locator('#export-brief').click()
+    assert json.loads(Path(proof.value.path()).read_text()) == exported
+    page.locator('.toolnav [href="#inventory"]').click()
+    page.locator('#clear').click()
+    assert 'private-name' not in page.content()
+    assert page.locator('#package').input_value() == ''
+    page.locator('#inventory-file').set_input_files({
+        'name': 'bad.json', 'mimeType': 'application/json', 'buffer': b'{"broken":"private-name"'})
+    page.get_by_text('Cannot read this inventory.', exact=False).wait_for()
+    assert page.locator('#trace').is_disabled()
+    page.locator('.toolnav [href="#suppliers"]').click()
+    page.locator('#next').click()
+    assert page.locator('#page').inner_text().startswith('8')
+    page.locator('#filter').fill(known_id)
+    assert known_id in page.locator('#list').inner_text()
+    page.locator('#list button').first.click()
+    page.locator('#only').click()
+    assert page.locator('#only').inner_text() == 'Watchlist (1)'
+    page.locator('#filter').fill('not-a-real-record')
+    assert page.locator('#page').inner_text() == '0 results'
+    page.locator('#filter').fill('')
+    page.locator('#only').click()
+    for width in [360, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 1000})
+        for tab in ['inventory', 'suppliers', 'verify', 'dashboard']:
+            page.locator('.toolnav [href="#' + tab + '"]').click()
+            page.locator('#' + tab).wait_for()
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), (width, tab)
+
     page.get_by_role('tab', name='What stays out').click()
     assert page.locator('#withheld-panel').is_visible()
     page.get_by_role('tab', name='What stays out').press('ArrowLeft')
@@ -92,4 +152,4 @@ with sync_playwright() as playwright:
     assert not errors, errors
     assert not [url for url in requests if url.startswith(('http:', 'https:'))], requests
     browser.close()
-print('Website checks passed: five scenarios, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, and zero external network requests.')
+print('Website checks passed: five scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, and zero external network requests.')

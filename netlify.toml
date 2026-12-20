@@ -1,5 +1,5 @@
 [build]
-  command = "bun install --frozen-lockfile && bun run build:web"
+  command = 'bun install --frozen-lockfile && (bun run refresh:public || echo "Using the dated public catalog") && bun run build:web'
   publish = "dist"
 
 [build.environment]

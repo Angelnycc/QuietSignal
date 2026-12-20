@@ -18,3 +18,4 @@ skills-lock.json
 *.key
 *-access.json
 .venv/
+.quietsignal-public/
