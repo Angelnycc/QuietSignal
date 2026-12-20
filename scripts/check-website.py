@@ -41,10 +41,31 @@ with sync_playwright() as playwright:
     assert 'three companies' in page.locator('#architecture').inner_text()
     assert 'create a brief' in page.locator('#architecture').inner_text()
     assert 'Three companies reported' in page.locator('#explanation').inner_text()
-    for label, reason in [('50 alerts at one store', 'one company'), ('A new cloud address', 'no company'), ('Reports arrive late', '30 minutes'), ('A partner leaves', 'two current members')]:
+    def check_events(cloud=False):
+        rows = page.locator('#observations li')
+        assert page.locator('#observations').is_visible()
+        assert rows.locator('strong').all_inner_texts() == ['Software update', 'New connection', 'Program launch']
+        assert all(rows.locator('span').all_inner_texts())
+        assert page.locator('#observations .unreported').count() == (2 if cloud else 0)
+        assert 'all three steps' not in page.locator('#case-report').inner_text().lower()
+        if cloud:
+            assert 'No company reported installing an update' in rows.nth(0).inner_text()
+            assert 'same new address' in rows.nth(1).inner_text()
+            assert 'No company reported the tool starting an unexpected program' in rows.nth(2).inner_text()
+            assert '10 minutes' in page.locator('#explanation').inner_text()
+    check_events()
+    assert page.locator('#brief-version').inner_text() == 'MaintenanceTool 4.2.1'
+    assert '30 minutes' in page.locator('#explanation').inner_text()
+    assert '10 minutes' in page.locator('#explanation').inner_text()
+    for label, reason in [('50 alerts at one store', 'one company'), ('A new cloud address', 'only event'), ('Reports arrive late', '30 minutes'), ('A partner leaves', 'two current members')]:
         page.get_by_role('button', name=label, exact=True).click()
         page.get_by_text('What to do next', exact=True).wait_for()
         assert reason in page.locator('#explanation').inner_text()
+        check_events(label == 'A new cloud address')
+        assert page.locator('#destination').text_content() == ''
+        assert page.locator('#brief-version').text_content() == ''
+        assert label in page.locator('#proof-reason').text_content()
+        assert page.locator('#version-pair').get_attribute('hidden') is not None
         assert page.locator('#case-action').inner_text()
         page.locator('#real-world summary').click()
         assert page.locator('#reference-link').get_attribute('href').startswith('https://')
@@ -52,6 +73,11 @@ with sync_playwright() as playwright:
         assert page.get_by_role('heading', name='Why there is no brief', exact=True).is_visible()
         assert page.locator('#export-brief').is_disabled()
         assert page.locator('#metric-briefs').inner_text() == '0'
+    page.evaluate("window.location.hash = 'cloud-address'")
+    page.locator('#cloud-address[aria-pressed=true]').wait_for()
+    check_events(True)
+    assert '4 minutes' in page.locator('.time-example').inner_text()
+    assert '13 minutes' in page.locator('.time-example').inner_text()
     # Disclosure controls withhold both the visible brief and downloadable data.
     page.get_by_role('button', name='Reset demo').click()
     for control in ['consent', 'recipient']:
@@ -60,6 +86,11 @@ with sync_playwright() as playwright:
         assert page.locator('#metric-briefs').inner_text() == '0'
         assert page.locator('#headline').inner_text() == 'Sharing is off'
         assert page.locator('#real-world').is_hidden()
+        assert page.locator('#observations').is_hidden()
+        assert not any(page.locator('#observations li span').all_text_contents())
+        assert page.locator('#version-pair').get_attribute('hidden') is not None
+        label = page.locator('#' + control).locator('..').inner_text()
+        assert label in page.locator('#case-action').inner_text()
         assert page.locator('#edited').is_disabled()
         assert page.locator('#destination').text_content() == ''
         page.locator('#' + control).check()
@@ -82,11 +113,16 @@ with sync_playwright() as playwright:
     page.locator('#trace-sample').click()
     page.locator('#result li').last.wait_for()
     assert 'Payment connector' in page.locator('#result').inner_text()
+    assert '10 minutes' in page.locator('#result').inner_text()
     for name, expected in [('Hospital', 'Staff scheduling portal'), ('Digital wallet', 'Wallet service'), ('Online store', 'Checkout service')]:
         page.get_by_role('button', name=name, exact=True).click()
         assert expected in page.locator('#result').inner_text()
     page.locator('#try-id').click()
     assert page.locator('#package').is_visible()
+    assert '4.2.2' in page.locator('#package-help').inner_text()
+    page.locator('#package').fill('pkg:generic/maintenancetool@4.2.2')
+    page.locator('#trace').click()
+    assert 'No exact match' in page.locator('#result').inner_text()
     inventory = json.loads((project / 'demo/checkout.cdx.json').read_text())
     sentinel = 'private-name<img src="https://invalid.example/sentinel">'
     inventory['components'][1]['name'] = sentinel
@@ -122,6 +158,7 @@ with sync_playwright() as playwright:
     page.locator('#filter').fill(known_id)
     assert known_id in page.locator('#list').inner_text()
     page.locator('#list button').first.click()
+    assert 'Added all entries' in page.locator('#watch-feedback').inner_text()
     page.locator('#only').click()
     assert page.locator('#only').inner_text() == 'Show all suppliers'
     assert page.locator('#only').get_attribute('aria-pressed') == 'true'
@@ -134,6 +171,9 @@ with sync_playwright() as playwright:
     assert page.locator('#filter').input_value() == 'Cisco'
     page.locator('#all-rows').click()
     assert page.locator('#filter').input_value() == ''
+    page.locator('.toolnav [href="#verify"]').click()
+    assert page.locator('#version-pair b').all_inner_texts() == ['4.2.1', '4.2.2']
+    assert page.locator('#version-pair mark').inner_text() == '2'
     for width in [320, 360, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
         for tab in ['inventory', 'suppliers', 'verify', 'dashboard']:

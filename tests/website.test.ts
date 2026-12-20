@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { examples } from '../web/cases'
+import { scenarios, fixture } from '../demo/fixtures'
+import { policy } from '../correlation/defaults'
 import { renderWebsite } from '../demo/website'
 
 const now = 1_800_000_000_000
@@ -32,4 +35,31 @@ describe('standalone website data boundary', () => {
       renderWebsite(template + '<script id="demo-scenarios">null</script>', now)
     ).toThrow('exactly one')
   })
+})
+
+test('the case walkthroughs explain the same observations and limits as the demo', () => {
+  expect(examples.map(({ id }) => id)).toEqual([...scenarios])
+  expect(policy).toMatchObject({
+    minimumOrganizations: 3,
+    minimumSequenceOrganizations: 2,
+    windowMs: 30 * 60_000,
+    maxSequenceSpanMs: 10 * 60_000,
+  })
+  for (const example of examples) {
+    const { observations } = fixture(example.id, now)
+    const [update, connection, launch] = example.observations
+    expect(connection.length).toBeGreaterThan(0)
+    for (const event of observations) {
+      expect(event.softwareVersion).toBe('4.2.1')
+      expect(Boolean(update)).toBe(event.kind === 'post-update-process-chain')
+      expect(Boolean(launch)).toBe(event.kind === 'post-update-process-chain')
+      if (event.kind === 'post-update-process-chain') {
+        expect(event.connectionAtMs - event.updateAtMs).toBe(60_000)
+        expect(event.childProcessAtMs - event.connectionAtMs).toBe(60_000)
+        if (example.id === 'expired') {
+          expect((now - event.childProcessAtMs) / 60_000).toBe(33)
+        }
+      }
+    }
+  }
 })

@@ -49,8 +49,9 @@
           <div class="kicker eyebrow">Shared software warnings</div>
           <h1>Spot shared threats.<br /><em>Keep logs private.</em></h1>
           <p>
-            A suspicious update can reach several companies at once. See how they can warn each
-            other and check their own apps while keeping their security logs private.
+            Your software updates, contacts a new internet address and starts an unexpected program.
+            Is it just you? QuietSignal helps companies spot the same warning signs without sharing
+            their full security logs.
           </p>
           <div class="actions">
             <a class="btn hot" href="#dashboard">Explore a warning <i data-icon="down"></i></a>
@@ -64,13 +65,15 @@
               height="900"
               id="relief"
               role="img"
-              aria-label="Three example companies report a matching signal across a landscape of separate observations"
+              aria-label="Each peak represents one company that installed the update."
             ></canvas>
             <span class="atlas-label">Fig. <b id="figure-num">01</b> / 03</span>
           </div>
           <figcaption>
             <b class="beacon"></b
-            ><span id="caption" aria-live="polite">Three companies notice the same change.</span>
+            ><span id="caption" aria-live="polite"
+              >Three companies install the same software update.</span
+            >
             <div class="arrows">
               <button id="back" aria-label="Previous illustration"><i data-icon="left"></i></button
               ><button id="forward" aria-label="Next illustration">
@@ -86,19 +89,19 @@
           <nav class="toolnav" aria-label="Tools">
             <a href="#dashboard"
               ><i data-icon="wave"></i
-              ><span>Network demo<small>See why a report is shared</small></span></a
+              ><span>Network demo<small>See when teams get a warning</small></span></a
             >
             <a href="#inventory"
               ><i data-icon="tree"></i
-              ><span>Check exposure<small>Trace software to an app</small></span></a
+              ><span>Check exposure<small>Find which app uses a version</small></span></a
             >
             <a href="#suppliers"
               ><i data-icon="radar"></i
-              ><span>Supplier watch<small>Look up known software flaws</small></span></a
+              ><span>Supplier watch<small>Find flaws used in real attacks</small></span></a
             >
             <a href="#verify"
               ><i data-icon="seal"></i
-              ><span>Verify evidence<small>Check a report for changes</small></span></a
+              ><span>Verify evidence<small>Check if a report was edited</small></span></a
             >
             <a class="desk-brand" href="#top">QuietSignal ↑</a>
           </nav>
@@ -108,8 +111,9 @@
                 <div class="kicker light">Interactive demo · 5 fictional cases</div>
                 <h2>When should companies warn each other?</h2>
                 <p class="guide">
-                  Choose a case to see what happened and whether QuietSignal shares a short report,
-                  called a brief. Try the switches to see how permission changes the result.
+                  A brief is a short warning that tells your team which software, address and time
+                  period to check. Choose a case to see why QuietSignal shares a brief or holds it
+                  back.
                 </p>
               </div>
               <button class="reset" id="reset"><i data-icon="undo"></i>Reset demo</button>
@@ -121,56 +125,83 @@
                 <fieldset>
                   <legend class="kicker">Sharing rules</legend>
                   <label
-                    >Companies agree to share<input type="checkbox" id="consent" checked
+                    >Companies allow sharing<input type="checkbox" id="consent" checked
                   /></label>
                   <label
-                    >Your team has access<input type="checkbox" id="recipient" checked
+                    >Your team can receive briefs<input type="checkbox" id="recipient" checked
                   /></label>
                 </fieldset>
+                <section class="rule-card" aria-label="When a brief can be shared">
+                  <h3>What qualifies for a brief?</h3>
+                  <p>
+                    <strong>Across companies</strong> In the last 30 minutes, at least
+                    <b id="metric-members">3</b> member companies must report the same version of
+                    the same software contacting the same new address.
+                  </p>
+                  <p>
+                    <strong>Within each company</strong> At least two of those companies must see
+                    the software update, contact that address and then start an unexpected program.
+                    At each company, the program must start within 10 minutes of the update.
+                  </p>
+                  <p>
+                    <strong>Before sharing</strong> Only current members who agree to share count.
+                    Your team also needs permission to receive the brief.
+                  </p>
+                </section>
               </aside>
               <div class="sheet" id="case-report" aria-live="polite">
                 <div class="bar">
-                  <span class="kicker tag" id="verdict">Review suggested</span
+                  <span class="kicker tag" id="verdict"
+                    ><span id="metric-briefs">1</span
+                    ><span id="brief-count">brief shared</span></span
                   ><span class="kicker" id="case-label">Case 01</span>
                 </div>
                 <h3 id="headline"></h3>
                 <p id="story"></p>
+                <section id="observations" aria-labelledby="observed-heading">
+                  <h4 id="observed-heading">What the companies reported</h4>
+                  <ol class="sequence">
+                    <li>
+                      <strong><i data-icon="box"></i>Software update</strong><span></span>
+                    </li>
+                    <li>
+                      <strong><i data-icon="globe"></i>New connection</strong><span></span>
+                    </li>
+                    <li>
+                      <strong><i data-icon="branch"></i>Program launch</strong><span></span>
+                    </li>
+                  </ol>
+                </section>
                 <div class="decision">
                   <h4 id="decision-title"></h4>
                   <p id="explanation"></p>
                 </div>
-                <div class="tally" id="tally" aria-label="Sharing requirements">
-                  <div><b id="metric-members">3</b> companies must match</div>
-                  <div><b>2</b> must see all three steps</div>
-                  <div><b id="metric-briefs">1</b> <span id="brief-count">brief shared</span></div>
-                </div>
                 <div id="released">
                   <h4>What the brief tells your team</h4>
-                  <div class="sequence">
-                    <div><i data-icon="box"></i>Update installed</div>
-                    <i data-icon="arrow"></i>
-                    <div><i data-icon="globe"></i>New address contacted</div>
-                    <i data-icon="arrow"></i>
-                    <div><i data-icon="branch"></i>Unexpected program starts</div>
-                  </div>
-                  <p class="target">Check your own logs for <code id="destination"></code></p>
+                  <p class="target">
+                    Look for <strong id="brief-version"></strong> in your software list. If you use
+                    it, check whether it connected to <code id="destination"></code> after updating
+                    and then started an unexpected program.
+                  </p>
                   <div class="actionbox">
                     <i data-icon="tree"></i>
                     <div>
-                      <strong>Could this affect checkout?</strong>
-                      <p>See which part of a sample store uses the update.</p>
+                      <strong>Does the store use MaintenanceTool?</strong>
+                      <p>See how a payment connector brings the tool into checkout.</p>
                     </div>
                     <button class="btn" id="trace-sample">
-                      Trace it <i data-icon="arrow"></i>
+                      Check exposure <i data-icon="arrow"></i>
                     </button>
                   </div>
                   <details class="details">
                     <summary>Report times and verification key</summary>
                     <dl id="fields"></dl>
                     <p>
-                      These times belong to the example. The search covers a wider period to hide
-                      exact event times. Save this public key separately if you want to check the
-                      signed file later.
+                      The 30-minute rule decides which events count. For privacy, the brief rounds
+                      the search times outward to the nearest 15 minutes, so the range above can be
+                      longer. Times use the world clock (UTC). The expired example stays available
+                      for practice. Save the public key separately so you can check your download
+                      after the site updates.
                     </p>
                     <code class="keybox" id="receipt-key"></code>
                   </details>
@@ -180,7 +211,7 @@
                   <p id="case-action"></p>
                 </div>
                 <details class="details context" id="real-world">
-                  <summary>How this happens in the real world</summary>
+                  <summary>What inspired this case?</summary>
                   <p id="reference-note"></p>
                   <a id="reference-link" target="_blank" rel="noreferrer"></a>
                 </details>
@@ -188,7 +219,7 @@
                   <button id="export-brief" class="textbtn">
                     <i data-icon="download"></i>Download signed brief</button
                   ><a href="#verify" id="verify-link"
-                    >Check this brief <i data-icon="external"></i
+                    >Verify this brief <i data-icon="external"></i
                   ></a>
                 </div>
               </div>
@@ -200,18 +231,19 @@
                 <div class="kicker light">Private check · Files stay in your browser</div>
                 <h2>Which app uses this software?</h2>
                 <p class="guide">
-                  Start with a sample or choose your own list of software. Follow the links from an
-                  app to the part it uses, even when another component sits in between.
+                  An app can use software you never installed directly. In the store example,
+                  checkout uses a payment connector that includes MaintenanceTool 4.2.1. Follow that
+                  path or check a file from your own team.
                 </p>
               </div>
               <button id="clear" class="reset"><i data-icon="undo"></i>Clear file</button>
             </div>
             <div class="casebook">
               <aside class="rail">
-                <h3>Choose a business</h3>
+                <h3>Explore a sample app</h3>
                 <p>
-                  Switch between a store, a hospital and a digital wallet to see what each team
-                  would check first.
+                  Choose Online store, Hospital or Digital wallet in the example. Each uses
+                  MaintenanceTool 4.2.1 for a different part of its service.
                 </p>
                 <button class="btn hot" id="sample">
                   Use sample inventory <i data-icon="arrow"></i>
@@ -219,15 +251,15 @@
                 <div class="divider"></div>
                 <h3>Check your own software</h3>
                 <p>
-                  Ask your software team for a list of the parts in your app. Choose a trusted
-                  CycloneDX file in JSON format, version 1.4–1.7, up to 5 MB. Leave out logs and
-                  passwords.
+                  Your team can export a list of the parts in an app, called a software bill of
+                  materials. Choose a CycloneDX list (version 1.4–1.7) saved as a JSON file up to 5
+                  MB. Leave out logs and passwords.
                 </p>
                 <button id="choose" class="btn pale"><i data-icon="file"></i>Choose file</button
                 ><input type="file" hidden id="inventory-file" accept=".json,application/json" />
                 <p class="small">
-                  <i data-icon="lock"></i> This page reads the file in your browser. Clear it when
-                  you finish.
+                  <i data-icon="lock"></i> The file stays in your browser. Clear file removes the
+                  list and results from this page.
                 </p>
               </aside>
               <div class="sheet" id="inventory-panel">
@@ -244,7 +276,11 @@
                     <label class="input-label" for="component">Choose a component</label
                     ><select id="component"></select>
                   </div>
-                  <label class="input-label" for="package">Package code and version</label>
+                  <label class="input-label" for="package">Exact package and version</label>
+                  <p class="input-help" id="package-help">
+                    A package code identifies one software component. The part after @ is its
+                    version.
+                  </p>
                   <div class="search">
                     <input
                       type="text"
@@ -252,11 +288,12 @@
                       autocapitalize="off"
                       spellcheck="false"
                       id="package"
+                      aria-describedby="package-help"
                       list="packages"
                       placeholder="pkg:npm/example@1.2.3"
                       maxlength="1024"
                     /><datalist id="packages"></datalist>
-                    <button class="btn" id="trace" disabled>Find path</button>
+                    <button class="btn" id="trace" disabled>Trace to app</button>
                   </div>
                 </div>
                 <div id="result" role="status"></div>
@@ -272,11 +309,10 @@
             <div class="titleline">
               <div>
                 <div class="kicker light">Public records · Dated edition</div>
-                <h2>Has anyone exploited this software flaw?</h2>
+                <h2>Which software flaws have attackers used?</h2>
                 <p class="guide">
-                  Search for a supplier or product to find flaws attackers have used. Star a
-                  supplier to see its entries together. Your list clears when you reload or close
-                  this page.
+                  Search for software your team uses. Open a flaw’s record to check which versions
+                  it affects, then compare them with the version you have installed.
                 </p>
               </div>
               <a
@@ -292,9 +328,9 @@
                 <span class="kicker tag" id="edition"></span><span id="count" class="kicker"></span>
               </div>
               <p>
-                These records come from the U.S. Cybersecurity and Infrastructure Security Agency
-                (CISA). Each CVE number identifies one software flaw. Open the number to check which
-                versions the warning covers, then compare them with yours.
+                The U.S. Cybersecurity and Infrastructure Security Agency (CISA) lists flaws used in
+                real attacks. Each CVE number is a public identifier for one flaw. The date in each
+                row is when CISA added it to the catalog.
               </p>
               <div class="search">
                 <input
@@ -313,9 +349,14 @@
                 ><button data-supplier="Cisco">Cisco</button
                 ><button data-supplier="Apple">Apple</button><button id="all-rows">Show all</button>
               </div>
+              <p class="watch-help">
+                Star a supplier to include all its products in your watchlist. The list lasts until
+                you reload or close the page. It won’t send you alerts.
+              </p>
+              <span id="watch-feedback" role="status"></span>
               <div class="column-guide" aria-hidden="true">
-                <span>Save</span><span>Supplier and product</span><span>Flaw record</span
-                ><span>Added to list</span>
+                <span>Star</span><span>Supplier and product</span><span>Open CVE record</span
+                ><span>Added by CISA</span>
               </div>
               <div id="list" aria-label="Public vulnerabilities"></div>
               <div class="bar pager">
@@ -327,14 +368,15 @@
                 </div>
               </div>
               <details class="details">
-                <summary>What does a match mean?</summary>
+                <summary>Does a listing mean my version is affected?</summary>
                 <p>
-                  A match tells you a product has a known flaw. Your version may already be fixed.
-                  Check the supplier’s guidance and your installed version. An empty search can also
-                  mean the flaw is missing from this catalog.
+                  A supplier can have dozens of products. Check the product name first. Then open
+                  the CVE record and compare the affected versions with yours. Your team may already
+                  have installed a fix. An empty search means this edition has no matching entry, so
+                  check the supplier’s own notices too.
                 </p>
                 <p>
-                  This page shows the edition dated above. It does not send alerts. Developers can
+                  The catalog on this page stays the same until the site updates. Developers can
                   <a
                     href="https://github.com/Angelnycc/QuietSignal/blob/main/docs/website.md"
                     rel="noreferrer"
@@ -349,44 +391,53 @@
             <div class="titleline">
               <div>
                 <div class="kicker light">Private check · Signed examples</div>
-                <h2>Has anyone changed the report?</h2>
+                <h2>Has the signed report changed?</h2>
                 <p class="guide">
-                  Check a report’s digital signature to see whether it still matches the signed
-                  original. Try the sample, compare an edited copy or choose a signed brief you
-                  downloaded.
+                  A digital signature lets you check whether someone edited a brief after it was
+                  signed. Compare two versions of the fictional MaintenanceTool warning, or check a
+                  file you downloaded.
                 </p>
               </div>
             </div>
             <div class="casebook">
               <aside class="rail">
-                <h3>Try changing one number</h3>
+                <h3>Why one digit matters</h3>
                 <p>
-                  First check the original report for version 4.2.1. Then test a copy where we
-                  changed the version to 4.2.2. That one edit should make the check fail.
+                  A warning about version 4.2.1 could send your team looking at the wrong machines
+                  if someone changed it to 4.2.2. Check the original, then try the edited copy.
                 </p>
                 <p>
-                  A valid signature tells you the signed content is intact when you trust the key.
-                  You still need to investigate the event.
+                  The signature tells you if the signed details changed. To find out whether
+                  MaintenanceTool contacted the address in the brief, check your own connection
+                  logs.
                 </p>
                 <a class="reset" href="#dashboard">Back to the demo <i data-icon="arrow"></i></a>
               </aside>
               <div class="sheet">
                 <span class="kicker tag" id="verify-label">Example report · MaintenanceTool</span>
-                <h3 id="compare-title">Compare the two copies</h3>
+                <h3 id="compare-title">Which copy passes the check?</h3>
+                <div id="version-pair" aria-label="Version numbers in the two copies">
+                  <div>Signed original <b>4.2.1</b></div>
+                  <i data-icon="arrow"></i>
+                  <div>
+                    Edited copy <b>4.2.<mark>2</mark></b>
+                  </div>
+                </div>
                 <div class="actions" id="proof-buttons">
                   <button class="btn" id="check">Check original <i data-icon="seal"></i></button>
                   <button class="btn outline" id="edited">Test edited copy</button>
                 </div>
                 <p id="proof-note" hidden>
-                  The example is hidden by your demo settings.
-                  <a href="#dashboard">Return to the demo</a> and choose Reset demo to use it again.
+                  <span id="proof-reason"></span>
+                  <a href="#dashboard">Open Network demo</a> and choose Reset demo to restore the
+                  signed example. You can still check a file you already downloaded.
                 </p>
                 <div id="verified" role="status"></div>
                 <div class="check-own">
-                  <h4>Have a downloaded brief?</h4>
+                  <h4>Check your downloaded brief</h4>
                   <p>
-                    Choose the original QuietSignal JSON file. Your browser checks it here without
-                    uploading it.
+                    Choose the .json file saved by Download signed brief in Network demo. Your
+                    browser checks the file without uploading it.
                   </p>
                   <button class="btn outline" id="load-proof">
                     <i data-icon="file"></i>Choose signed file
@@ -395,9 +446,10 @@
                   <details class="details">
                     <summary>Which verification key should I use?</summary>
                     <p>
-                      A public key is a code that lets you check a digital signature. This page
-                      includes the key for this edition. For an older download, use the key you
-                      saved separately from a trusted source.
+                      A public key is the code your browser uses to check the signature. This demo
+                      uses a new key each time the site is published. If you downloaded the brief
+                      earlier or from a different copy of the site, paste the key you saved from
+                      that trusted page. Check the file again after changing the key.
                     </p>
                     <label class="input-label" for="key">Public key for checking a file</label
                     ><input
@@ -417,45 +469,66 @@
       </section>
       <section class="wrap learn" id="architecture">
         <div class="kicker eyebrow">How it works</div>
-        <h2>How a warning becomes a brief.</h2>
+        <h2>When does QuietSignal create a brief?</h2>
+        <p class="rule-lead">
+          A brief is a short warning for teams that use the same software. QuietSignal checks what
+          happened at each company, how recently it happened and who agreed to share.
+        </p>
         <div class="steps">
           <div>
-            <span>01</span>
-            <h3>What changed?</h3>
+            <span>30 minutes</span>
+            <h3>Do the reports agree?</h3>
             <p>
-              A company reports the software version, the new address it contacted and whether an
-              unexpected program started. The company keeps its full logs.
+              To create a brief, QuietSignal needs at least three companies to report the same
+              software version contacting the same new internet address in the last 30 minutes.
+              Fifty alerts from one company count as one company.
             </p>
           </div>
           <div>
-            <span>02</span>
-            <h3>Who else saw it?</h3>
+            <span>10 minutes</span>
+            <h3>What happened after the update?</h3>
             <p>
-              QuietSignal needs a match from at least three companies to create a brief. All three
-              must be active members who agree to share. In the last 30 minutes, they must have seen
-              the same software version contact the same address. At least two must have seen all
-              three steps.
+              At least two of those companies must report that the software updated, contacted that
+              address and then started an unexpected program. At each company, the program must
+              start within 10 minutes of the update.
             </p>
           </div>
           <div>
-            <span>03</span>
-            <h3>Who can see it?</h3>
+            <span>Permission</span>
+            <h3>Who can receive the brief?</h3>
             <p>
-              Only teams with permission can receive the brief. It tells them which version, address
-              and time period to check in their own systems. They decide whether to investigate
-              further.
+              Only active members that agree to share can contribute. An approved team receives a
+              brief with the version, address and time range to check. Try switching off either
+              permission in <a href="#dashboard">Network demo</a> to see what your team can still
+              access.
             </p>
           </div>
         </div>
-        <details class="rule-note">
-          <summary>What counts as the full sequence?</summary>
+        <div class="rule-note">
+          <h3>Why are there two time limits?</h3>
           <p>
-            First the software updates. Then it contacts a new address. Finally it starts an
-            unexpected program. All three steps must happen in that order within 10 minutes at each
-            of at least two companies. QuietSignal compares reports from the last 30 minutes. Fifty
-            reports from one company still count as one company.
+            At 9:30, QuietSignal looks for events that happened in the last
+            <strong>30 minutes</strong>. Imagine two companies both installed an update at 9:12.
+            Each copy contacted a new address at 9:14. Did an unexpected program start within
+            <strong>10 minutes</strong> of the update?
           </p>
-        </details>
+          <div class="time-example">
+            <div>
+              <strong>Store · 4 minutes</strong>
+              <p>
+                The program started at <b>9:16</b>. The store meets the timing rule because only
+                four minutes passed after the update.
+              </p>
+            </div>
+            <div>
+              <strong>Hospital · 13 minutes</strong>
+              <p>
+                The program started at <b>9:25</b>. The hospital’s events are recent enough, but the
+                program started three minutes too late to count.
+              </p>
+            </div>
+          </div>
+        </div>
         <div class="boundaries">
           <div role="tablist" aria-label="Privacy boundary">
             <button role="tab" id="shared-tab" aria-selected="true" aria-controls="shared-panel">
@@ -471,8 +544,9 @@
             </button>
           </div>
           <div id="shared-panel" role="tabpanel" aria-labelledby="shared-tab">
-            A brief lists the software and version, the address it contacted, what happened in
-            order, an approximate time range and the minimum number of companies that saw it.
+            A brief gives the software name and version, the new address it contacted, the order of
+            events and a time range to search. It gives the minimum number of companies required
+            without naming them.
           </div>
           <div id="withheld-panel" role="tabpanel" aria-labelledby="withheld-tab" hidden>
             The brief leaves out full logs, company and employee names, device names, passwords and
@@ -489,8 +563,19 @@
           <details>
             <summary>Can I explore without an account?</summary>
             <p>
-              Yes. The network example is fictional. You can also search a public catalog, check a
-              software inventory and verify a sample signature in this browser.
+              Yes. Open <a href="#suspicious-update">A suspicious update</a> to see why a store gets
+              a warning. Then use <a href="#inventory">Check exposure</a> to find the software
+              inside its payment connector or <a href="#verify">Verify evidence</a> to check the
+              warning’s signature.
+            </p>
+          </details>
+          <details>
+            <summary>Why isn’t a new internet address enough for a warning?</summary>
+            <p>
+              A software supplier can move to a new server during routine maintenance. In
+              <a href="#cloud-address">A new cloud address</a>, three companies report the
+              connection. None reports an update before it or an unexpected program starting
+              afterward. Without those details, QuietSignal has too little evidence to send a brief.
             </p>
           </details>
           <details>
@@ -504,17 +589,18 @@
           <details>
             <summary>Does a match mean someone attacked my company?</summary>
             <p>
-              No. A software match tells you what to check. Confirm which version you have
-              installed, read the supplier’s advice and look for the reported behavior in your own
-              records.
+              No. Check exposure can show that a component appears in your software list. Supplier
+              watch can show that attackers have used a flaw in a product. Neither tells you whether
+              anyone used that flaw against you. Check which version is running and what your own
+              logs show.
             </p>
           </details>
           <details>
             <summary>Does the website monitor my devices?</summary>
             <p>
-              No. This page only checks a file when you choose one. Supplier watch uses the dated
-              catalog included in the page. It does not scan devices, contact your suppliers or sign
-              you up for alerts.
+              No. The site displays examples and reads files you choose in your browser. Supplier
+              watch searches the public catalog included with this page. It never scans your devices
+              or sends your software list to suppliers.
             </p>
           </details>
         </div>

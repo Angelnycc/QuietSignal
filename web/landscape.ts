@@ -3,9 +3,9 @@ export function landscape() {
   const canvas = document.querySelector<HTMLCanvasElement>('#relief')!
   const ctx = canvas.getContext('2d')!
   const captions = [
-    'Three companies notice the same change.',
-    'The reports match and sharing is allowed.',
-    'One short report shows what to check.',
+    'Three companies install the same software update.',
+    'The tool contacts a new address, then starts an unexpected program.',
+    'Approved teams get the version and address to check.',
   ]
   let stage = 0
   const sea = '#0b4646',

@@ -46,10 +46,12 @@ export function exactId(v: string): string {
   try {
     version = decodeURIComponent(m[1]!)
   } catch {
-    throw Error('Invalid package version encoding.')
+    throw Error(
+      'The version after @ contains an invalid code. Copy the full package code from your software list.'
+    )
   }
   if (/^(?:latest|next|x)$/i.test(version) || /[\s*^~<>=]/.test(version))
-    throw Error('Use a literal package version.')
+    throw Error('Use a literal version such as 4.2.1. Ranges and “latest” won’t work.')
   return field(version)
 }
 export function parseInventory(text: string): unknown {
@@ -81,9 +83,10 @@ export function traceInventory(input: unknown, target: string): Result {
     exact = 0
   const todo: unknown[] = [...rows(doc.components)]
   if (root !== undefined) todo.push(root)
-  if (rows(doc.services).length) notes.add('Service records are outside this component-only check.')
+  if (rows(doc.services).length)
+    notes.add('This check covers software components. It skips services listed separately.')
   if (doc.compositions !== undefined)
-    notes.add('Check the declared inventory completeness with the publisher.')
+    notes.add('Ask the app owner whether the list includes every component.')
   while (todo.length) {
     if (++count > 10000) throw Error('Inventory exceeds 10,000 components.')
     const c = obj(todo.pop())
@@ -97,7 +100,7 @@ export function traceInventory(input: unknown, target: string): Result {
     const val = c.version === undefined ? undefined : field(c.version)
     const name = field(c.name)
     if (c.scope === 'excluded') {
-      notes.add('Excluded components were skipped.')
+      notes.add('We skipped components the file marks as excluded.')
       continue
     }
     if (!p) missing++
@@ -109,20 +112,22 @@ export function traceInventory(input: unknown, target: string): Result {
       }
     }
     if (p === target && val !== undefined && val !== version)
-      throw Error('The target package and its version field disagree.')
+      throw Error(
+        'The package code and the version written beside it disagree. Ask the app owner which version is correct.'
+      )
     if (p === target) {
       exact++
       if (ref) matches.add(ref)
     }
     if (!ref) {
-      notes.add('A component lacks a graph reference.')
+      notes.add('A component has no reference ID, so we can’t follow its links.')
       continue
     }
     items.set(ref, { name, version: val, ref, purl: p })
   }
   if (!count) throw Error('No components to check.')
-  if (!rootRef) notes.add('No referenced application root was supplied.')
-  if (missing) notes.add('Some components have no usable versioned package ID.')
+  if (!rootRef) notes.add('The file doesn’t give a starting app with an ID we can follow.')
+  if (missing) notes.add('Some components are missing a package code or an exact version.')
   const graph = new Map<string, string[]>()
   let edges = 0
   for (const line of rows(doc.dependencies)) {
@@ -135,13 +140,14 @@ export function traceInventory(input: unknown, target: string): Result {
       throw Error('Duplicate dependency link. Resolve the ambiguity first.')
     if ((edges += to.length) > 50000) throw Error('Inventory exceeds 50,000 dependency links.')
     if (!items.has(from) || to.some((r) => !items.has(r)))
-      notes.add('Some dependency references cannot be resolved.')
-    if (d.dependsOn === undefined) notes.add('A dependency list is missing.')
+      notes.add('Some links point to components that are missing from the list.')
+    if (d.dependsOn === undefined)
+      notes.add('At least one entry doesn’t say which other components it uses.')
     graph.set(from, to.sort())
   }
   for (const id of items.keys())
     if (!graph.has(id)) {
-      notes.add('The graph omits at least one dependency row.')
+      notes.add('The file leaves out the connections for at least one component.')
       break
     }
   // Follow only recorded edges from the declared application root. A missing link

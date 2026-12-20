@@ -34,7 +34,7 @@ document
   .forEach((node) => node.replaceWith(icon(node.dataset.icon!)))
 landscape()
 
-// The URL contains a tool name only. File contents and queries remain in memory.
+// Links identify public tools and fictional cases only. File contents and queries remain in memory.
 const tools = ['dashboard', 'inventory', 'suppliers', 'verify']
 const menu = el('menu-toggle')
 function openMenu(show: boolean) {
@@ -50,7 +50,9 @@ document.addEventListener('keydown', (event) => {
   }
 })
 function navigate() {
-  const id = location.hash.slice(1)
+  const hash = location.hash.slice(1)
+  const caseIndex = examples.findIndex((item) => item.link === hash)
+  const id = caseIndex >= 0 ? 'dashboard' : hash
   const target = tools.includes(id) ? id : 'dashboard'
   if (tools.includes(id) || !id || id === 'top') {
     for (const name of tools) el(name).hidden = name !== target
@@ -59,7 +61,11 @@ function navigate() {
       else link.removeAttribute('aria-current')
     })
   }
-  if (tools.includes(id)) el('tools').scrollIntoView()
+  if (caseIndex >= 0) {
+    chosen = caseIndex
+    renderCase()
+    el(window.innerWidth <= 820 ? 'case-report' : 'tools').scrollIntoView()
+  } else if (tools.includes(id)) el('tools').scrollIntoView()
   else if (['faq', 'architecture', 'top'].includes(id)) el(id).scrollIntoView()
 }
 function show(id: string) {
@@ -97,13 +103,20 @@ tabs.forEach((name, i) => {
 })
 
 let chosen = 0
-examples.forEach(({ label: name }, i) => {
+function pickCase(index: number) {
+  chosen = index
+  renderCase()
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    history.replaceState(null, '', '#' + examples[index]!.link)
+  }
+}
+examples.forEach(({ label: name, link }, i) => {
   const option = document.createElement('button')
+  option.id = link
   option.setAttribute('aria-label', name)
   option.append(make('span', '0' + (i + 1)), make('span', name), icon('arrow'))
   option.onclick = () => {
-    chosen = i
-    renderCase()
+    pickCase(i)
     if (window.innerWidth <= 820) el('case-report').scrollIntoView({ block: 'start' })
   }
   el('scenarios').append(option)
@@ -136,32 +149,53 @@ function renderCase() {
   const permitted = eligible()
   text('metric-briefs', ready ? '1' : '0')
   text('brief-count', ready ? 'brief shared' : 'briefs shared')
-  text('verdict', ready ? 'Brief shared' : permitted ? 'No brief' : 'Access paused')
+  const consent = field('consent').checked
+  const recipient = field('recipient').checked
+  const permissionIssue = [
+    !consent && 'The companies haven’t agreed to share their reports.',
+    !recipient && 'Your team doesn’t have permission to receive a brief.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  el('observations').hidden = !permitted
+  el('observations')
+    .querySelectorAll('li')
+    .forEach((line, i) => {
+      const event = example.observations[i]
+      line.classList.toggle('unreported', permitted && event === null)
+      line.querySelector('span')!.textContent = permitted
+        ? (event ??
+          (i === 0
+            ? 'No company reported installing an update.'
+            : 'No company reported the tool starting an unexpected program.'))
+        : ''
+    })
   el('verdict').classList.toggle('warn', ready)
   text('headline', permitted ? example.title : 'Sharing is off')
-  text(
-    'story',
-    permitted
-      ? example.story
-      : 'The demo hides the report and disables its download. Try turning both sharing switches back on.'
-  )
+  text('story', permitted ? example.story : permissionIssue)
   text(
     'decision-title',
-    ready ? 'Why your team gets a brief' : permitted ? 'Why there is no brief' : 'What is missing?'
+    ready
+      ? 'Why your team gets a brief'
+      : permitted
+        ? 'Why there is no brief'
+        : 'Why can’t I see the reports?'
   )
   text(
     'explanation',
     permitted
       ? example.reason
-      : !field('consent').checked
-        ? 'The companies have not agreed to share their observations. QuietSignal needs their permission to use them in a brief.'
-        : 'Your team does not have permission to receive this brief, even if the reports match.'
+      : 'The companies must agree to contribute their reports. Your team also needs permission to receive the brief. The demo hides the reports and blocks the download until both conditions are met.'
   )
   text(
     'case-action',
     permitted
       ? example.action
-      : 'You can still check your own software or look up public reports in Supplier watch.'
+      : 'Under Sharing rules, turn on ' +
+          [!consent && '“Companies allow sharing”', !recipient && '“Your team can receive briefs”']
+            .filter(Boolean)
+            .join(' and ') +
+          ' to see the decision for this case.'
   )
   el('real-world').hidden = !permitted
   ;(el('real-world') as HTMLDetailsElement).open = false
@@ -173,6 +207,21 @@ function renderCase() {
   button('export-brief').disabled = !ready
   button('check').disabled = button('edited').disabled = !ready
   el('proof-note').hidden = ready
+  el('version-pair').hidden = !ready
+  text(
+    'proof-reason',
+    ready
+      ? ''
+      : permitted
+        ? 'In “' +
+          example.label +
+          '”, QuietSignal didn’t issue a brief. There’s no signed report for that case.'
+        : permissionIssue
+  )
+  text(
+    'brief-version',
+    brief ? brief.supplier.name.replace(/^Demo /, '') + ' ' + brief.supplier.version : ''
+  )
   el('verify-link').hidden = !ready
   el('fields').replaceChildren()
   text('destination', brief?.indicator.value ?? '')
@@ -184,9 +233,9 @@ function renderCase() {
     const when = (stamp: number) =>
       new Date(stamp).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
     for (const [label, value] of [
-      ['Search from', when(brief.correlationWindow.startMs)],
-      ['Search until', when(brief.correlationWindow.endMs)],
-      ['Example expires', when(brief.expiresAtMs)],
+      ['Start checking logs at', when(brief.correlationWindow.startMs)],
+      ['Stop checking logs at', when(brief.correlationWindow.endMs)],
+      ['Brief expires at', when(brief.expiresAtMs)],
     ]) {
       el('fields').append(make('dt', label!), make('dd', value!))
     }
@@ -194,9 +243,8 @@ function renderCase() {
 }
 field('consent').onchange = field('recipient').onchange = renderCase
 el('reset').onclick = () => {
-  chosen = 0
   field('consent').checked = field('recipient').checked = true
-  renderCase()
+  pickCase(0)
 }
 el('export-brief').onclick = () => {
   const file = receipt()
@@ -220,26 +268,27 @@ const profiles = [
   {
     app: 'Checkout service',
     connector: 'Payment connector',
-    title: 'Could checkout be affected?',
+    title: 'Does checkout use MaintenanceTool?',
     advice:
-      'The checkout service uses MaintenanceTool through its payment connector. Ask the payments team to confirm version 4.2.1 and check for the address in the brief.',
+      'Ask the payments team to confirm which version of MaintenanceTool runs on the checkout server.',
   },
   {
     app: 'Staff scheduling portal',
     connector: 'Calendar extension',
-    title: 'Could scheduling be affected?',
+    title: 'Does scheduling use MaintenanceTool?',
     advice:
-      'The staff scheduling portal uses the tool through a calendar add-on. Have the scheduling team check that add-on for the reported connection. No staff records need to leave the hospital.',
+      'Ask the hospital’s scheduling team which version of MaintenanceTool runs inside the calendar extension. They can check without sharing staff records.',
   },
   {
     app: 'Wallet service',
     connector: 'Blockchain connector',
-    title: 'Could wallet access be affected?',
+    title: 'Does the wallet use MaintenanceTool?',
     advice:
-      'The wallet uses the tool to connect to a blockchain. Ask the wallet team to review the connection software and check for the reported behavior.',
+      'Ask the wallet team which version of MaintenanceTool runs inside the connector that reads blockchain data.',
   },
 ]
 const sampleId = 'pkg:generic/maintenancetool@4.2.1'
+const packageHelp = el('package-help').textContent!
 let profile = -1
 function runExample(i: number) {
   clearInventory()
@@ -270,6 +319,11 @@ Array.from(el('profiles').querySelectorAll('button')).forEach(
 el('try-id').onclick = () => {
   el('input-fields').hidden = false
   el('try-id').hidden = true
+  text('trace-title', 'Which version does this app use?')
+  text(
+    'package-help',
+    'Change the version after @ from 4.2.1 to 4.2.2, then choose Trace to app. The sample lists only 4.2.1.'
+  )
   query.focus()
   query.setSelectionRange(query.value.lastIndexOf('@') + 1, query.value.length)
 }
@@ -281,6 +335,7 @@ function clearInventory() {
   el('profiles').hidden = el('follow-up').hidden = true
   el('input-fields').hidden = false
   text('trace-title', 'Find a software component')
+  text('package-help', packageHelp)
   documentValue = undefined
   inventory.value = query.value = ''
   component.replaceChildren()
@@ -289,7 +344,10 @@ function clearInventory() {
   for (const id of ['packages', 'overlap', 'result']) el(id).replaceChildren()
   button('trace').disabled = true
   el('result').append(
-    make('p', 'Choose a file or try the example to see how software connects to an application.')
+    make(
+      'p',
+      'Choose a software list from your team or select Use sample inventory to trace MaintenanceTool to an app.'
+    )
   )
 }
 function trace() {
@@ -300,42 +358,57 @@ function trace() {
     const result = traceInventory(documentValue, query.value.trim())
     const outcomes = {
       'path-found': [
-        'This version appears in the app’s software list',
-        'Follow the path above to see how the app uses this component. Confirm which version is installed before acting.',
+        'The app lists this version',
+        'Confirm the version on the machines running this app. A software list can be out of date.',
       ],
       'listed-only': [
         'Listed, but the connection is unclear',
-        'The component is listed, but the file does not show how the application uses it.',
+        'The file lists this version but gives no path from the app to it. Ask the app owner for a software list that includes which components use each other.',
       ],
       'not-listed': [
         'No exact match',
         'This file does not list that exact package and version. Check whether the list is complete and up to date.',
       ],
       unknown: [
-        'Incomplete evidence',
-        'No exact match was found. Missing data limits what can be concluded.',
+        'The file is missing details',
+        'We couldn’t find that exact version. Check the missing details below and ask the app owner for a complete software list.',
       ],
     }
     const [title, note] = outcomes[result.outcome]
-    panel.append(make('h4', title))
+    const sampleMatch =
+      profile >= 0 && query.value.trim() === sampleId && result.outcome === 'path-found'
+    panel.append(make('h4', sampleMatch ? 'Yes. The list includes MaintenanceTool 4.2.1.' : title))
     if (result.path.length) {
       const path = make('ol')
       if (result.path.length > 1)
         panel.append(make('small', 'Read down the list. Each item uses the one below it.'))
       for (const row of result.path.slice(0, 50))
         path.append(make('li', row.name + (row.version ? '  ' + row.version : '')))
-      if (result.path.length > 50)
-        path.append(make('li', 'Showing the first 50 of ' + result.path.length + ' steps.'))
       panel.append(path)
+      if (result.path.length > 50)
+        panel.append(
+          make(
+            'small',
+            'Showing the first 50 of ' +
+              result.path.length +
+              ' components. The full path ends at ' +
+              result.path.at(-1)!.name +
+              '.'
+          )
+        )
     }
-    panel.append(
-      make(
-        'p',
-        profile >= 0 && query.value.trim() === sampleId && result.outcome === 'path-found'
-          ? profiles[profile]!.advice + ' Finding the software alone does not prove an attack.'
-          : note
+    if (sampleMatch) {
+      panel.append(
+        make('h4', 'What to check next'),
+        make('p', profiles[profile]!.advice),
+        make(
+          'p',
+          'If you find 4.2.1, check the first 10 minutes after the update. Did the tool contact a new address and then start an unexpected program? Finding the version alone doesn’t tell you whether that happened.'
+        )
       )
-    )
+    } else {
+      panel.append(make('p', note))
+    }
     for (const message of result.caveats) panel.append(make('small', message))
   } catch (error) {
     panel.append(
@@ -380,19 +453,21 @@ function chooseDoc(doc: unknown, isSample = false) {
   else {
     text(
       'result',
-      'Pick a component from the list or enter its exact package code and version.' +
-        (choices.size > 500 ? ' Suggestions show the first 500 IDs.' : '')
+      !choices.size
+        ? 'This file has no usable package codes with versions. Ask for a software list that includes a Package URL for each component.'
+        : 'Choose a component to see which app uses it, or enter its exact package code and version.' +
+            (choices.size > 500 ? ' Suggestions show the first 500 IDs.' : '')
     )
     const overlaps = declaredIssues(doc, feed)
     const area = el('overlap')
-    area.append(make('h4', 'Does your file mention known flaws?'))
+    area.append(make('h4', 'Which known flaws does the whole file mention?'))
     if (!overlaps?.length)
       area.append(
         make(
           'p',
           overlaps === null
-            ? 'We couldn’t find a usable list of known flaws in this file. Product names alone cannot tell us which versions are affected.'
-            : 'None of the flaw numbers in this file matched the public list. Other problems may still exist.'
+            ? 'There are no usable CVE numbers to compare. These numbers identify known flaws. Search Supplier watch by product name and check the versions listed there.'
+            : 'None of the CVE numbers in the file appear in this edition of Supplier watch. Check the supplier’s notices for other flaws.'
         )
       )
     else {
@@ -401,9 +476,9 @@ function chooseDoc(doc: unknown, isSample = false) {
           'p',
           overlaps.length +
             (overlaps.length === 1
-              ? ' flaw number from this file appears'
-              : ' flaw numbers from this file appear') +
-            ' in Supplier watch. Check the supplier’s advice for your version. The file may include fixed issues or products that were never affected.'
+              ? ' CVE number from this file appears'
+              : ' CVE numbers from this file appear') +
+            ' in Supplier watch. Each number identifies a known flaw. It could refer to a different component in this file or a problem your team has fixed. Check the affected versions with the supplier.'
         )
       )
       for (const [id, vendor, product] of overlaps.slice(0, 20))
@@ -442,7 +517,14 @@ inventory.onchange = async () => {
   clearInventory()
   const ticket = revision
   try {
-    if (file.size > 5 * 1024 * 1024) throw Error()
+    if (file.size > 5 * 1024 * 1024) {
+      text(
+        'result',
+        'This inventory is too large. Ask the app owner for a software list for one app, up to 5 MB.'
+      )
+      revealResults()
+      return
+    }
     const content = await file.text()
     if (ticket !== revision) return
     chooseDoc(parseInventory(content))
@@ -450,7 +532,10 @@ inventory.onchange = async () => {
   } catch {
     if (ticket === revision) {
       clearInventory()
-      text('result', 'Cannot read this inventory. Check its format, size and component references.')
+      text(
+        'result',
+        'Cannot read this inventory. Choose a CycloneDX JSON file (version 1.4–1.7) under 5 MB. If it still fails, ask the app owner to check for missing or duplicate component IDs.'
+      )
       revealResults()
     }
   }
@@ -458,11 +543,16 @@ inventory.onchange = async () => {
 component.onchange = () => {
   query.value = component.value
   if (query.value) trace()
-  else text('result', '')
+  else text('result', 'Choose a component from the list or enter its package code below.')
 }
 query.oninput = () => {
   component.value = ''
-  text('result', '')
+  text(
+    'result',
+    documentValue
+      ? 'Choose Trace to app to look for this exact version.'
+      : 'Choose a file or use the sample inventory before searching.'
+  )
 }
 query.onkeydown = (e) => {
   if (e.key === 'Enter' && documentValue) trace()
@@ -495,7 +585,9 @@ function renderList() {
         'p',
         only && !watched.size
           ? 'Your watchlist is empty. Choose Show all suppliers, then select the star beside a company.'
-          : 'No matches in this list. Try a different name or choose Show all.'
+          : only
+            ? 'No starred supplier matches your search. Choose Show all suppliers to search the full catalog.'
+            : 'No entry matches that name or CVE number in this edition. Check the spelling or search for the supplier instead of the product.'
       )
     )
   for (const [id, supplier, product, added] of rows.slice(offset, offset + limit)) {
@@ -508,6 +600,12 @@ function renderList() {
       const index = Array.from(list.children).indexOf(row)
       if (watched.has(supplier)) watched.delete(supplier)
       else watched.add(supplier)
+      text(
+        'watch-feedback',
+        watched.has(supplier)
+          ? 'Added all entries for ' + supplier + ' to this tab’s watchlist.'
+          : 'Removed all entries for ' + supplier + ' from this tab’s watchlist.'
+      )
       renderList()
       ;(list.children[index]?.querySelector('button') ?? el('only')).focus({ preventScroll: true })
     }
@@ -603,7 +701,7 @@ async function verify(file?: File, compareEdit = false) {
           make('h4', 'Edit detected'),
           make(
             'p',
-            'The original passed. Changing 4.2.1 to 4.2.2 broke the signature check. The original file is unchanged.'
+            'The original passed. The signature covers version 4.2.1, so the copy showing 4.2.2 failed. With a real report, ask the sender for a fresh signed copy before using it.'
           )
         )
         return
@@ -617,9 +715,8 @@ async function verify(file?: File, compareEdit = false) {
         'p',
         (file ? 'This file' : 'The original example') +
           ' matches the signature for this key. ' +
-          (checked.expired
-            ? 'The example has expired, so use it only for practice.'
-            : 'This check cannot confirm whether an attack happened.')
+          (checked.expired ? 'This brief has expired. Use it only for practice. ' : '') +
+          'The signature confirms the signed details are unchanged. Check your own logs to find out whether the software made that connection.'
       )
     )
   } catch {
@@ -630,7 +727,7 @@ async function verify(file?: File, compareEdit = false) {
       make(
         'p',
         file
-          ? 'Use the original signed JSON download and the public key from the same edition. A different key, an edited file or an unsupported browser can cause this result.'
+          ? 'Choose the original signed JSON file and paste the public key you saved when you downloaded it. A different key or an edited report can cause this result. If it still fails, get a fresh copy from the sender.'
           : 'Try the original in a current browser that supports digital signatures.'
       )
     )
