@@ -517,7 +517,11 @@ describe('recipient policy, durable incidents, and disclosure', () => {
       const f = setup()
       const owner = await f.login()
       const result = await f.run(owner, scenario)
-      expect((await f.incidents(owner)).length).toBe(scenario === 'correlated' ? 1 : 0)
+      expect((await f.incidents(owner)).length).toBe(
+        ['correlated', 'approval-burst', 'regular-checkins', 'unusual-upload'].includes(scenario)
+          ? 1
+          : 0
+      )
       if (scenario === 'expired') expect(result.rejected).toBe(3)
       if (scenario === 'revoked-member') {
         expect(result.accepted).toBe(2)

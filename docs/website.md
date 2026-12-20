@@ -4,21 +4,23 @@ Run `bun install --frozen-lockfile` with Bun 1.3.11, then `bun run build:web`. O
 
 ## Try it in a minute
 
-1. Open **Explore a warning**. Three fictional members reported the same destination. Two or more also reported an unusual sequence.
-2. Choose **Trace it**. Switch between an online store, a hospital and a digital wallet. Each team gets the same warning, but has a different application to investigate.
-3. Select **Try another version**. Check a version absent from the sample. A missing match never establishes safety.
-4. Return to the warning. Disable contributor consent, or try fifty reports from a single source. Both suppress the fictional download.
-5. Reset the demo. Download the signed example, then choose **Check this brief**. Choose **Check original** and **Test edited copy** to compare the outcomes. The second check changes version 4.2.1 to 4.2.2 in a separate in-memory example. You can also verify your own original download.
+1. Open **Explore a warning** and select one of the four patterns. Each case links directly to a comparison where evidence is insufficient or permission has changed.
+2. Use **Check exposure** to follow the named supplier through a sample app. Choosing another case leaves your own file intact.
+3. Download the signed example and open **Verify evidence**. The edited copy changes the last digit of the selected version. Check both copies with the same public key.
+4. Search **Supplier watch** for a product you recognize. Star the supplier to filter this browser tab.
 
-## Where the cases come from
+## What counts
 
-Each case links to a public incident review or a documented operating practice. The companies, their software and the numbers in the exercise are fictional. The comparison is there to explain the decision. QuietSignal did not participate in the incidents.
+These are illustrative rules for synthetic reports. The engine groups by rule, supplier, version and normalized domain. Events must be in the last 30 minutes. Each shared brief requires at least three current members who agree to share, plus a permitted recipient. Repeated alerts at one company count once. The examples do not establish real-world precision, independence of the participants, or malicious intent.
 
-- **A suspicious update** explores shared supplier risk using the SolarWinds incident as context.
-- **50 alerts at one store** explores how one rollout can affect many devices. The accompanying source covers the CrowdStrike outage.
-- **A new cloud address** illustrates why comparing addresses alone can cause false alarms.
-- **Reports arrive late** shows why event time matters when a disconnected system sends buffered reports.
-- **A partner leaves** shows how loss of membership affects the number of qualifying companies.
+| Case | What each company reports | Why its comparison has no brief |
+| --- | --- | --- |
+| [Sign-in prompts](https://quietsignal.netlify.app/#sign-in-prompts) | One account denies five or more prompts before an unfamiliar device gains access within ten minutes of the first denial | A member leaves, so only two reports can count |
+| [Network check-ins](https://quietsignal.netlify.app/#network-check-ins) | A new destination receives six connections with gaps of 55–65 seconds | A reporting outage delays even the last connection past the cutoff |
+| [Large upload](https://quietsignal.netlify.app/#large-upload) | At least 500 MB and at least five times normal traffic for a comparable interval go to a new address in ten minutes or less | Fifty alerts describe one retailer’s transfer |
+| [Software update](https://quietsignal.netlify.app/#suspicious-update) | Three companies see the same new destination. At least two report an update before the connection and an unusual process within ten minutes of the update | A new cloud address alone is insufficient |
+
+The active examples use fictional products. Each case links to public background reading. The source does not endorse these thresholds. The collector supplies the local context, such as whether a device is unfamiliar or what volume is typical. QuietSignal evaluates the submitted fields and does not inspect the underlying account, process, packet or file.
 
 ## What runs where
 
@@ -35,7 +37,7 @@ flowchart TD
   K["Inventory selected in the browser"] --> L["Trace a selected component"]
   J --> M["Inspect the application path"]
   L --> M
-  N["Public catalog monitor"] --> O["Dated catalog in the next build"]
+  N["CISA mirror"] --> O["Validate and refresh public entries"]
   O --> P["Compare declared vulnerability IDs"]
   K --> P
   M --> Q["Review deployment and supplier advice"]
@@ -44,7 +46,9 @@ flowchart TD
 
 ### A real public source
 
-Supplier watch uses CISA's [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). The committed snapshot is a four-field projection of the [December 18, 2026 mirror](https://github.com/cisagov/kev-data/blob/b1ef00331a9d0310564b42d15796615e02b73a28/known_exploited_vulnerabilities.json). It includes the CVE identifier, supplier, product and addition date. The date above the results always identifies the embedded edition.
+Supplier watch uses CISA's [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). The committed snapshot is a four-field projection of the [December 18, 2026 mirror](https://github.com/cisagov/kev-data/blob/b1ef00331a9d0310564b42d15796615e02b73a28/known_exploited_vulnerabilities.json). It includes the CVE identifier, supplier, product and addition date. The date above the results identifies the displayed edition. The public Netlify and GitHub Pages sites check the mirror on the first visit to Supplier watch, then hourly while the view is active. A return to the view checks if due. The refresh button requests a check at any time. Netlify may cache a successful public response for five minutes. An unavailable, malformed or older response leaves the current in-memory list visible and reports the failure. Reloading starts from the bundled snapshot. Nothing polls on a visitor’s behalf after the page closes.
+
+The only automatic request from the public client is a fixed GET to the QuietSignal Netlify catalog function. The browser omits credentials and referrer. The function accepts no query or file input, fetches the fixed CISA mirror and returns only validated public fields. As with the page request, the host can observe network metadata such as IP and request timing. Local and offline copies use the bundled list. To refresh those copies:
 
 ```sh
 bun run refresh:public
@@ -56,7 +60,7 @@ The last command repeats the public fetch every hour until stopped. Run a single
 
 Only the fixed CISA mirror is contacted by the monitor. It rejects redirects, oversized data, duplicate identifiers, publication rollback, conflicting same-time editions, future editions beyond five minutes and drops over ten percent. This catches some feed errors but cannot authenticate the upstream publisher beyond the transport and mirror. Review source changes. The process prints new and changed public rows to standard output and replaces the validated cache in `.quietsignal-public/` by rename. It neither reports removals nor tracks changes outside the four fields. Compare failures with the previous snapshot before relying on freshness.
 
-Rebuild to incorporate accepted changes into a static file. Restart the local server to reload its cached showcase. Netlify attempts a refresh at build time and can fall back to a dated bundled copy. An open page never polls. No scheduling or production alert channel is installed by building this project.
+Rebuild to incorporate accepted changes into a static file. Restart the local server to reload its cached showcase. Netlify attempts a refresh at build time and can fall back to a dated bundled copy. No background notification channel is installed by building this project.
 
 ### Private inventory
 
@@ -64,11 +68,11 @@ Use a trusted CycloneDX JSON 1.4–1.7 inventory, up to 5 MiB. The reader suppor
 
 If the file includes a vulnerability list, a separate panel compares declared IDs against the catalog for the entire document. It does not infer vulnerability from a component name, a path, a software version or an advisory match. The list may include resolved and unaffected items. Verify the supplier assessment, the installed build and actual use.
 
-The page keeps selections in memory. It has no analytics, remote inventory endpoint, browser storage writes or automatic network calls. Opening a public reference is an explicit navigation to another site. Clearing the file removes the page's references and rendered results, without guaranteeing secure memory erasure. Browser extensions, a compromised host, untrusted exports and shared-device access are outside this boundary. Review and run an offline copy on a trusted device for private checks.
+The page keeps selections in memory. It has no analytics, remote inventory endpoint, or browser storage writes. Catalog checks send no file contents, searches or watchlist entries. Opening a public reference is an explicit navigation to another site. Clearing the file removes the page's references and rendered results, without guaranteeing secure memory erasure. Browser extensions, a compromised host, untrusted exports and shared-device access are outside this boundary. Review and run an offline copy on a trusted device for private checks.
 
 ### Evidence and trust
 
-Each build signs the approved fictional example with a fresh Ed25519 key. The private key stays in the build process. Retain the **public** key from the details panel through a trusted channel, separate from the download. Verification is also available independently of the website.
+Each build signs each approved fictional example separately with a fresh Ed25519 key. The private key stays in the build process. Retain the **public** key from the details panel through a trusted channel, separate from the download. Verification is also available independently of the website.
 
 ```sh
 bun run verify:brief QuietSignal-Example.json TRUSTED_PUBLIC_KEY

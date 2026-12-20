@@ -8,7 +8,8 @@ type Case = {
   label: string
   title: string
   story: string
-  observations: [update: string | null, connection: string, launch: string | null]
+  headings?: [string, string, string]
+  observations: [string | null, string, string | null]
   reason: string
   action: string
   context: string
@@ -16,6 +17,69 @@ type Case = {
   href: string
 }
 export const examples: Case[] = [
+  {
+    id: 'approval-burst',
+    link: 'sign-in-prompts',
+    label: 'Repeated sign-in prompts',
+    title: 'Five sign-in requests denied. The sixth gets through.',
+    story:
+      'A hospital employee gets a string of phone prompts to approve a sign-in they didn’t start. Five are denied. Then the sign-in service lets an unfamiliar device in. Did the employee sign in, or did someone else get access?',
+    headings: ['Repeated requests', 'Approval', 'Unfamiliar device'],
+    observations: [
+      'At each company, one account rejects five requests from Gatehouse 3.8.1.',
+      'Five minutes after the first denial, the next request is approved.',
+      'The approval lets in a device the account hasn’t used before.',
+    ],
+    reason:
+      'Three companies using Gatehouse 3.8.1 reported this at the same sign-in service in the last 30 minutes. At each company, at least five denials were followed by an approval on an unfamiliar device within 10 minutes. Someone could be trying to wear users down with repeated prompts.',
+    action: '',
+    context:
+      'Microsoft describes how repeated sign-in prompts can pressure someone into approving a request. A user switching phones could also explain the unfamiliar device. The counts, software and timing here are fictional.',
+    source: 'Read Microsoft’s explanation of sign-in fatigue',
+    href: 'https://learn.microsoft.com/en-us/security/zero-trust/sfi/phishing-resistant-mfa',
+  },
+  {
+    id: 'regular-checkins',
+    link: 'network-check-ins',
+    label: 'Regular network check-ins',
+    title: 'Why is a server calling out every minute?',
+    story:
+      'An online store sees its checkout server contact a new internet address every minute, even when no one is shopping. It could be a routine health check or a program quietly checking in for instructions.',
+    headings: ['New address', 'Regular timing', 'Other companies'],
+    observations: [
+      'RelayDesk 2.6.3 opens a connection to an address the store hasn’t seen before.',
+      'It connects six times in five minutes. Each gap lasts exactly one minute.',
+      'A hospital and a wallet provider see the same timing, software version and address.',
+    ],
+    reason:
+      'Three companies saw six connections to the same new address from RelayDesk 2.6.3 in the last 30 minutes. Every gap was between 55 and 65 seconds. That regular timing is worth checking even if nobody installed an update.',
+    action: '',
+    context:
+      'Microsoft Sentinel looks for recurring gaps between network connections, often called beaconing. A steady rhythm alone cannot establish that someone is watching a network. Our six-connection rule is an example.',
+    source: 'Read how Microsoft Sentinel spots recurring connections',
+    href: 'https://learn.microsoft.com/en-us/azure/sentinel/anomalies-reference',
+  },
+  {
+    id: 'unusual-upload',
+    link: 'large-upload',
+    label: 'Unusually large upload',
+    title: 'Eight times the usual data goes to a new address',
+    story:
+      'A wallet provider’s file service normally sends about 100 megabytes in eight minutes. Today it sends 800 to an address it has never used. Was a backup moved, or did someone copy data out?',
+    headings: ['Usual traffic', 'Sudden jump', 'New destination'],
+    observations: [
+      'Each company normally sends 100 MB in a comparable eight-minute period.',
+      'The three companies report 800, 900 and 1,000 MB in eight minutes.',
+      'All three transfers come from HarborSync 5.1.0 and go to the same new address.',
+    ],
+    reason:
+      'Three companies reported these uploads in the last 30 minutes. Each sent at least 500 MB and at least five times its usual volume within 10 minutes to the same new address. QuietSignal can flag the transfer without inspecting a single file.',
+    action: '',
+    context:
+      'Microsoft documents why a spike in data sent to a previously unseen address deserves review. The sample volumes and thresholds here illustrate one possible rule. A scheduled backup may be legitimate.',
+    source: 'Read Microsoft’s examples of unusual data transfers',
+    href: 'https://learn.microsoft.com/en-us/azure/sentinel/fusion-scenario-reference',
+  },
   {
     id: 'correlated',
     link: 'suspicious-update',
@@ -40,22 +104,23 @@ export const examples: Case[] = [
     id: 'duplicate-reports',
     link: 'repeated-alerts',
     label: '50 alerts at one store',
-    title: 'One retailer gets 50 alerts',
+    title: 'Fifty upload alerts come from one store',
     story:
-      'A retailer installs MaintenanceTool 4.2.1 across its stores. Its security team receives 50 alerts, all from locations the retailer owns.',
+      'A store sees HarborSync 5.1.0 send 800 MB to a new address in eight minutes. Its security tools report that transfer 50 times. Should every company using HarborSync get a warning?',
+    headings: ['Usual traffic', 'One upload', 'Repeated alerts'],
     observations: [
-      'The retailer installs version 4.2.1 in its stores.',
-      'The tool contacts a new address a minute later.',
-      'The tool starts an unexpected program a minute after connecting.',
+      'The store normally sends 100 MB in eight minutes.',
+      'This upload is eight times as large and goes to an unfamiliar address.',
+      'All 50 reports describe one transfer at the same store.',
     ],
     reason:
-      'All 50 alerts count as one company. QuietSignal needs three different companies to report the same version contacting the same address within 30 minutes. Repeated alerts at one retailer can’t tell us whether other companies are affected.',
+      'All 50 alerts count as one company. A shared brief requires at least three companies to report unusually large uploads from the same version to the same new address in the last 30 minutes.',
     action:
-      'Check which stores installed version 4.2.1. Ask the supplier whether the update was supposed to start that program. The retailer can investigate without waiting for another company.',
+      'Review the store’s file transfer history now. Check whether the destination is an approved backup service. You can investigate one company’s alert without waiting for the others.',
     context:
-      'CrowdStrike documented how one faulty update caused Windows systems to crash in July 2024. One rollout can affect many devices. The retailer and its 50 alerts are fictional.',
-    source: 'Read CrowdStrike’s review of the July 2024 update',
-    href: 'https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/',
+      'Microsoft’s incident management guidance explains how related alerts can belong to one incident. The retailer and the 50 reports here are fictional.',
+    source: 'Read about grouping related security alerts',
+    href: 'https://learn.microsoft.com/en-us/defender-xdr/incident-queue',
   },
   {
     id: 'benign-overlap',
@@ -78,18 +143,19 @@ export const examples: Case[] = [
     id: 'expired',
     link: 'late-reports',
     label: 'Reports arrive late',
-    title: 'An outage delays the reports',
+    title: 'A network outage delays the reports',
     story:
-      'Three companies saw MaintenanceTool 4.2.1 connect to a new address and start an unexpected program. A network outage delayed their reports. By the time QuietSignal receives them, even the most recent event is 33 minutes old.',
+      'Three companies see RelayDesk 2.6.3 contact the same new address every minute. An outage prevents their monitoring services from sending the reports to QuietSignal until now.',
+    headings: ['First connection', 'Steady rhythm', 'Last connection'],
     observations: [
-      '35 minutes ago, the companies installed version 4.2.1.',
-      '34 minutes ago, the tool contacted a new address.',
-      '33 minutes ago, it started an unexpected program.',
+      'The first connection happened 38 minutes ago at each company.',
+      'Each company recorded six connections spaced one minute apart.',
+      'The last connection happened 33 minutes ago.',
     ],
     reason:
-      'QuietSignal counts events from the last 30 minutes, measured from when they happened. The reports arrived just now, but the program started three minutes before that window opened.',
+      'QuietSignal counts events from the last 30 minutes, measured from when they happened. Even the most recent connection falls outside that period. A delayed report can’t turn an old connection into a new one.',
     action:
-      'Review the activity from 35 to 33 minutes ago. Then check for fresh connections to the same address since service returned. A late report can still matter to your team.',
+      'Check the connections from 38 to 33 minutes ago against scheduled jobs. Look for any new connections since reporting resumed.',
     context:
       'Microsoft documents how Azure Monitor can hold data during a connection outage and send it afterward. The outage and the 33-minute delay in this example are fictional.',
     source: 'Read about delayed reports in Azure Monitor',
@@ -99,18 +165,19 @@ export const examples: Case[] = [
     id: 'revoked-member',
     link: 'partner-leaves',
     label: 'A partner leaves',
-    title: 'A partner leaves before the brief is ready',
+    title: 'A partner leaves before the sign-in brief is ready',
     story:
-      'A store, a hospital and a wallet provider each see MaintenanceTool 4.2.1 contact a new address and start an unexpected program. The wallet provider leaves the sharing group before QuietSignal reviews the reports.',
+      'A store, a hospital and a wallet provider each report repeated sign-in prompts in Gatehouse 3.8.1. The wallet provider leaves the sharing group before QuietSignal reviews its report.',
+    headings: ['Repeated requests', 'Approval', 'Membership check'],
     observations: [
-      'A store, a hospital and a digital wallet provider each install version 4.2.1.',
-      'The tool contacts the same new address at each company.',
-      'Within two minutes of the update, the tool starts an unexpected program.',
+      'At each company, one account denies five sign-in requests.',
+      'Within five minutes, an unfamiliar device gets access.',
+      'The wallet provider is no longer a member. Its report can’t count.',
     ],
     reason:
-      'Only two current members can contribute. QuietSignal excludes the former partner’s report, leaving the store and the hospital one company short of the three needed to create a brief.',
+      'Only two current members can contribute. QuietSignal needs three to report the suspicious sign-ins at the same service in the last 30 minutes before it can create a brief.',
     action:
-      'Confirm which partners still have access. Your team can review its own logs now. Removing a partner prevents future access but cannot recall reports it already downloaded.',
+      'Ask the people whose accounts were used if they approved the sign-ins. Review access for former partners. Removing access can’t recall a brief someone already downloaded.',
     context:
       'Microsoft’s guidance on reviewing guest access describes removing outside partners when a collaboration ends. This example applies that idea to a fictional sharing group.',
     source: 'Read Microsoft’s guidance on reviewing partner access',

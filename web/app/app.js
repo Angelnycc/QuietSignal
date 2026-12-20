@@ -208,7 +208,7 @@ async function renderIncidents(root) {
         incident.reviewStatus === 'acknowledged' ? 'ACKNOWLEDGED' : 'NEEDS INVESTIGATION'
       ),
       node('h3', '', incident.brief.supplier.name + ' ' + incident.brief.supplier.version),
-      node('p', '', incident.brief.indicator.value),
+      node('p', '', incident.brief.title + ' · ' + incident.brief.indicator.value),
       node(
         'div',
         'subtle',
@@ -255,14 +255,15 @@ async function showDetail(root, incident) {
   const b = incident.brief
   const rows = [
     ['Indicator', b.indicator.value],
-    ['Pattern', 'Update → new outbound destination → unusual child process'],
+    ['Pattern', b.title],
+    ['What to check', b.check],
     [
       'Corroboration',
       'At least ' +
         b.corroboration.organizationsAtLeast +
-        ' organizations; at least ' +
+        ' organizations, including at least ' +
         b.corroboration.sequenceOrganizationsAtLeast +
-        ' supporting sequences',
+        ' reporting the full pattern',
     ],
     ['Search window', date(b.correlationWindow.startMs) + ' – ' + date(b.correlationWindow.endMs)],
     ['Collector check', incident.collectorVerification],

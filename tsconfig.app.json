@@ -11,6 +11,7 @@
   },
   "include": [
     "app/**/*.ts",
+    "netlify/functions/**/*.mts",
     "scripts/*.ts",
     "demo/**/*.ts",
     "tests/**/*.ts",

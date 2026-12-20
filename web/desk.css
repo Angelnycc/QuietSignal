@@ -1227,7 +1227,7 @@ footer .brand {
   #scenarios .icon {
     display: none;
   }
-  #scenarios button:first-child {
+  #scenarios .kicker {
     grid-column: span 2;
   }
   fieldset {
@@ -1716,4 +1716,64 @@ footer .brand {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+}
+
+#scenarios .kicker {
+  margin: 21px 0 12px;
+}
+#scenarios button {
+  padding-block: 11px;
+}
+.time-example a,
+.casebook .rail p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.feed-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  border-block: 1px solid var(--hair);
+  padding-block: 13px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.feed-check .textbtn {
+  padding: 5px 0;
+}
+#feed-status {
+  flex: 1 1 240px;
+}
+.time-example div:nth-child(even) {
+  border-color: #cf4c25;
+}
+.rule-note .details {
+  margin-top: 20px;
+}
+#case-report .decision {
+  margin: 21px 0;
+}
+@media (max-width: 820px) {
+  #scenarios .kicker {
+    margin: 10px 0 5px;
+  }
+  #scenarios button {
+    overflow-wrap: anywhere;
+  }
+}
+
+.case-compare {
+  color: var(--teal);
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 10px 0 2px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

@@ -15,7 +15,7 @@ The contributor's policy must authorize each released field and its recipients. 
 | Threshold corroboration and evidence provenance | Contributor identities and each contributor's detailed report |
 | Reason for the warning and known evidence limitations | An unsupported declaration that activity is malicious |
 
-The local prototype includes approved domains, software/version, a fixed sanitized activity sequence, a coarse search window, threshold-only corroboration, expiry, and an explicit synthetic-source limitation. File hashes, detailed sanitized process evidence, verification that events actually occurred, and remote encrypted delivery require additional implementation.
+The local prototype includes approved domains, software/version, a fixed rule description for each [supported warning](website.md), investigation steps, a coarse search window, threshold-only corroboration, expiry, and an explicit synthetic-source limitation. File hashes, detailed sanitized process evidence, verification that events actually occurred, and remote encrypted delivery require additional implementation.
 
 Example intended member message:
 
@@ -31,7 +31,7 @@ Example intended member message:
 
 ## Current state
 
-The synthetic fixture service exposes fictional records to the developer. `buildEvidenceBriefs` recomputes corroboration using only evidence from members whose roster entry explicitly permits consortium evidence sharing, and only suppliers, software versions, and destinations approved by the separate disclosure policy. Unapproved source fields never become display text. Recipients must be active, unexpired roster members and listed in the policy. The `/api/member-demo` endpoint uses a fixed fictional recipient; these policy checks are not production authentication.
+The synthetic fixture service exposes fictional records to the developer. `buildEvidenceBriefs` recomputes corroboration using only evidence from members whose roster entry explicitly permits consortium evidence sharing, and only suppliers, software versions, warning types and destinations approved by the separate disclosure policy. Policies without explicit supplier signal entries retain update-only permission. New signal entries bind the warning type to an approved domain for that supplier. The global domain allowlist also applies. Unapproved source fields never become display text. Recipients must be active, unexpired roster members and listed in the policy. The `/api/member-demo` endpoint uses a fixed fictional recipient; these policy checks are not production authentication.
 
 `shareEvidenceWithConsortium` governs release of member briefs. It does not disable aggregate correlation; membership revocation (`active: false`) excludes contributions from both. A real deployment must define and obtain the permissions for both processing and each form of disclosure.
 

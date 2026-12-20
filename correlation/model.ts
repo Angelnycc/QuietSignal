@@ -27,8 +27,43 @@ const common = {
   destination: z.string().min(1).max(253),
   connectionAtMs: timestamp,
 }
+export const alertKinds = [
+  'post-update-process-chain',
+  'approval-burst',
+  'regular-checkins',
+  'unusual-upload',
+] as const
+export type AlertKind = (typeof alertKinds)[number]
 export const observationSchema = z.discriminatedUnion('kind', [
   z.object({ ...common, kind: z.literal('new-destination') }).strict(),
+  // A collector summarizes one local session, device or transfer per record.
+  // No user identifiers, filenames, addresses beyond the domain, or log text.
+  z
+    .object({
+      ...common,
+      kind: z.literal('approval-burst'),
+      deniedAtMs: z.array(timestamp).min(1).max(20),
+      unfamiliarDevice: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      ...common,
+      kind: z.literal('regular-checkins'),
+      priorConnectionsAtMs: z.array(timestamp).min(1).max(5),
+      newDestination: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      ...common,
+      kind: z.literal('unusual-upload'),
+      transferStartedAtMs: timestamp,
+      sentMB: z.number().int().min(0).max(1_000_000_000),
+      typicalMB: z.number().int().positive().max(1_000_000_000),
+      newDestination: z.boolean(),
+    })
+    .strict(),
   z
     .object({
       ...common,
@@ -62,7 +97,49 @@ export const snapshotSchema = z
 export type Policy = z.infer<typeof policySchema>
 export type Snapshot = z.infer<typeof snapshotSchema>
 export type Observation = z.infer<typeof observationSchema>
+export function observationTimes(event: Observation): number[] {
+  switch (event.kind) {
+    case 'post-update-process-chain':
+      return [event.updateAtMs, event.connectionAtMs, event.childProcessAtMs]
+    case 'approval-burst':
+      return [...event.deniedAtMs, event.connectionAtMs]
+    case 'regular-checkins':
+      return [...event.priorConnectionsAtMs, event.connectionAtMs]
+    case 'unusual-upload':
+      return [event.transferStartedAtMs, event.connectionAtMs]
+    case 'new-destination':
+      return [event.connectionAtMs]
+  }
+}
+export function validSequence(event: Observation, times: number[], policy: Policy) {
+  return (
+    times[times.length - 1]! - times[0]! <= policy.maxSequenceSpanMs &&
+    times.every(
+      (t, i) =>
+        !i || (event.kind === 'post-update-process-chain' ? t >= times[i - 1]! : t > times[i - 1]!)
+    )
+  )
+}
+// Distinguish valid but insufficient reports from invalid timing. A bare
+// connection may support ONLY the original update rule.
+function qualifies(event: Observation, times: number[]): boolean {
+  switch (event.kind) {
+    case 'approval-burst':
+      return event.unfamiliarDevice && event.deniedAtMs.length >= 5
+    case 'regular-checkins':
+      return (
+        event.newDestination &&
+        times.length === 6 &&
+        times.every((t, i) => !i || Math.abs(t - times[i - 1]! - 60_000) <= 5_000)
+      )
+    case 'unusual-upload':
+      return event.newDestination && event.sentMB >= 500 && event.sentMB >= 5 * event.typicalMB
+    default:
+      return true
+  }
+}
 export interface PrivateFinding {
+  kind: AlertKind
   supplierId: string
   softwareVersion: string
   destination: string
@@ -114,6 +191,7 @@ export function correlate(
     events.set(key, event)
   }
   type Group = {
+    kind: AlertKind
     supplierId: string
     softwareVersion: string
     destination: string
@@ -130,10 +208,7 @@ export function correlate(
       !member.collectorIds.includes(event.collectorId)
     )
       continue
-    const times =
-      event.kind === 'post-update-process-chain'
-        ? [event.updateAtMs, event.connectionAtMs, event.childProcessAtMs]
-        : [event.connectionAtMs]
+    const times = observationTimes(event)
     if (
       times.some(
         (t) =>
@@ -144,17 +219,13 @@ export function correlate(
       )
     )
       continue
-    if (
-      event.kind === 'post-update-process-chain' &&
-      (event.updateAtMs > event.connectionAtMs ||
-        event.connectionAtMs > event.childProcessAtMs ||
-        event.childProcessAtMs - event.updateAtMs > policy.maxSequenceSpanMs)
-    )
-      continue
+    if (!validSequence(event, times, policy) || !qualifies(event, times)) continue
+    const kind = event.kind === 'new-destination' ? 'post-update-process-chain' : event.kind
     const destination = normalizeDomain(event.destination)
     if (!destination) continue
-    const key = JSON.stringify([event.supplierId, event.softwareVersion, destination])
+    const key = JSON.stringify([kind, event.supplierId, event.softwareVersion, destination])
     const group = groups.get(key) ?? {
+      kind,
       supplierId: event.supplierId,
       softwareVersion: event.softwareVersion,
       destination,
@@ -166,7 +237,7 @@ export function correlate(
       event.organizationId,
       Math.max(group.organizations.get(event.organizationId) ?? 0, expiry)
     )
-    if (event.kind === 'post-update-process-chain') {
+    if (event.kind !== 'new-destination') {
       group.sequences.set(
         event.organizationId,
         Math.max(group.sequences.get(event.organizationId) ?? 0, expiry)
@@ -184,6 +255,7 @@ export function correlate(
     )
       continue
     findings.push({
+      kind: group.kind,
       supplierId: group.supplierId,
       softwareVersion: group.softwareVersion,
       destination: group.destination,

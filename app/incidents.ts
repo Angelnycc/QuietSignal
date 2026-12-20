@@ -1,7 +1,13 @@
-import { correlate } from '../correlation/model'
+import { correlate, type PrivateFinding } from '../correlation/model'
 import { disclosurePolicySchema, evaluateEvidenceReleases } from '../correlation/evidence'
 import { policy } from '../correlation/defaults'
 import { PilotStore, sessionPrincipal, type SessionRow } from './store'
+
+// Retain the legacy fingerprint for existing update incidents.
+function incidentIdentity(finding: PrivateFinding) {
+  const base = [finding.supplierId, finding.softwareVersion, finding.destination]
+  return finding.kind === 'post-update-process-chain' ? base : [...base, finding.kind]
+}
 
 /** Incident identity and delivery projection; HTTP authentication stays in PilotApi. */
 export class IncidentService {
@@ -15,11 +21,7 @@ export class IncidentService {
     const run = this.store.meta('active_run')
     if (!run) return
     for (const finding of correlate(this.store.snapshot(now), policy, now).privateFindings) {
-      this.store.incident(
-        run,
-        [finding.supplierId, finding.softwareVersion, finding.destination],
-        now
-      )
+      this.store.incident(run, incidentIdentity(finding), now)
     }
   }
 
@@ -40,11 +42,7 @@ export class IncidentService {
     const releases = evaluateEvidenceReleases(snapshot, policy, disclosure, recipient, now)
     const run = this.store.meta('active_run') ?? ''
     return releases.flatMap(({ finding, brief }) => {
-      const incident = this.store.findIncident(run, [
-        finding.supplierId,
-        finding.softwareVersion,
-        finding.destination,
-      ])
+      const incident = this.store.findIncident(run, incidentIdentity(finding))
       if (!incident) return []
       const review = this.store.db
         .query('SELECT reviewed_at FROM reviews WHERE incident_id=? AND principal=?')

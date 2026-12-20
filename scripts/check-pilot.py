@@ -25,6 +25,22 @@ with sync_playwright() as p:
     expect(page.locator('#metric-briefs')).to_have_text('1')
     page.evaluate('document.fonts.ready')
     expect(page.locator('.toolnav')).to_be_in_viewport(ratio=0.95)
+    for link, pattern, version in [('sign-in-prompts','approval-burst','3.8.1'),
+                                   ('network-check-ins','regular-checkins','2.6.3'),
+                                   ('large-upload','unusual-upload','5.1.0')]:
+        page.locator('[data-case="' + link + '"]').click()
+        with page.expect_download() as signed_example:
+            page.locator('#export-brief').click()
+        file = signed_example.value.path()
+        assert json.loads(file.read_bytes())['evidenceBriefs'][0]['kind'] == pattern
+        page.locator('#verify-link').click()
+        expect(page.locator('#original-version')).to_have_text(version)
+        page.locator('#proof-file').set_input_files(str(file))
+        expect(page.locator('#verified')).to_contain_text('Signature verified')
+        page.locator('#edited').click()
+        expect(page.locator('#verified')).to_contain_text('Edit detected')
+        page.locator('.toolnav a[href="#dashboard"]').click()
+    page.locator('[data-case="suspicious-update"]').click()
     # Loopback provides a secure context for the same browser verifier as HTTPS.
     with page.expect_download() as signed:
         page.locator('#export-brief').click()
@@ -49,7 +65,7 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading', name='Incident workspace', exact=True)).to_be_visible()
     expect(page.get_by_text('No distributable incident is currently supported.', exact=False)).to_be_visible()
 
-    for scenario, count in [('correlated', 1), ('duplicate-reports', 0), ('benign-overlap', 0), ('expired', 0), ('revoked-member', 0), ('correlated', 1)]:
+    for scenario, count in [('approval-burst', 1), ('regular-checkins', 1), ('unusual-upload', 1), ('correlated', 1), ('duplicate-reports', 0), ('benign-overlap', 0), ('expired', 0), ('revoked-member', 0), ('correlated', 1)]:
         page.locator('#scenario').select_option(scenario)
         page.get_by_role('button', name='Start controlled run').click()
         expect(page.locator('#run-result')).to_contain_text('admitted')
@@ -161,4 +177,4 @@ with sync_playwright() as p:
     assert not errors, errors
     assert not violations, violations
     browser.close()
-print('Pilot browser checks passed: real HTTP, five signed scenarios, review/download, consent, collector revocation, participant isolation, audit, sign-out, responsive layout and CSP.')
+print('Pilot browser checks passed: real HTTP, eight signed scenarios, review/download, consent, collector revocation, participant isolation, audit, sign-out, responsive layout and CSP.')

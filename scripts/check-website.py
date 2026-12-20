@@ -40,11 +40,32 @@ with sync_playwright() as playwright:
     assert 'Checkout service' in page.locator('#result').text_content()
     assert 'three companies' in page.locator('#architecture').inner_text()
     assert 'create a brief' in page.locator('#architecture').inner_text()
+    assert page.locator('#scenarios button').count() == 8
+    assert 'Gatehouse 3.8.1' in page.locator('#explanation').inner_text()
+    assert page.locator('#refresh-catalog').is_hidden()  # Offline export
+    for case, supplier, version, evidence in [
+        ('sign-in-prompts', 'Gatehouse', '3.8.1', 'denied'),
+        ('network-check-ins', 'RelayDesk', '2.6.3', '55'),
+        ('large-upload', 'HarborSync', '5.1.0', '500'),
+        ('suspicious-update', 'MaintenanceTool', '4.2.1', 'update'),
+    ]:
+        page.locator('[data-case="' + case + '"]').click()
+        assert page.locator('#brief-version').inner_text() == supplier + ' ' + version
+        assert evidence in page.locator('#brief-check').inner_text()
+        assert page.locator('#original-version').text_content() == version
+        assert page.locator('#observations li').count() == 3
+        assert page.locator('#metric-briefs').inner_text() == '1'
+        assert supplier in page.locator('#result').text_content()
+        assert page.locator('#export-brief').is_enabled()
+        if case != 'suspicious-update':
+            assert 'MaintenanceTool' not in page.locator('#case-report').inner_text()
     assert 'Three companies reported' in page.locator('#explanation').inner_text()
     def check_events(cloud=False):
         rows = page.locator('#observations li')
         assert page.locator('#observations').is_visible()
-        assert rows.locator('strong').all_inner_texts() == ['Software update', 'New connection', 'Program launch']
+        assert len(set(rows.locator('strong').all_inner_texts())) == 3
+        if cloud or page.locator('#metric-briefs').inner_text() == '1':
+            assert rows.locator('strong').all_inner_texts() == ['Software update', 'New connection', 'Program launch']
         assert all(rows.locator('span').all_inner_texts())
         assert page.locator('#observations .unreported').count() == (2 if cloud else 0)
         assert 'all three steps' not in page.locator('#case-report').inner_text().lower()
@@ -77,12 +98,15 @@ with sync_playwright() as playwright:
     page.locator('[data-case=cloud-address][aria-pressed=true]').wait_for()
     check_events(True)
     # Native fragment targets would scroll the case button to the top on load,
-    # pushing the report heading offscreen. The router owns these five links.
+    # pushing the report heading offscreen. The router owns these case links.
     for case in page.locator('#scenarios button').evaluate_all('(items) => items.map(item => item.dataset.case)'):
         assert case and not page.locator('[id="' + case + '"]').count()
     assert page.locator('#headline').bounding_box()['y'] >= 0
-    assert '4 minutes' in page.locator('.time-example').inner_text()
-    assert '13 minutes' in page.locator('.time-example').inner_text()
+    assert '4 minutes' in page.locator('.rule-note').text_content()
+    assert '13 minutes' in page.locator('.rule-note').text_content()
+    page.locator('#compare-case').click()
+    page.locator('[data-case="suspicious-update"][aria-pressed="true"]').wait_for()
+    assert page.locator('#metric-briefs').inner_text() == '1'
     # Disclosure controls withhold both the visible brief and downloadable data.
     page.get_by_role('button', name='Reset demo').click()
     for control in ['consent', 'recipient']:
@@ -102,6 +126,7 @@ with sync_playwright() as playwright:
         page.get_by_role('heading', name='What the brief tells your team').wait_for()
     page.get_by_role('button', name='Reset demo').click()
     page.get_by_role('heading', name='What the brief tells your team').wait_for()
+    page.locator('[data-case="suspicious-update"]').click()
     with page.expect_download() as download:
         page.locator('#export-brief').click()
     exported = json.loads(Path(download.value.path()).read_text())
@@ -217,5 +242,48 @@ with sync_playwright() as playwright:
     page.screenshot(path=str(artifacts / 'mobile.png'), full_page=True)
     assert not errors, errors
     assert not [url for url in requests if url.startswith(('http:', 'https:'))], requests
+    # Simulate the public host with intercepted responses. No network access or
+    # live CISA publication is needed to test the hourly update and fallback.
+    from datetime import datetime, timedelta
+    from playwright.sync_api import expect
+    web = browser.new_page(reduced_motion='reduce')
+    web.set_default_timeout(6000)
+    edition = datetime.fromisoformat(published['released'].replace('Z', '+00:00')) + timedelta(days=1)
+    web.clock.install(time=edition)
+    base = 'https://quietsignal.netlify.app/'
+    feed_url = base + '.netlify/functions/kev-catalog'
+    vendor = published['rows'][0][1]
+    incoming = {**published, 'version': edition.strftime('%Y.%m.%d'), 'released': edition.isoformat(),
+                'rows': [['CVE-2026-888888888888', vendor, 'Example', edition.date().isoformat()]] + published['rows']}
+    checks, unexpected = [], []
+    def serve(route):
+        req = route.request
+        if req.url == base:
+            return route.fulfill(status=200, content_type='text/html', body=document.read_text())
+        if req.url != feed_url:
+            unexpected.append(req.url)
+            return route.abort()
+        checks.append((req.method, req.post_data, req.headers.get('referer'), req.headers.get('cookie')))
+        if len(checks) == 3:
+            return route.fulfill(status=503, body='')
+        return route.fulfill(status=200, json=incoming if len(checks) == 2 else published)
+    web.route('**/*', serve)
+    web.goto(base + '#suppliers')
+    expect(web.locator('#feed-status')).to_contain_text('Checked at')
+    web.locator('#list button').first.click()
+    web.locator('#only').click()
+    web.locator('#filter').fill('CVE-2026-888888888888')
+    expect(web.locator('#page')).to_have_text('0 results')
+    web.clock.fast_forward(3_610_000)
+    expect(web.locator('#list')).to_contain_text('CVE-2026-888888888888')
+    expect(web.locator('#feed-status')).to_contain_text('1 on your watchlist')
+    for expected in [3, 4]:
+        web.locator('#refresh-catalog').click()
+        expect(web.locator('#refresh-catalog')).to_be_enabled()
+        expect(web.locator('#feed-status')).to_contain_text('Couldn’t confirm')
+        expect(web.locator('#list')).to_contain_text('CVE-2026-888888888888')
+        assert len(checks) == expected
+    assert not unexpected and checks == [('GET', None, None, None)] * 4
+    web.close()
     browser.close()
-print('Website checks passed: five scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, and zero external network requests.')
+print('Website checks passed: eight scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, offline privacy, simulated hourly public updates and outage recovery.')

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   correlate,
+  alertKinds,
+  type AlertKind,
   normalizeDomain,
   policySchema,
   snapshotSchema,
@@ -21,6 +23,12 @@ export const disclosurePolicySchema = z
         z
           .object({
             id,
+            // Legacy policies stay limited to update reports. New permissions
+            // also bind the signal to the specific approved supplier domain.
+            signals: z
+              .array(z.object({ kind: z.enum(alertKinds), domain: approvedDomain }).strict())
+              .max(100)
+              .optional(),
             displayName: z.string().min(1).max(100),
             approvedVersions: z.array(z.string().min(1).max(64)).min(1).max(100),
           })
@@ -33,13 +41,47 @@ export const disclosurePolicySchema = z
   .strict()
 export type DisclosurePolicy = z.infer<typeof disclosurePolicySchema>
 
+// The narrative is selected by the engine, never taken from an event.
+export const descriptions = {
+  'post-update-process-chain': {
+    title: 'Suspicious software update',
+    pattern: ['software-update', 'new-outbound-destination', 'unusual-child-process'],
+    check:
+      'Look for an update, a connection to this address and an unexpected program starting within 10 minutes of the update. Confirm the program with the supplier.',
+  },
+  'approval-burst': {
+    title: 'Repeated sign-in prompts',
+    pattern: ['five-or-more-denials', 'approval-on-unfamiliar-device', 'within-ten-minutes'],
+    check:
+      'Find five or more denied prompts followed by an approval from an unfamiliar device within 10 minutes. Ask the account owner through a separate channel whether they signed in.',
+  },
+  'regular-checkins': {
+    title: 'Regular network check-ins',
+    pattern: ['new-destination', 'six-connections', 'gaps-of-55-to-65-seconds'],
+    check:
+      'Look for six connections to this new address spaced 55 to 65 seconds apart. Check scheduled health checks and monitoring jobs before escalating.',
+  },
+  'unusual-upload': {
+    title: 'Unusually large upload',
+    pattern: [
+      'new-destination',
+      'at-least-500-MB',
+      'at-least-five-times-normal-within-ten-minutes',
+    ],
+    check:
+      'Check for uploads of at least 500 MB and five times the usual volume to this new address within 10 minutes. Confirm the destination and backup schedule with the data owner.',
+  },
+} as const
 export interface EvidenceBrief {
+  kind: AlertKind
+  title: string
+  check: string
   synthetic: true
   disclosurePolicyVersion: string
   correlationPolicyVersion: string
   supplier: { name: string; version: string }
   indicator: { kind: 'domain'; value: string }
-  pattern: readonly ['software-update', 'new-outbound-destination', 'unusual-child-process']
+  pattern: readonly string[]
   correlationWindow: { startMs: number; endMs: number; precision: 'coarse-search-window' }
   corroboration: { organizationsAtLeast: number; sequenceOrganizationsAtLeast: number }
   provenance: 'synthetic-fixture-source; authenticity-not-verified'
@@ -87,7 +129,15 @@ export function evaluateEvidenceReleases(
         supplier &&
         supplier.approvedVersions.includes(event.softwareVersion) &&
         domain &&
-        domains.has(domain)
+        domains.has(domain) &&
+        (supplier.signals === undefined
+          ? event.kind === 'new-destination' || event.kind === 'post-update-process-chain'
+          : supplier.signals.some(
+              (signal) =>
+                signal.kind ===
+                  (event.kind === 'new-destination' ? 'post-update-process-chain' : event.kind) &&
+                normalizeDomain(signal.domain) === domain
+            ))
       )
     }),
   }
@@ -106,7 +156,8 @@ export function evaluateEvidenceReleases(
         version: finding.softwareVersion,
       },
       indicator: { kind: 'domain', value: finding.destination },
-      pattern: ['software-update', 'new-outbound-destination', 'unusual-child-process'],
+      kind: finding.kind,
+      ...descriptions[finding.kind],
       // This is a coarse search interval containing the evaluation window,
       // not a claim about exact first/last event times.
       correlationWindow: {
@@ -118,7 +169,10 @@ export function evaluateEvidenceReleases(
       },
       corroboration: {
         organizationsAtLeast: correlationPolicy.minimumOrganizations,
-        sequenceOrganizationsAtLeast: correlationPolicy.minimumSequenceOrganizations,
+        sequenceOrganizationsAtLeast:
+          finding.kind === 'post-update-process-chain'
+            ? correlationPolicy.minimumSequenceOrganizations
+            : correlationPolicy.minimumOrganizations,
       },
       provenance: 'synthetic-fixture-source; authenticity-not-verified',
       assessment: 'investigation-lead; maliciousness-not-established',

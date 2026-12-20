@@ -15,14 +15,14 @@ On the **machine running that command**, open `http://127.0.0.1:8787/app`. Choos
 
 The operator access file grants full pilot administration. Keep it off chat, screenshots, source control, and shared downloads. Private local state has a directory mode of 0700 and key/access files use 0600 on Unix systems. The browser clears the login inputs after use and does not store credentials in localStorage.
 
-1. Sign in, select **Shared suspicious sequence**, and start a controlled run. Three separately keyed test collectors submit signed observations through the same admission endpoint as external test collectors.
+1. Sign in, select **Suspicious software update**, and start a controlled run. Three separately keyed test collectors submit signed observations through the same admission endpoint as external test collectors.
 2. Open the incident, acknowledge it, and download the approved fictional evidence brief. Each principal has a separate acknowledgement state.
 3. In **Sharing policy**, withdraw one test member's evidence-sharing consent. The brief disappears because the remaining consenting contributions do not reach the threshold. Restoring consent makes eligible evidence available again.
 4. In **Collectors**, revoke a collector. Its stored evidence no longer contributes. Restoring activation permits eligible stored evidence to contribute again; restoration is not key rotation.
 5. Issue a participant access file from a member card. Open it in a separate browser profile to review that member's view, sharing preference, and own audit actions. Participants cannot administer collectors, other members, or release policies.
 6. Inspect **Audit trail**. Its local hash chain detects inconsistent edits, but a database owner can rewrite the entire chain. It is not an immutable ledger.
 
-The other controlled scenarios demonstrate repeated reports from one organization, connection-only overlap, stale evidence rejected during admission, and revoked membership. Runs are isolated; a new active run replaces the feed's evaluation scope while earlier records remain stored. The reset checkbox explicitly restores the three seed memberships, sharing consent, and collector activation. It does not reactivate revoked participant access keys or change the disclosure allowlist. No run starts automatically.
+The other warning scenarios cover repeated sign-in prompts, regular network connections and large uploads. Four comparison scenarios demonstrate repeated reports from one organization, connection-only overlap, stale evidence rejected during admission, and revoked membership. Runs are isolated; a new active run replaces the feed's evaluation scope while earlier records remain stored. The reset checkbox explicitly restores the three seed memberships, sharing consent, and collector activation. It does not reactivate revoked participant access keys or change the disclosure allowlist. No run starts automatically.
 
 ## External synthetic collector
 
@@ -35,6 +35,16 @@ bun run collector -- generate collector-lab demo-alpha .quietsignal/collector-la
 Register the printed **public** key under the matching collector and organization in the workspace. The private file remains local and must never be uploaded. Generate refuses to overwrite an existing file. To rotate, register a new collector/key, revoke the old collector, and retire the old private material.
 
 Create a JSON observation file with exactly the documented fields. For a connection observation, use `kind`, `eventId`, `organizationId`, `collectorId`, `supplierId`, `softwareVersion`, `destination`, and `connectionAtMs`. `kind` is `new-destination`; the time is a current Unix millisecond timestamp. A supporting sequence uses `kind: post-update-process-chain` plus `updateAtMs` and `childProcessAtMs`. The sequence must satisfy update ≤ connection ≤ child process, span at most ten minutes, and fall within the thirty-minute evidence window. Use a fresh event ID for each observation. See `correlation/model.ts` for the strict schema; arbitrary log fields are rejected.
+
+The additional synthetic observation kinds use the same identity, version and destination fields. The following times must be in ascending order and refer to the same local session, device or transfer. The final timestamp is `connectionAtMs`. See [the rule table](website.md) for the release criteria.
+
+| Kind | Additional fields and interpretation |
+| --- | --- |
+| `approval-burst` | `deniedAtMs` is an array of 1–20 prompt denials on one account. `unfamiliarDevice` describes the subsequent approval at the final time. |
+| `regular-checkins` | `priorConnectionsAtMs` is an array of 1–5 earlier contacts. `newDestination` describes whether the domain is new to that device. |
+| `unusual-upload` | `transferStartedAtMs` begins the transfer. `sentMB` and `typicalMB` are whole megabytes for comparable intervals. The baseline must be positive. `newDestination` describes the receiver. The final time is transfer completion. |
+
+The test collector supplies these contextual facts. Log text, user names and filenames are outside the accepted fields. Existing saved policies are never expanded automatically. New workspaces include the four synthetic examples. To enable additional cases in an existing workspace, explicitly review the supplier versions, supplier signal/domain pairs and global approved domains in `correlation/defaults.ts` before applying them via the authenticated operator policy endpoint. Preserve your existing recipient permissions.
 
 Obtain the nonsecret workspace UUID from the authenticated `/api/pilot/session` response and the active run UUID from `/api/pilot/incidents` or the controlled-run response. Substitute those UUIDs below:
 

@@ -11,10 +11,18 @@ export function demoData(now: number, local = false) {
   )
   // The ephemeral key is never persisted or included in the client bundle.
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
-  const content = payload(outputs.correlated!.evidenceBriefs)
+  const signatures = Object.fromEntries(
+    scenarios.flatMap((scenario) => {
+      const briefs = outputs[scenario]!.evidenceBriefs
+      if (!briefs.length) return []
+      if (briefs.length !== 1)
+        throw Error('Each public case must contain one approved brief or none')
+      return [[scenario, sign(null, bytes(payload(briefs)), privateKey).toString('base64url')]]
+    })
+  )
   const proof = {
     key: publicKey.export({ format: 'jwk' }).x!,
-    signature: sign(null, bytes(content), privateKey).toString('base64url'),
+    signatures,
   }
   return { outputs, proof }
 }

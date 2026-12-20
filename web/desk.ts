@@ -1,7 +1,8 @@
 import { examples } from './cases'
+import { comparison } from '../demo/fixtures'
 import type { demoData } from '../demo/website'
 import { verifyReceipt, payload } from '../intelligence/proof'
-import { declaredIssues, type Catalog } from '../intelligence/catalog'
+import { declaredIssues, publication, readProjection, type Catalog } from '../intelligence/catalog'
 import { parseInventory, traceInventory, exactId } from '../intelligence/inventory'
 import checkout from '../demo/checkout.cdx.json'
 import { landscape } from './landscape'
@@ -19,7 +20,7 @@ const make = (type: string, value = '') => {
   return node
 }
 const read = (id: string) => JSON.parse(el(id).textContent!)
-const feed: Catalog = read('public-data')
+let feed: Catalog = read('public-data')
 const outputs: ReturnType<typeof demoData>['outputs'] = read('demo-scenarios')
 const proof: ReturnType<typeof demoData>['proof'] = read('demo-proof')
 const date = (day: string) =>
@@ -61,6 +62,7 @@ function navigate() {
       else link.removeAttribute('aria-current')
     })
   }
+  if (id === 'suppliers') void checkCatalog()
   if (caseIndex >= 0) {
     chosen = caseIndex
     renderCase()
@@ -111,6 +113,11 @@ function pickCase(index: number) {
   }
 }
 examples.forEach(({ label: name, link }, i) => {
+  if (i === 4) {
+    const label = make('h3', 'When no brief is sent')
+    label.className = 'kicker'
+    el('scenarios').append(label)
+  }
   const option = document.createElement('button')
   option.dataset.case = link
   option.setAttribute('aria-label', name)
@@ -128,9 +135,15 @@ function current() {
   const output = outputs[examples[chosen]!.id]!
   return eligible() ? output.evidenceBriefs[0] : undefined
 }
+function changeVersion(version: string) {
+  const digit = Number(version.slice(-1))
+  return version.slice(0, -1) + ((digit + 1) % 10)
+}
 function receipt() {
   const brief = current()
-  return brief ? JSON.stringify({ ...payload([brief]), signature: proof.signature }) : null
+  return brief
+    ? JSON.stringify({ ...payload([brief]), signature: proof.signatures[examples[chosen]!.id] })
+    : null
 }
 let verification = 0
 function resetProof() {
@@ -141,12 +154,31 @@ function renderCase() {
   resetProof()
   const brief = current()
   const ready = Boolean(brief)
-  Array.from(el('scenarios').children).forEach((child, i) =>
+  Array.from(el('scenarios').querySelectorAll('button')).forEach((child, i) =>
     child.setAttribute('aria-pressed', String(i === chosen))
   )
-  text('case-label', 'Case 0' + (chosen + 1) + ' / 05')
+  text('case-label', 'Case 0' + (chosen + 1) + ' / 0' + examples.length)
   const example = examples[chosen]!
   const permitted = eligible()
+  const headings = example.headings ?? ['Software update', 'New connection', 'Program launch']
+  const { rule: kind, other } = comparison(example.id)
+  const comparisonCase = examples.find((item) => item.id === other)!
+  const compare = el('compare-case') as HTMLAnchorElement
+  compare.hidden = !permitted
+  compare.href = '#' + comparisonCase.link
+  compare.textContent =
+    (ready ? 'See why a brief is withheld · ' : 'Compare with a shared brief · ') +
+    comparisonCase.label +
+    ' →'
+  const rule =
+    kind === 'approval-burst'
+      ? 'Each company must see at least five denied prompts, then an approval on an unfamiliar device for the same account within 10 minutes.'
+      : kind === 'regular-checkins'
+        ? 'Each company must see six connections to a new address with every gap between 55 and 65 seconds.'
+        : kind === 'unusual-upload'
+          ? 'Each company must see an upload to a new address within 10 minutes that is at least 500 MB and five times its usual size.'
+          : 'At least two companies must report an update, a new connection and an unexpected program launch in that order within 10 minutes.'
+  text('rule-summary', rule)
   text('metric-briefs', ready ? '1' : '0')
   text('brief-count', ready ? 'brief shared' : 'briefs shared')
   const consent = field('consent').checked
@@ -161,6 +193,16 @@ function renderCase() {
   el('observations')
     .querySelectorAll('li')
     .forEach((line, i) => {
+      const label = line.querySelector('strong')!
+      const symbols =
+        kind === 'approval-burst'
+          ? ['lock', 'seal', 'branch']
+          : kind === 'regular-checkins'
+            ? ['globe', 'wave', 'tree']
+            : kind === 'unusual-upload'
+              ? ['file', 'wave', 'globe']
+              : ['box', 'globe', 'branch']
+      label.replaceChildren(icon(symbols[i]!), headings[i]!)
       const event = example.observations[i]
       line.classList.toggle('unreported', permitted && event === null)
       line.querySelector('span')!.textContent = permitted
@@ -225,6 +267,17 @@ function renderCase() {
   el('verify-link').hidden = !ready
   el('fields').replaceChildren()
   text('destination', brief?.indicator.value ?? '')
+  text('brief-check', brief?.check ?? '')
+  const tool = brief?.supplier.name.replace(/^Demo /, '')
+  text('trace-question', tool ? 'Which app uses ' + tool + '?' : '')
+  text('verify-label', tool ? 'Example report · ' + tool : '')
+  const original = brief?.supplier.version ?? ''
+  text('original-version', original)
+  const edited = el('edited-version')
+  edited.replaceChildren()
+  if (original)
+    edited.append(original.slice(0, -1), make('mark', changeVersion(original).slice(-1)))
+  if (profile >= 0) runExample(profile)
   text('receipt-key', '')
   el('compare-title').hidden = el('verify-label').hidden = !ready
   el('proof-buttons').hidden = !ready
@@ -255,8 +308,6 @@ el('export-brief').onclick = () => {
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(anchor.href), 2000)
 }
-renderCase()
-
 // Local inventory. Never interpolate file fields into markup, URLs or the receipt.
 const component = el('component') as HTMLSelectElement
 function revealResults() {
@@ -265,29 +316,20 @@ function revealResults() {
 const inventory = field('inventory-file'),
   query = field('package')
 const profiles = [
-  {
-    app: 'Checkout service',
-    connector: 'Payment connector',
-    title: 'Does checkout use MaintenanceTool?',
-    advice:
-      'Ask the payments team to confirm which version of MaintenanceTool runs on the checkout server.',
-  },
-  {
-    app: 'Staff scheduling portal',
-    connector: 'Calendar extension',
-    title: 'Does scheduling use MaintenanceTool?',
-    advice:
-      'Ask the hospital’s scheduling team which version of MaintenanceTool runs inside the calendar extension. They can check without sharing staff records.',
-  },
-  {
-    app: 'Wallet service',
-    connector: 'Blockchain connector',
-    title: 'Does the wallet use MaintenanceTool?',
-    advice:
-      'Ask the wallet team which version of MaintenanceTool runs inside the connector that reads blockchain data.',
-  },
+  { app: 'Checkout service', team: 'payments', connector: 'Payment connector' },
+  { app: 'Staff scheduling portal', team: 'scheduling', connector: 'Calendar extension' },
+  { app: 'Wallet service', team: 'wallet', connector: 'Blockchain connector' },
 ]
-const sampleId = 'pkg:generic/maintenancetool@4.2.1'
+function sampleContext() {
+  const brief = current()
+  const rule = eligible() ? comparison(examples[chosen]!.id).rule : 'correlated'
+  const { name, version } = outputs[rule]!.evidenceBriefs[0]!.supplier
+  return { name: name.replace(/^Demo /, ''), version, brief, rule }
+}
+function sampleId() {
+  const { name, version } = sampleContext()
+  return 'pkg:generic/' + name.toLowerCase() + '@' + version
+}
 const packageHelp = el('package-help').textContent!
 let profile = -1
 function runExample(i: number) {
@@ -297,15 +339,23 @@ function runExample(i: number) {
   const inventory = structuredClone(checkout)
   const app = inventory.metadata.component
   const bridge = inventory.components[0]!
-  if (i !== 0) {
-    app.name = item.app
+  const { name, version, rule } = sampleContext()
+  const connector =
+    rule === 'approval-burst'
+      ? 'Sign-in module'
+      : rule === 'regular-checkins'
+        ? 'Service monitor'
+        : rule === 'unusual-upload'
+          ? 'File sync connector'
+          : item.connector
+  app.name = item.app
+  if (i !== 0)
     app.purl = 'pkg:generic/' + (i === 1 ? 'staff-portal' : 'wallet-service') + '@' + app.version
-    bridge.name = item.connector
-    bridge.purl =
-      'pkg:generic/' + (i === 1 ? 'calendar' : 'blockchain-client') + '@' + bridge.version
-  }
+  bridge.name = connector
+  bridge.purl = 'pkg:generic/' + connector.toLowerCase().replaceAll(' ', '-') + '@' + bridge.version
+  Object.assign(inventory.components[1]!, { name, version, purl: sampleId() })
   chooseDoc(inventory, true)
-  text('trace-title', item.title)
+  text('trace-title', 'Does the ' + item.app.toLowerCase() + ' use ' + name + '?')
   el('profiles').hidden = el('follow-up').hidden = false
   Array.from(el('profiles').children).forEach((b, j) =>
     b.setAttribute('aria-pressed', String(i === j))
@@ -322,7 +372,11 @@ el('try-id').onclick = () => {
   text('trace-title', 'Which version does this app use?')
   text(
     'package-help',
-    'Change the version after @ from 4.2.1 to 4.2.2, then choose Trace to app. The sample lists only 4.2.1.'
+    'Change the version after @ to ' +
+      changeVersion(sampleContext().version) +
+      ', then choose Trace to app. The sample lists only ' +
+      sampleContext().version +
+      '.'
   )
   query.focus()
   query.setSelectionRange(query.value.lastIndexOf('@') + 1, query.value.length)
@@ -346,7 +400,7 @@ function clearInventory() {
   el('result').append(
     make(
       'p',
-      'Choose a software list from your team or select Use sample inventory to trace MaintenanceTool to an app.'
+      'Choose a software list from your team or select Use sample inventory to trace a component to an app.'
     )
   )
 }
@@ -376,8 +430,15 @@ function trace() {
     }
     const [title, note] = outcomes[result.outcome]
     const sampleMatch =
-      profile >= 0 && query.value.trim() === sampleId && result.outcome === 'path-found'
-    panel.append(make('h4', sampleMatch ? 'Yes. The list includes MaintenanceTool 4.2.1.' : title))
+      profile >= 0 && query.value.trim() === sampleId() && result.outcome === 'path-found'
+    panel.append(
+      make(
+        'h4',
+        sampleMatch
+          ? 'Yes. The list includes ' + sampleContext().name + ' ' + sampleContext().version + '.'
+          : title
+      )
+    )
     if (result.path.length) {
       const path = make('ol')
       if (result.path.length > 1)
@@ -400,10 +461,20 @@ function trace() {
     if (sampleMatch) {
       panel.append(
         make('h4', 'What to check next'),
-        make('p', profiles[profile]!.advice),
         make(
           'p',
-          'If you find 4.2.1, check the first 10 minutes after the update. Did the tool contact a new address and then start an unexpected program? Finding the version alone doesn’t tell you whether that happened.'
+          'Ask the ' +
+            profiles[profile]!.team +
+            ' team to confirm that ' +
+            sampleContext().name +
+            ' ' +
+            sampleContext().version +
+            ' is running. A software list alone can’t establish that anything went wrong.'
+        ),
+        make(
+          'p',
+          current()?.check ??
+            'Open a case with a shared brief in Network demo to compare this list with a specific warning.'
         )
       )
     } else {
@@ -417,7 +488,7 @@ function trace() {
   }
 }
 function chooseDoc(doc: unknown, isSample = false) {
-  const target = sampleId
+  const target = sampleId()
   // Validate graph structure with a neutral, nonmatching query before listing IDs.
   traceInventory(doc, 'pkg:generic/quietsignal-validation@0')
   documentValue = doc
@@ -458,33 +529,45 @@ function chooseDoc(doc: unknown, isSample = false) {
         : 'Choose a component to see which app uses it, or enter its exact package code and version.' +
             (choices.size > 500 ? ' Suggestions show the first 500 IDs.' : '')
     )
-    const overlaps = declaredIssues(doc, feed)
-    const area = el('overlap')
-    area.append(make('h4', 'Which known flaws does the whole file mention?'))
-    if (!overlaps?.length)
-      area.append(
-        make(
-          'p',
-          overlaps === null
-            ? 'There are no usable CVE numbers to compare. These numbers identify known flaws. Search Supplier watch by product name and check the versions listed there.'
-            : 'None of the CVE numbers in the file appear in this edition of Supplier watch. Check the supplier’s notices for other flaws.'
-        )
+    showCatalogMatches(doc)
+  }
+}
+function showCatalogMatches(doc: unknown) {
+  el('overlap').replaceChildren()
+  const overlaps = declaredIssues(doc, feed)
+  const area = el('overlap')
+  area.append(
+    make('h4', 'Which known flaws does the whole file mention?'),
+    make(
+      'small',
+      'Compared with the CISA catalog published ' +
+        date(feed.released) +
+        '. Open Supplier watch to check for an update.'
+    )
+  )
+  if (!overlaps?.length)
+    area.append(
+      make(
+        'p',
+        overlaps === null
+          ? 'There are no usable CVE numbers to compare. These numbers identify known flaws. Search Supplier watch by product name and check the versions listed there.'
+          : 'None of the CVE numbers in the file appear in this edition of Supplier watch. Check the supplier’s notices for other flaws.'
       )
-    else {
-      area.append(
-        make(
-          'p',
-          overlaps.length +
-            (overlaps.length === 1
-              ? ' CVE number from this file appears'
-              : ' CVE numbers from this file appear') +
-            ' in Supplier watch. Each number identifies a known flaw. It could refer to a different component in this file or a problem your team has fixed. Check the affected versions with the supplier.'
-        )
+    )
+  else {
+    area.append(
+      make(
+        'p',
+        overlaps.length +
+          (overlaps.length === 1
+            ? ' CVE number from this file appears'
+            : ' CVE numbers from this file appear') +
+          ' in Supplier watch. Each number identifies a known flaw. It could refer to a different component in this file or a problem your team has fixed. Check the affected versions with the supplier.'
       )
-      for (const [id, vendor, product] of overlaps.slice(0, 20))
-        area.append(make('small', id + ' · ' + vendor + ' · ' + product))
-      if (overlaps.length > 20) area.append(make('small', 'Showing the first 20 matches.'))
-    }
+    )
+    for (const [id, vendor, product] of overlaps.slice(0, 20))
+      area.append(make('small', id + ' · ' + vendor + ' · ' + product))
+    if (overlaps.length > 20) area.append(make('small', 'Showing the first 20 matches.'))
   }
 }
 let followTrace = false
@@ -559,13 +642,84 @@ query.onkeydown = (e) => {
 }
 el('trace').onclick = trace
 runExample(0)
+renderCase()
 
 const watched = new Set<string>()
 let offset = 0,
   only = false
 const filter = field('filter')
-text('edition', 'Published ' + date(feed.released))
-text('count', feed.rows.length.toLocaleString('en-US') + ' catalog entries')
+function edition() {
+  text('edition', 'Published ' + date(feed.released))
+  text('count', feed.rows.length.toLocaleString('en-US') + ' catalog entries')
+}
+edition()
+const publicHost = ['https://quietsignal.netlify.app', 'https://angelnycc.github.io'].includes(
+  location.origin
+)
+const refresh = button('refresh-catalog')
+refresh.hidden = !publicHost
+let checkedAt = 0
+async function checkCatalog(force = false) {
+  if (!publicHost || refresh.disabled || (!force && Date.now() - checkedAt < 3_600_000)) return
+  refresh.disabled = true
+  checkedAt = Date.now()
+  text('feed-status', 'Checking CISA’s catalog for changes…')
+  try {
+    // No inventory, form fields, user identifiers, cookies or referrer.
+    const response = await fetch('https://quietsignal.netlify.app/.netlify/functions/kev-catalog', {
+      redirect: 'error',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(16000),
+    })
+    if (!response.ok) throw Error()
+    const next = readProjection(await response.json())
+    const changed = publication(feed, next, Date.now())
+    const checkTime = new Date().toLocaleTimeString(undefined, {
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+    const watchedChanges = changed.filter((row) => watched.has(row[1])).length
+    if (next.released !== feed.released) {
+      feed = next
+      edition()
+      offset = 0
+      renderList()
+      if (profile < 0 && documentValue) showCatalogMatches(documentValue)
+    }
+    text(
+      'feed-status',
+      'Checked at ' +
+        checkTime +
+        '. ' +
+        (changed.length
+          ? changed.length +
+            ' new or revised ' +
+            (changed.length === 1 ? 'entry' : 'entries') +
+            '. '
+          : '') +
+        (watchedChanges ? watchedChanges + ' on your watchlist. ' : '') +
+        'Checks hourly while you view Supplier watch.'
+    )
+  } catch {
+    text(
+      'feed-status',
+      'Couldn’t confirm the latest edition. Showing the list published ' +
+        date(feed.released) +
+        '. Try again or open the original catalog.'
+    )
+  } finally {
+    refresh.disabled = false
+  }
+}
+refresh.onclick = () => void checkCatalog(true)
+if (publicHost) {
+  const checkWhenVisible = () => {
+    if (!document.hidden && !el('suppliers').hidden) void checkCatalog()
+  }
+  document.addEventListener('visibilitychange', checkWhenVisible)
+  window.setInterval(checkWhenVisible, 60_000)
+}
 function renderList() {
   const term = filter.value.trim().toLowerCase()
   const rows = feed.rows.filter(
@@ -689,8 +843,10 @@ async function verify(file?: File, compareEdit = false) {
     if (compareEdit) {
       // Compare a separate in-memory copy. Neither export nor customer input changes.
       const copy = JSON.parse(data)
-      if (copy.evidenceBriefs[0].supplier.version !== '4.2.1') throw Error()
-      copy.evidenceBriefs[0].supplier.version = '4.2.2'
+      const original = copy.evidenceBriefs[0].supplier.version
+      if (original !== current()?.supplier.version) throw Error()
+      const edited = changeVersion(original)
+      copy.evidenceBriefs[0].supplier.version = edited
       try {
         await verifyReceipt(JSON.stringify(copy), key, Date.now())
       } catch (error) {
@@ -701,7 +857,11 @@ async function verify(file?: File, compareEdit = false) {
           make('h4', 'Edit detected'),
           make(
             'p',
-            'The original passed. The signature covers version 4.2.1, so the copy showing 4.2.2 failed. With a real report, ask the sender for a fresh signed copy before using it.'
+            'The original passed. The signature covers version ' +
+              original +
+              ', so the copy showing ' +
+              edited +
+              ' failed. With a real report, ask the sender for a fresh signed copy before using it.'
           )
         )
         return
@@ -716,7 +876,7 @@ async function verify(file?: File, compareEdit = false) {
         (file ? 'This file' : 'The original example') +
           ' matches the signature for this key. ' +
           (checked.expired ? 'This brief has expired. Use it only for practice. ' : '') +
-          'The signature confirms the signed details are unchanged. Check your own logs to find out whether the software made that connection.'
+          'The signature confirms the signed details are unchanged. Check your own records to see whether the warning applies to you.'
       )
     )
   } catch {

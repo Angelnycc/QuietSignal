@@ -5,7 +5,10 @@ import { catalog, declaredIssues, publication, readProjection } from '../intelli
 
 const now = 1800000000000
 const { outputs, proof } = demoData(now)
-const example = { ...payload(outputs.correlated!.evidenceBriefs), signature: proof.signature }
+const example = {
+  ...payload(outputs.correlated!.evidenceBriefs),
+  signature: proof.signatures.correlated,
+}
 const document = JSON.stringify(example)
 describe('signed fictional evidence', () => {
   test('checks the externally supplied key and reports expiration separately', async () => {
@@ -31,7 +34,7 @@ describe('signed fictional evidence', () => {
       await expect(verifyReceipt(changed, proof.key, now)).rejects.toThrow()
   })
   test('private inputs, key material and unrelated records are excluded', () => {
-    expect(Object.keys(proof).sort()).toEqual(['key', 'signature'])
+    expect(Object.keys(proof).sort()).toEqual(['key', 'signatures'])
     for (const forbidden of [
       'organizationId',
       'collectorId',

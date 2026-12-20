@@ -18,7 +18,7 @@ const csp =
   scriptHashes +
   '; style-src ' +
   styleHashes +
-  "; font-src data:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  "; font-src data:; img-src data:; connect-src https://quietsignal.netlify.app/.netlify/functions/kev-catalog; object-src 'none'; base-uri 'none'; form-action 'none'"
 await Bun.write(
   output,
   rendered.replace(
@@ -26,4 +26,4 @@ await Bun.write(
     '<meta http-equiv="Content-Security-Policy" content="' + csp + '" /><style>'
   )
 )
-console.log(`Exported five fictional scenarios to ${output}`)
+console.log(`Exported fictional scenarios to ${output}`)

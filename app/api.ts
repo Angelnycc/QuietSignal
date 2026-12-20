@@ -1,6 +1,11 @@
 import { randomUUID, type KeyObject } from 'node:crypto'
 import { z, ZodError } from 'zod'
-import { observationSchema, normalizeDomain } from '../correlation/model'
+import {
+  observationSchema,
+  normalizeDomain,
+  observationTimes,
+  validSequence,
+} from '../correlation/model'
 import { disclosurePolicySchema } from '../correlation/evidence'
 import { IncidentService } from './incidents'
 import { policy } from '../correlation/defaults'
@@ -281,10 +286,7 @@ export class PilotApi {
     }
     if (envelope.runId !== this.store.meta('active_run'))
       fail(409, 'RUN_INACTIVE', 'This controlled run is no longer active')
-    const times =
-      event.kind === 'post-update-process-chain'
-        ? [event.updateAtMs, event.connectionAtMs, event.childProcessAtMs]
-        : [event.connectionAtMs]
+    const times = observationTimes(event)
     if (
       times.some(
         (t) =>
@@ -300,12 +302,7 @@ export class PilotApi {
         'Observation timestamps are outside the permitted evidence window'
       )
     }
-    if (
-      event.kind === 'post-update-process-chain' &&
-      (event.updateAtMs > event.connectionAtMs ||
-        event.connectionAtMs > event.childProcessAtMs ||
-        event.childProcessAtMs - event.updateAtMs > policy.maxSequenceSpanMs)
-    ) {
+    if (!validSequence(event, times, policy)) {
       fail(422, 'SEQUENCE_REJECTED', 'Observation sequence is invalid')
     }
     const hash = digest(canonical(envelope))

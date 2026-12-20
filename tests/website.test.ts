@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { examples } from '../web/cases'
-import { scenarios, fixture } from '../demo/fixtures'
+import { scenarios, fixture, comparison } from '../demo/fixtures'
 import { policy } from '../correlation/defaults'
 import { renderWebsite } from '../demo/website'
 
@@ -16,7 +16,7 @@ describe('standalone website data boundary', () => {
     const data = JSON.parse(
       /<script id="demo-scenarios" type="application\/json">([\s\S]*?)<\/script>/.exec(output)![1]!
     )
-    expect(Object.keys(data)).toHaveLength(5)
+    expect(Object.keys(data)).toHaveLength(8)
     expect(data.correlated.evidenceBriefs).toHaveLength(1)
     for (const privateField of ['organizationId', 'collectorId', 'eventId', 'privateFindings'])
       expect(JSON.stringify(data)).not.toContain(privateField)
@@ -50,15 +50,21 @@ test('the case walkthroughs explain the same observations and limits as the demo
     const [update, connection, launch] = example.observations
     expect(connection.length).toBeGreaterThan(0)
     for (const event of observations) {
+      if (event.kind !== 'post-update-process-chain' && event.kind !== 'new-destination') {
+        expect(example.headings).toHaveLength(3)
+        expect(example.story + example.observations.join(' ') + example.reason).toContain(
+          event.softwareVersion
+        )
+        expect(comparison(example.id).rule).toBe(event.kind)
+        if (example.id === 'expired') expect((now - event.connectionAtMs) / 60_000).toBe(33)
+        continue
+      }
       expect(event.softwareVersion).toBe('4.2.1')
       expect(Boolean(update)).toBe(event.kind === 'post-update-process-chain')
       expect(Boolean(launch)).toBe(event.kind === 'post-update-process-chain')
       if (event.kind === 'post-update-process-chain') {
         expect(event.connectionAtMs - event.updateAtMs).toBe(60_000)
         expect(event.childProcessAtMs - event.connectionAtMs).toBe(60_000)
-        if (example.id === 'expired') {
-          expect((now - event.childProcessAtMs) / 60_000).toBe(33)
-        }
       }
     }
   }

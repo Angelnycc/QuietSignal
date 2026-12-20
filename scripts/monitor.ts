@@ -1,25 +1,11 @@
 import { mkdir, rename, rm } from 'node:fs/promises'
-import { catalog, publication, publicSource } from '../intelligence/catalog'
+import { publication } from '../intelligence/catalog'
+import { fetchPublicCatalog } from '../intelligence/fetch-public'
 import { currentCatalog, cache } from '../demo/site'
 
 // No organization identifiers, queries or inventories are sent upstream.
 async function refresh() {
-  const response = await fetch(publicSource, {
-    redirect: 'error',
-    signal: AbortSignal.timeout(30000),
-  })
-  if (!response.ok || !response.body) throw Error('Public feed unavailable')
-  const chunks: Uint8Array[] = []
-  let size = 0
-  const reader = response.body.getReader()
-  for (;;) {
-    const { value: chunk, done } = await reader.read()
-    if (done) break
-    size += chunk.byteLength
-    if (size > 8 * 1024 * 1024) throw Error('Public feed too large')
-    chunks.push(chunk)
-  }
-  const next = catalog(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+  const next = await fetchPublicCatalog()
   const old = await currentCatalog()
   const updated = publication(old, next, Date.now())
   if (old.released !== next.released) {
