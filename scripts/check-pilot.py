@@ -22,7 +22,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda message: violations.append(message.text) if 'Content Security Policy' in message.text else None)
     page.goto(origin + '/#dashboard')
-    expect(page.locator('#metric-briefs')).to_have_text('01')
+    expect(page.locator('#metric-briefs')).to_have_text('1')
     page.evaluate('document.fonts.ready')
     expect(page.locator('.toolnav')).to_be_in_viewport(ratio=0.95)
     # Loopback provides a secure context for the same browser verifier as HTTPS.
@@ -30,6 +30,10 @@ with sync_playwright() as p:
         page.locator('#export-brief').click()
     original = Path(signed.value.path()).read_bytes()
     page.locator('#verify-link').click()
+    page.locator('#check').click()
+    expect(page.locator('#verified')).to_contain_text('Signature verified')
+    page.locator('#edited').click()
+    expect(page.locator('#verified')).to_contain_text('Edit detected')
     page.locator('#check').click()
     expect(page.locator('#verified')).to_contain_text('Signature verified')
     for content, result in [(original.replace(b'4.2.1', b'4.2.2'), 'Could not verify'),

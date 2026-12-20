@@ -32,26 +32,40 @@ with sync_playwright() as playwright:
     # The managed cloud browser disallows file navigation. Exercise the exact
     # exported HTML contents without changing browser policy.
     page.set_content(document.read_text())
-    page.get_by_role('heading', name='Evidence shared with the demo participant').wait_for()
-    assert page.locator('#metric-members').inner_text() == '≥ 3'
-    assert page.locator('#metric-briefs').inner_text() == '01'
-    for label in ['One company, 50 reports', 'Shared destination only', 'Expired evidence', 'Revoked member']:
+    page.get_by_role('heading', name='What the brief tells your team').wait_for()
+    assert page.locator('#metric-members').inner_text() == '3'
+    assert page.locator('#metric-briefs').inner_text() == '1'
+    assert page.locator('.toolnav small').count() == 4
+    assert page.locator('#profiles button').count() == 3
+    assert 'Checkout service' in page.locator('#result').text_content()
+    assert 'three companies' in page.locator('#architecture').inner_text()
+    assert 'create a brief' in page.locator('#architecture').inner_text()
+    assert 'Three companies reported' in page.locator('#explanation').inner_text()
+    for label, reason in [('50 alerts at one store', 'one company'), ('A new cloud address', 'no company'), ('Reports arrive late', '30 minutes'), ('A partner leaves', 'two current members')]:
         page.get_by_role('button', name=label, exact=True).click()
-        page.get_by_text('No evidence brief is available under the demo sharing policy.').wait_for()
-        assert page.get_by_role('heading', name='No corroborated warning', exact=True).is_visible()
+        page.get_by_text('What to do next', exact=True).wait_for()
+        assert reason in page.locator('#explanation').inner_text()
+        assert page.locator('#case-action').inner_text()
+        page.locator('#real-world summary').click()
+        assert page.locator('#reference-link').get_attribute('href').startswith('https://')
+        assert page.locator('#reference-note').is_visible()
+        assert page.get_by_role('heading', name='Why there is no brief', exact=True).is_visible()
         assert page.locator('#export-brief').is_disabled()
-        assert page.locator('#metric-briefs').inner_text() == '00'
+        assert page.locator('#metric-briefs').inner_text() == '0'
     # Disclosure controls withhold both the visible brief and downloadable data.
     page.get_by_role('button', name='Reset demo').click()
     for control in ['consent', 'recipient']:
         page.locator('#' + control).uncheck()
         assert page.locator('#export-brief').is_disabled()
-        assert page.locator('#metric-briefs').inner_text() == '00'
-        assert 'Disclosure withheld' in page.locator('#explanation').inner_text()
+        assert page.locator('#metric-briefs').inner_text() == '0'
+        assert page.locator('#headline').inner_text() == 'Sharing is off'
+        assert page.locator('#real-world').is_hidden()
+        assert page.locator('#edited').is_disabled()
+        assert page.locator('#destination').text_content() == ''
         page.locator('#' + control).check()
-        page.get_by_role('heading', name='Evidence shared with the demo participant').wait_for()
+        page.get_by_role('heading', name='What the brief tells your team').wait_for()
     page.get_by_role('button', name='Reset demo').click()
-    page.get_by_role('heading', name='Evidence shared with the demo participant').wait_for()
+    page.get_by_role('heading', name='What the brief tells your team').wait_for()
     with page.expect_download() as download:
         page.locator('#export-brief').click()
     exported = json.loads(Path(download.value.path()).read_text())
@@ -68,7 +82,7 @@ with sync_playwright() as playwright:
     page.locator('#trace-sample').click()
     page.locator('#result li').last.wait_for()
     assert 'Payment connector' in page.locator('#result').inner_text()
-    for name, expected in [('Hospital', 'Staff scheduling portal'), ('Web3', 'Wallet service'), ('Online store', 'Checkout service')]:
+    for name, expected in [('Hospital', 'Staff scheduling portal'), ('Digital wallet', 'Wallet service'), ('Online store', 'Checkout service')]:
         page.get_by_role('button', name=name, exact=True).click()
         assert expected in page.locator('#result').inner_text()
     page.locator('#try-id').click()
@@ -109,16 +123,23 @@ with sync_playwright() as playwright:
     assert known_id in page.locator('#list').inner_text()
     page.locator('#list button').first.click()
     page.locator('#only').click()
-    assert page.locator('#only').inner_text() == 'Watchlist (1)'
+    assert page.locator('#only').inner_text() == 'Show all suppliers'
+    assert page.locator('#only').get_attribute('aria-pressed') == 'true'
+    assert page.locator('#list button[aria-pressed="false"]').count() == 0
     page.locator('#filter').fill('not-a-real-record')
     assert page.locator('#page').inner_text() == '0 results'
     page.locator('#filter').fill('')
     page.locator('#only').click()
-    for width in [360, 768, 1440]:
+    page.locator('[data-supplier="Cisco"]').click()
+    assert page.locator('#filter').input_value() == 'Cisco'
+    page.locator('#all-rows').click()
+    assert page.locator('#filter').input_value() == ''
+    for width in [320, 360, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
         for tab in ['inventory', 'suppliers', 'verify', 'dashboard']:
             page.locator('.toolnav [href="#' + tab + '"]').click()
             page.locator('#' + tab).wait_for()
+            assert page.locator('#' + tab + ' .guide').is_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), (width, tab)
 
     page.get_by_role('tab', name='What stays out').click()

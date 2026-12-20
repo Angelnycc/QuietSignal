@@ -5,10 +5,20 @@ Run `bun install --frozen-lockfile` with Bun 1.3.11, then `bun run build:web`. O
 ## Try it in a minute
 
 1. Open **Explore a warning**. Three fictional members reported the same destination. Two or more also reported an unusual sequence.
-2. Choose **Trace it**. Switch between an online store, a hospital and a Web3 service. Each team gets the same warning, but has a different application to investigate.
+2. Choose **Trace it**. Switch between an online store, a hospital and a digital wallet. Each team gets the same warning, but has a different application to investigate.
 3. Select **Try another version**. Check a version absent from the sample. A missing match never establishes safety.
 4. Return to the warning. Disable contributor consent, or try fifty reports from a single source. Both suppress the fictional download.
-5. Reset the demo. Download the signed example, then choose **Verify signature**. Try the original file and a copy with its version changed.
+5. Reset the demo. Download the signed example, then choose **Check this brief**. Choose **Check original** and **Test edited copy** to compare the outcomes. The second check changes version 4.2.1 to 4.2.2 in a separate in-memory example. You can also verify your own original download.
+
+## Where the cases come from
+
+Each case links to a public incident review or a documented operating practice. The companies, their software and the numbers in the exercise are fictional. The comparison is there to explain the decision. QuietSignal did not participate in the incidents.
+
+- **A suspicious update** explores shared supplier risk using the SolarWinds incident as context.
+- **50 alerts at one store** explores how one rollout can affect many devices. The accompanying source covers the CrowdStrike outage.
+- **A new cloud address** illustrates why comparing addresses alone can cause false alarms.
+- **Reports arrive late** shows why event time matters when a disconnected system sends buffered reports.
+- **A partner leaves** shows how loss of membership affects the number of qualifying companies.
 
 ## What runs where
 

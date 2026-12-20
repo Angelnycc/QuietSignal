@@ -1,3 +1,4 @@
+import { examples } from './cases'
 import type { demoData } from '../demo/website'
 import { verifyReceipt, payload } from '../intelligence/proof'
 import { declaredIssues, type Catalog } from '../intelligence/catalog'
@@ -95,37 +96,15 @@ tabs.forEach((name, i) => {
   }
 })
 
-const examples = [
-  ['correlated', 'Shared suspicious sequence', ''],
-  [
-    'duplicate-reports',
-    'One company, 50 reports',
-    'Fifty reports from one company still count as one source. We need reports from three different companies.',
-  ],
-  [
-    'benign-overlap',
-    'Shared destination only',
-    'Several companies contacted the same address. Too few reported an unusual program starting after the update.',
-  ],
-  [
-    'expired',
-    'Expired evidence',
-    'These observations fall outside the 30-minute window. Older reports cannot establish a new warning.',
-  ],
-  [
-    'revoked-member',
-    'Revoked member',
-    'One member lost access. Without that member’s reports, too few companies remain to confirm a pattern.',
-  ],
-] as const
 let chosen = 0
-examples.forEach(([, name], i) => {
+examples.forEach(({ label: name }, i) => {
   const option = document.createElement('button')
   option.setAttribute('aria-label', name)
   option.append(make('span', '0' + (i + 1)), make('span', name), icon('arrow'))
   option.onclick = () => {
     chosen = i
     renderCase()
+    if (window.innerWidth <= 820) el('case-report').scrollIntoView({ block: 'start' })
   }
   el('scenarios').append(option)
 })
@@ -133,7 +112,7 @@ function eligible() {
   return field('consent').checked && field('recipient').checked
 }
 function current() {
-  const output = outputs[examples[chosen]![0]]!
+  const output = outputs[examples[chosen]!.id]!
   return eligible() ? output.evidenceBriefs[0] : undefined
 }
 function receipt() {
@@ -153,45 +132,61 @@ function renderCase() {
     child.setAttribute('aria-pressed', String(i === chosen))
   )
   text('case-label', 'Case 0' + (chosen + 1) + ' / 05')
-  text('metric-briefs', ready ? '01' : '00')
-  text('plural', ready ? '' : 's')
-  text('verdict', ready ? 'Investigate' : eligible() ? 'No match' : 'Private')
+  const example = examples[chosen]!
+  const permitted = eligible()
+  text('metric-briefs', ready ? '1' : '0')
+  text('brief-count', ready ? 'brief shared' : 'briefs shared')
+  text('verdict', ready ? 'Brief shared' : permitted ? 'No brief' : 'Access paused')
   el('verdict').classList.toggle('warn', ready)
+  text('headline', permitted ? example.title : 'Sharing is off')
   text(
-    'headline',
-    brief
-      ? brief.supplier.name.replace(/^Demo /, '') + ' ' + brief.supplier.version
-      : 'No corroborated warning'
+    'story',
+    permitted
+      ? example.story
+      : 'The demo hides the report and disables its download. Try turning both sharing switches back on.'
+  )
+  text(
+    'decision-title',
+    ready ? 'Why your team gets a brief' : permitted ? 'Why there is no brief' : 'What is missing?'
   )
   text(
     'explanation',
-    !eligible()
-      ? 'Disclosure withheld. Contributors must consent and the recipient must be approved.'
-      : brief
-        ? 'At least ' +
-          brief.corroboration.organizationsAtLeast +
-          ' companies saw the update connect to the same new address. At least ' +
-          brief.corroboration.sequenceOrganizationsAtLeast +
-          ' also saw an unusual program start. Check your systems before drawing conclusions.'
-        : examples[chosen]![2]
+    permitted
+      ? example.reason
+      : !field('consent').checked
+        ? 'The companies have not agreed to share their observations. QuietSignal needs their permission to use them in a brief.'
+        : 'Your team does not have permission to receive this brief, even if the reports match.'
   )
+  text(
+    'case-action',
+    permitted
+      ? example.action
+      : 'You can still check your own software or look up public reports in Supplier watch.'
+  )
+  el('real-world').hidden = !permitted
+  ;(el('real-world') as HTMLDetailsElement).open = false
+  text('reference-note', example.context)
+  text('reference-link', example.source + ' ↗')
+  ;(el('reference-link') as HTMLAnchorElement).href = example.href
   el('released').hidden = !ready
   el('denied').hidden = ready
   button('export-brief').disabled = !ready
-  button('check').disabled = !ready
+  button('check').disabled = button('edited').disabled = !ready
   el('proof-note').hidden = ready
   el('verify-link').hidden = !ready
   el('fields').replaceChildren()
   text('destination', brief?.indicator.value ?? '')
+  text('receipt-key', '')
+  el('compare-title').hidden = el('verify-label').hidden = !ready
+  el('proof-buttons').hidden = !ready
   if (brief) {
     text('receipt-key', proof.key)
     const when = (stamp: number) =>
       new Date(stamp).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
     for (const [label, value] of [
-      ['Look from', when(brief.correlationWindow.startMs)],
-      ['Look until', when(brief.correlationWindow.endMs)],
-      ['Sample expires', when(brief.expiresAtMs)],
-      ['Rule', brief.correlationPolicyVersion],
+      ['Search from', when(brief.correlationWindow.startMs)],
+      ['Search until', when(brief.correlationWindow.endMs)],
+      ['Example expires', when(brief.expiresAtMs)],
     ]) {
       el('fields').append(make('dt', label!), make('dd', value!))
     }
@@ -227,21 +222,21 @@ const profiles = [
     connector: 'Payment connector',
     title: 'Could checkout be affected?',
     advice:
-      'Check the checkout server for the connection in the brief. Confirm the installed version with the payments team.',
+      'The checkout service uses MaintenanceTool through its payment connector. Ask the payments team to confirm version 4.2.1 and check for the address in the brief.',
   },
   {
     app: 'Staff scheduling portal',
     connector: 'Calendar extension',
     title: 'Could scheduling be affected?',
     advice:
-      'Ask the scheduling team to check the calendar extension and its network activity. Keep staff records in the hospital.',
+      'The staff scheduling portal uses the tool through a calendar add-on. Have the scheduling team check that add-on for the reported connection. No staff records need to leave the hospital.',
   },
   {
     app: 'Wallet service',
-    connector: 'Blockchain access client',
+    connector: 'Blockchain connector',
     title: 'Could wallet access be affected?',
     advice:
-      'Inspect the software that connects the wallet service to the blockchain. This warning alone cannot establish a problem with a smart contract.',
+      'The wallet uses the tool to connect to a blockchain. Ask the wallet team to review the connection software and check for the reported behavior.',
   },
 ]
 const sampleId = 'pkg:generic/maintenancetool@4.2.1'
@@ -285,7 +280,7 @@ function clearInventory() {
   profile = -1
   el('profiles').hidden = el('follow-up').hidden = true
   el('input-fields').hidden = false
-  text('trace-title', 'Trace a dependency')
+  text('trace-title', 'Find a software component')
   documentValue = undefined
   inventory.value = query.value = ''
   component.replaceChildren()
@@ -305,16 +300,16 @@ function trace() {
     const result = traceInventory(documentValue, query.value.trim())
     const outcomes = {
       'path-found': [
-        'Dependency confirmed',
-        'Check whether this version is deployed. A dependency alone cannot confirm a compromise.',
+        'This version appears in the app’s software list',
+        'Follow the path above to see how the app uses this component. Confirm which version is installed before acting.',
       ],
       'listed-only': [
-        'Listed without a proven path',
+        'Listed, but the connection is unclear',
         'The component is listed, but the file does not show how the application uses it.',
       ],
       'not-listed': [
         'No exact match',
-        'The file does not list this exact ID. Check that the inventory is complete and current.',
+        'This file does not list that exact package and version. Check whether the list is complete and up to date.',
       ],
       unknown: [
         'Incomplete evidence',
@@ -325,6 +320,8 @@ function trace() {
     panel.append(make('h4', title))
     if (result.path.length) {
       const path = make('ol')
+      if (result.path.length > 1)
+        panel.append(make('small', 'Read down the list. Each item uses the one below it.'))
       for (const row of result.path.slice(0, 50))
         path.append(make('li', row.name + (row.version ? '  ' + row.version : '')))
       if (result.path.length > 50)
@@ -335,7 +332,7 @@ function trace() {
       make(
         'p',
         profile >= 0 && query.value.trim() === sampleId && result.outcome === 'path-found'
-          ? profiles[profile]!.advice + ' A dependency alone does not prove an attack.'
+          ? profiles[profile]!.advice + ' Finding the software alone does not prove an attack.'
           : note
       )
     )
@@ -351,7 +348,7 @@ function chooseDoc(doc: unknown, isSample = false) {
   // Validate graph structure with a neutral, nonmatching query before listing IDs.
   traceInventory(doc, 'pkg:generic/quietsignal-validation@0')
   documentValue = doc
-  text('file-kind', isSample ? 'Fictional inventory' : 'Your local inventory')
+  text('file-kind', isSample ? 'Fictional software list' : 'Your software list')
   const d = doc as { metadata?: { component?: unknown }; components?: unknown[] }
   const todo = [d.metadata?.component, ...(d.components ?? [])]
   const choices = new Map<string, string>()
@@ -383,19 +380,19 @@ function chooseDoc(doc: unknown, isSample = false) {
   else {
     text(
       'result',
-      'Type or select a package ID to trace its path.' +
+      'Pick a component from the list or enter its exact package code and version.' +
         (choices.size > 500 ? ' Suggestions show the first 500 IDs.' : '')
     )
     const overlaps = declaredIssues(doc, feed)
     const area = el('overlap')
-    area.append(make('h4', 'Known exploitation · whole file'))
+    area.append(make('h4', 'Does your file mention known flaws?'))
     if (!overlaps?.length)
       area.append(
         make(
           'p',
           overlaps === null
-            ? 'No usable vulnerability list. Package names alone cannot identify known flaws.'
-            : 'No declared vulnerability IDs matched this snapshot. This does not establish safety.'
+            ? 'We couldn’t find a usable list of known flaws in this file. Product names alone cannot tell us which versions are affected.'
+            : 'None of the flaw numbers in this file matched the public list. Other problems may still exist.'
         )
       )
     else {
@@ -403,7 +400,10 @@ function chooseDoc(doc: unknown, isSample = false) {
         make(
           'p',
           overlaps.length +
-            ' declared vulnerability IDs also appear in the public catalog. Check each supplier’s assessment. These may include resolved or unaffected entries.'
+            (overlaps.length === 1
+              ? ' flaw number from this file appears'
+              : ' flaw numbers from this file appear') +
+            ' in Supplier watch. Check the supplier’s advice for your version. The file may include fixed issues or products that were never affected.'
         )
       )
       for (const [id, vendor, product] of overlaps.slice(0, 20))
@@ -412,15 +412,17 @@ function chooseDoc(doc: unknown, isSample = false) {
     }
   }
 }
+let followTrace = false
 el('trace-sample').onclick = () => {
   if (!current()) return
+  followTrace = true
   show('inventory')
   if (!documentValue || profile >= 0) {
     runExample(0)
   } else {
     text(
       'result',
-      'Your file is still open. Choose “Use sample inventory” to replace it with the example.'
+      'Your file is still open. Choose “Use sample inventory” to switch to the checkout example.'
     )
   }
 }
@@ -430,7 +432,8 @@ el('sample').onclick = () => {
 }
 el('clear').onclick = clearInventory
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#inventory' && documentValue) revealResults()
+  if (location.hash === '#inventory' && followTrace) revealResults()
+  followTrace = false
 })
 el('choose').onclick = () => inventory.click()
 inventory.onchange = async () => {
@@ -465,7 +468,7 @@ query.onkeydown = (e) => {
   if (e.key === 'Enter' && documentValue) trace()
 }
 el('trace').onclick = trace
-clearInventory()
+runExample(0)
 
 const watched = new Set<string>()
 let offset = 0,
@@ -484,15 +487,15 @@ function renderList() {
   const limit = 7
   const list = el('list')
   list.replaceChildren()
-  text('only', 'Watchlist (' + watched.size + ')')
+  text('only', only ? 'Show all suppliers' : 'Watchlist (' + watched.size + ')')
   el('only').setAttribute('aria-pressed', String(only))
   if (!rows.length)
     list.append(
       make(
         'p',
         only && !watched.size
-          ? 'Select a star in the full list to watch a supplier. Press Watchlist again to see all entries.'
-          : 'No matches. Try another search or change the watchlist filter.'
+          ? 'Your watchlist is empty. Choose Show all suppliers, then select the star beside a company.'
+          : 'No matches in this list. Try a different name or choose Show all.'
       )
     )
   for (const [id, supplier, product, added] of rows.slice(offset, offset + limit)) {
@@ -515,7 +518,10 @@ function renderList() {
     link.href = 'https://www.cve.org/CVERecord?id=' + encodeURIComponent(id)
     link.target = '_blank'
     link.rel = 'noreferrer'
-    row.append(star, name, link, make('time', date(added)))
+    const when = make('time', date(added))
+    when.setAttribute('datetime', added)
+    when.setAttribute('aria-label', 'Added ' + date(added))
+    row.append(star, name, link, when)
     list.append(row)
   }
   text(
@@ -531,8 +537,19 @@ filter.oninput = () => {
   offset = 0
   renderList()
 }
+for (const item of Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-supplier], #all-rows')
+)) {
+  item.onclick = () => {
+    filter.value = item.dataset.supplier ?? ''
+    only = false
+    offset = 0
+    renderList()
+  }
+}
 el('only').onclick = () => {
   only = !only
+  filter.value = ''
   offset = 0
   renderList()
 }
@@ -548,14 +565,22 @@ renderList()
 
 field('key').value = proof.key
 field('key').oninput = resetProof
-async function verify(file?: File) {
+el('reset-key').onclick = () => {
+  field('key').value = proof.key
+  resetProof()
+}
+async function verify(file?: File, compareEdit = false) {
   const ticket = ++verification
   const target = el('verified')
+  target.classList.remove('checked', 'failed')
   if (!globalThis.crypto?.subtle) {
-    text('verified', 'Use a modern browser on HTTPS or localhost to verify this signature.')
+    text(
+      'verified',
+      'This browser cannot check signatures here. Open the site in a current browser using a secure connection.'
+    )
     return
   }
-  const key = field('key').value.trim()
+  const key = file ? field('key').value.trim() : proof.key
   text('verified', 'Checking signature…')
   try {
     if (file && file.size > 65536) throw Error()
@@ -563,28 +588,68 @@ async function verify(file?: File) {
     if (!data) throw Error()
     const checked = await verifyReceipt(data, key, Date.now())
     if (ticket !== verification) return
+    if (compareEdit) {
+      // Compare a separate in-memory copy. Neither export nor customer input changes.
+      const copy = JSON.parse(data)
+      if (copy.evidenceBriefs[0].supplier.version !== '4.2.1') throw Error()
+      copy.evidenceBriefs[0].supplier.version = '4.2.2'
+      try {
+        await verifyReceipt(JSON.stringify(copy), key, Date.now())
+      } catch (error) {
+        if (ticket !== verification) return
+        if (!(error instanceof Error) || error.message !== 'Signature mismatch') throw error
+        target.classList.add('failed')
+        target.replaceChildren(
+          make('h4', 'Edit detected'),
+          make(
+            'p',
+            'The original passed. Changing 4.2.1 to 4.2.2 broke the signature check. The original file is unchanged.'
+          )
+        )
+        return
+      }
+      throw Error()
+    }
+    target.classList.add('checked')
     target.replaceChildren(
       make('h4', 'Signature verified'),
       make(
         'p',
-        'This fictional brief matches the supplied key. ' +
-          (checked.expired ? 'The sample window has expired.' : 'The sample window is open.') +
-          ' No incident is confirmed.'
+        (file ? 'This file' : 'The original example') +
+          ' matches the signature for this key. ' +
+          (checked.expired
+            ? 'The example has expired, so use it only for practice.'
+            : 'This check cannot confirm whether an attack happened.')
       )
     )
   } catch {
-    if (ticket === verification)
-      text(
-        'verified',
-        'Could not verify. Check the key, the unchanged original download and browser support for Ed25519.'
+    if (ticket !== verification) return
+    target.classList.add('failed')
+    target.replaceChildren(
+      make('h4', 'Could not verify'),
+      make(
+        'p',
+        file
+          ? 'Use the original signed JSON download and the public key from the same edition. A different key, an edited file or an unsupported browser can cause this result.'
+          : 'Try the original in a current browser that supports digital signatures.'
       )
+    )
   }
 }
-el('check').onclick = () => void verify()
+function showCheck(file?: File, compareEdit = false) {
+  const task = verify(file, compareEdit)
+  const ticket = verification
+  void task.then(() => {
+    if (ticket === verification && el('verified').getBoundingClientRect().bottom > innerHeight)
+      el('verified').scrollIntoView({ block: 'center' })
+  })
+}
+el('check').onclick = () => showCheck()
+el('edited').onclick = () => showCheck(undefined, true)
 el('load-proof').onclick = () => field('proof-file').click()
 field('proof-file').onchange = () => {
   const f = field('proof-file').files?.[0]
   field('proof-file').value = ''
-  if (f) void verify(f)
+  if (f) showCheck(f)
 }
 navigate()

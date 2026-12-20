@@ -322,18 +322,39 @@ figcaption {
   padding-bottom: 78px;
   box-shadow: inset 0 4px 10px #0d292910;
 }
+
 .toolnav {
-  gap: clamp(26px, 4.3vw, 72px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 18px;
   border-bottom: 1px solid #ffffff38;
 }
 .toolnav a {
-  height: 78px;
-  gap: 11px;
-  color: #c2d3cb;
+  height: 94px;
+  gap: 12px;
+  color: #def0e7;
   position: relative;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 750;
   letter-spacing: -0.18px;
+}
+.toolnav a small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 520;
+  color: #b6d3ca;
+  margin-top: 3px;
+}
+.toolnav a span {
+  line-height: 1.42;
+}
+.toolnav .icon {
+  align-self: flex-start;
+  margin-top: 27px;
+}
+.toolnav .desk-brand {
+  align-self: center;
 }
 .toolnav a[aria-current],
 .toolnav a:hover {
@@ -355,9 +376,17 @@ figcaption {
   width: 21px;
   height: 21px;
 }
+
 .titleline {
-  padding: 46px 0 32px;
-  gap: 18px;
+  padding: 40px 0 30px;
+  gap: 20px;
+}
+.guide {
+  margin: 13px 0 0;
+  color: #d0e3dc;
+  font-size: 16px;
+  line-height: 1.62;
+  max-width: 760px;
 }
 .kicker.light {
   color: #abd1c3;
@@ -672,8 +701,118 @@ dt {
   font-weight: 760;
 }
 #denied {
-  padding: 30px;
+  border-radius: 6px;
+  padding: 17px 20px;
+  background: #e4ebe1;
+  margin: 0 0 14px;
+}
+#denied p,
+.decision p {
+  margin: 4px 0 0;
+}
+#denied p {
+  font-size: 15px;
+}
+.decision {
+  margin: 19px 0 0;
+  border-left: 3px solid #588d81;
+  padding: 0 0 0 16px;
+}
+.sheet:has(.warn) .decision {
+  border-color: #d9532e;
+}
+.context {
+  margin-top: 18px;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.context a,
+.sheet p a {
+  color: #145e55;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.context a {
+  display: inline-block;
+  padding: 0 0 10px;
+  font-weight: 700;
+}
+.check-own {
+  margin-top: 28px;
+  padding-top: 21px;
+  border-top: 1px solid var(--hair);
+}
+.check-own p,
+#proof-note {
+  margin: 8px 0 16px;
+  font-size: 15px;
+}
+.check-own .details {
+  margin-top: 20px;
+}
+#reset-key {
+  margin-top: 13px;
+  font-size: 14px;
+}
+#verified:not(:empty) {
+  padding: 17px 20px;
+  border: 0;
+  border-radius: 5px;
+  background: #e2ebe1;
+}
+#verified.failed:not(:empty) {
+  background: #fbe4d7;
+}
+#verified p {
+  margin-bottom: 0;
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 18px 0 26px;
+}
+.quick button {
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #e2ebe1;
+  color: #164a43;
+}
+.quick button:hover {
+  background: #c4dccf;
+}
+.quick #all-rows {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.column-guide {
+  display: grid;
+  grid-template-columns: 42px 1fr 185px 125px;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.25px;
+  color: #425e5a;
+}
+.column-guide span:first-child {
   text-align: center;
+}
+.column-guide span:last-child {
+  text-align: right;
+}
+.rule-note {
+  margin: -12px 0 30px;
+  padding: 15px 0;
+  border-block: 1px solid var(--hair);
+}
+.rule-note p {
+  max-width: 850px;
+  color: var(--sub);
 }
 #denied .icon {
   height: 44px;
@@ -794,7 +933,7 @@ input[type='text'] {
   background: #b13617;
 }
 #list {
-  margin: 24px 0 16px;
+  margin: 9px 0 16px;
   border-bottom: 1px solid var(--hair);
 }
 #list > div {
@@ -968,13 +1107,18 @@ footer .brand {
   .actionbox .btn {
     margin: 0;
   }
-  .toolnav {
-    justify-content: space-between;
-    gap: 0;
-  }
   .toolnav a {
     font-size: 14px;
     gap: 8px;
+  }
+  .toolnav a small {
+    font-size: 12px;
+  }
+  .toolnav .icon {
+    margin-top: 26px;
+  }
+  .titleline .guide {
+    max-width: 640px;
   }
 }
 @media (max-width: 820px) {
@@ -1051,9 +1195,14 @@ footer .brand {
   .titleline {
     padding: 30px 0 24px;
   }
-  .toolnav a {
-    font-size: 13px;
-    height: 70px;
+  .toolnav .icon {
+    display: none;
+  }
+  .column-guide {
+    grid-template-columns: 42px 1fr 170px;
+  }
+  .column-guide span:last-child {
+    display: none;
   }
   #list > div {
     grid-template-columns: 42px 1fr 170px;
@@ -1170,18 +1319,62 @@ footer .brand {
     height: 37px;
   }
   .toolnav {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 14px;
-    padding: 10px 0;
+    padding: 4px 0;
   }
   .toolnav a {
-    height: 46px;
-    font-size: 13px;
+    height: 74px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .toolnav a small {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .guide {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .column-guide {
+    display: none;
+  }
+  .quick {
     gap: 8px;
   }
-  .toolnav .icon {
-    width: 18px;
+  .quick span {
+    width: 100%;
+  }
+  .quick button {
+    font-size: 13px;
+  }
+  #list time {
+    display: block;
+    text-align: left;
+    grid-column: 2;
+    font-size: 12px;
+  }
+  #list time:before {
+    content: 'Added ';
+  }
+  #list a {
+    font-size: 13px;
+  }
+  #scenarios button {
+    min-height: 46px;
+  }
+  .tally {
+    margin: 18px 0;
+    gap: 8px;
+  }
+  #tally > div:last-child {
+    max-width: 25%;
+  }
+  .rule-note {
+    font-size: 15px;
+  }
+  #proof-buttons .btn {
+    min-width: 100%;
   }
   .toolnav a[aria-current]:after {
     height: 2px;
@@ -1354,17 +1547,52 @@ footer .brand {
     padding: 10px 9px;
   }
 }
-/* Native fragment scrolling happens after fonts settle on a direct tool link. */
+/* Keep the tool descriptions visible when opening a direct link. */
 .tool {
-  scroll-margin-top: 79px;
+  scroll-margin-top: 95px;
 }
-@media (max-width: 820px) {
-  .tool {
-    scroll-margin-top: 71px;
+@media (max-width: 1080px) {
+  .toolnav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
   }
 }
 @media (max-width: 680px) {
+  .toolnav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
   .tool {
-    scroll-margin-top: 113px;
+    scroll-margin-top: 157px;
+  }
+}
+
+#case-report {
+  scroll-margin-top: 12px;
+}
+@media (max-width: 680px) {
+  .tool .titleline {
+    padding-top: 24px;
+    gap: 8px;
+  }
+  .tool .titleline .guide {
+    font-size: 14px;
+  }
+  .tool .titleline h2 {
+    font-size: 31px;
+  }
+  .casebook .rail p {
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+  .tool .sheet .tally {
+    gap: 10px;
+  }
+  #list > div {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  #profiles button {
+    font-size: 12px;
+    padding: 10px 8px;
   }
 }
