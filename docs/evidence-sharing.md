@@ -10,12 +10,13 @@ The contributor's policy must authorize each released field and its recipients. 
 | --- | --- |
 | Suspicious public destination or available artifact hash | Internal hostnames, private IPs, employee or customer identifiers |
 | Relevant software supplier and version | The contributor's full software inventory or customer relationships |
+| Approved service and description of the qualifying activity | Employee names, mailbox recipients, file paths, private website names, secrets, wallet addresses, balances, document text |
 | Sanitized update → connection → unusual process sequence | Full command lines, access tokens, file contents, unrelated events |
 | Coarse observation window and alert expiry | Exact timestamps when unnecessary for investigation |
 | Threshold corroboration and evidence provenance | Contributor identities and each contributor's detailed report |
 | Reason for the warning and known evidence limitations | An unsupported declaration that activity is malicious |
 
-The local prototype includes approved domains, software/version, a fixed rule description for each [supported warning](website.md), investigation steps, a coarse search window, threshold-only corroboration, expiry, and an explicit synthetic-source limitation. File hashes, detailed sanitized process evidence, verification that events actually occurred, and remote encrypted delivery require additional implementation.
+A service brief uses a fixed service name, activity area and rule explanation. Network briefs include an approved software version and domain. All [supported warnings](website.md) include investigation steps, a coarse search window, minimum counts, expiry and a synthetic-source limitation. File hashes, detailed sanitized process evidence, verification that events actually occurred, and remote encrypted delivery require additional implementation.
 
 Example intended member message:
 

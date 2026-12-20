@@ -1,5 +1,7 @@
 import { examples } from './cases'
-import { comparison } from '../demo/fixtures'
+import { comparison, type Scenario } from '../demo/fixtures'
+import { services, isServiceKind } from '../correlation/service-rules'
+import { useCases } from './service-cases'
 import type { demoData } from '../demo/website'
 import { verifyReceipt, payload } from '../intelligence/proof'
 import { declaredIssues, publication, readProjection, type Catalog } from '../intelligence/catalog'
@@ -112,22 +114,94 @@ function pickCase(index: number) {
     history.replaceState(null, '', '#' + examples[index]!.link)
   }
 }
-examples.forEach(({ label: name, link }, i) => {
-  if (i === 4) {
-    const label = make('h3', 'When no brief is sent')
-    label.className = 'kicker'
-    el('scenarios').append(label)
+const groups = [
+  ['Accounts & access', ['approval-burst', 'admin-grant', 'mail-forwarding', 'cloud-key']],
+  ['Data & applications', ['file-encryption', 'ai-access', 'unusual-upload']],
+  [
+    'Web, network & payments',
+    ['domain-change', 'regular-checkins', 'wallet-transfer', 'correlated'],
+  ],
+] as const
+const outcomes: Record<ReturnType<typeof comparison>['rule'], readonly [string, string]> = {
+  'approval-burst': ['Three members', 'One member leaves'],
+  'regular-checkins': ['Recent activity', 'Late reports'],
+  'unusual-upload': ['Three companies', 'One company'],
+  correlated: ['Update and launch', 'Connection only'],
+  'admin-grant': ['Unapproved role', 'Approved shift'],
+  'mail-forwarding': ['Unapproved recipient', 'Approved archive'],
+  'file-encryption': ['Unplanned changes', 'Scheduled job'],
+  'domain-change': ['Unapproved host', 'Planned move'],
+  'cloud-key': ['Unapproved use', 'Scheduled key change'],
+  'wallet-transfer': ['Unapproved payment', 'Approved payment'],
+  'ai-access': ['Outside the project', 'Approved project'],
+}
+const mobileChoice = el('case-select') as HTMLSelectElement
+const buttons = new Map<Scenario, HTMLButtonElement>()
+const exampleIndex = (id: Scenario) => examples.findIndex((entry) => entry.id === id)
+function ruleText(kind: ReturnType<typeof comparison>['rule']): string {
+  if (isServiceKind(kind)) return services[kind].rule
+  switch (kind) {
+    case 'approval-burst':
+      return 'One account denies at least five prompts before an unfamiliar device gains access within 10 minutes of the first denial.'
+    case 'regular-checkins':
+      return 'Software contacts a new address six times. Each gap between connections lasts 55 to 65 seconds.'
+    case 'unusual-upload':
+      return 'An upload to a new address reaches at least 500 MB and at least five times the usual volume in 10 minutes or less.'
+    case 'correlated':
+      return 'At least two of the three companies report an update, a connection to the new address and an unexpected program starting, in that order within 10 minutes.'
   }
-  const option = document.createElement('button')
-  option.dataset.case = link
-  option.setAttribute('aria-label', name)
-  option.append(make('span', '0' + (i + 1)), make('span', name), icon('arrow'))
-  option.onclick = () => {
-    pickCase(i)
-    if (window.innerWidth <= 820) el('case-report').scrollIntoView({ block: 'start' })
+}
+for (const [name, rules] of groups) {
+  const label = make('h3', name)
+  label.className = 'kicker'
+  el('scenarios').append(label)
+  const group = document.createElement('optgroup')
+  group.label = name
+  mobileChoice.append(group)
+  const guide = document.createElement('details')
+  guide.className = 'details'
+  guide.append(make('summary', name))
+  el('warning-guide').append(guide)
+  for (const id of rules) {
+    const index = exampleIndex(id)
+    const item = examples[index]!
+    const option = document.createElement('button')
+    option.dataset.case = item.link
+    option.dataset.alternate = examples[exampleIndex(comparison(id).other)]!.link
+    option.setAttribute('aria-label', item.label)
+    option.append(
+      make('span', String(buttons.size + 1).padStart(2, '0')),
+      make('span', item.label),
+      icon('arrow')
+    )
+    option.onclick = () => {
+      pickCase(index)
+      const box = el('case-report').getBoundingClientRect()
+      if (box.top < 0 || box.top > innerHeight / 2) el('case-report').scrollIntoView()
+    }
+    buttons.set(id, option)
+    el('scenarios').append(option)
+    group.append(new Option(item.label, id))
+    const info = make('div')
+    const anchor = document.createElement('a')
+    anchor.href = '#' + item.link
+    anchor.textContent = item.label + ' →'
+    info.append(anchor, make('p', ruleText(id)))
+    guide.append(info)
   }
-  el('scenarios').append(option)
-})
+}
+mobileChoice.onchange = () => pickCase(exampleIndex(mobileChoice.value as Scenario))
+function chooseOutcome(positive: boolean) {
+  const { rule, other } = comparison(examples[chosen]!.id)
+  const index = positive
+    ? exampleIndex(rule)
+    : examples[chosen]!.id === rule
+      ? exampleIndex(other)
+      : chosen
+  if (chosen !== index) pickCase(index)
+}
+el('show-alert').onclick = () => chooseOutcome(true)
+el('show-comparison').onclick = () => chooseOutcome(false)
 function eligible() {
   return field('consent').checked && field('recipient').checked
 }
@@ -154,14 +228,31 @@ function renderCase() {
   resetProof()
   const brief = current()
   const ready = Boolean(brief)
-  Array.from(el('scenarios').querySelectorAll('button')).forEach((child, i) =>
-    child.setAttribute('aria-pressed', String(i === chosen))
-  )
-  text('case-label', 'Case 0' + (chosen + 1) + ' / 0' + examples.length)
   const example = examples[chosen]!
   const permitted = eligible()
   const headings = example.headings ?? ['Software update', 'New connection', 'Program launch']
   const { rule: kind, other } = comparison(example.id)
+  const active = example.id === kind
+  for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(kind === id))
+  mobileChoice.value = kind
+  text(
+    'case-label',
+    'Warning ' +
+      String([...buttons.keys()].indexOf(kind) + 1).padStart(2, '0') +
+      ' / ' +
+      buttons.size
+  )
+  text('show-alert', outcomes[kind][0])
+  text('show-comparison', outcomes[kind][1])
+  el('case-modes').hidden = !permitted
+  el('show-alert').setAttribute('aria-pressed', String(active))
+  el('show-comparison').setAttribute('aria-pressed', String(!active))
+  text(
+    'match-scope',
+    isServiceKind(kind)
+      ? 'Each company must use the same service and meet the same rule.'
+      : 'The software version and internet address must match.'
+  )
   const comparisonCase = examples.find((item) => item.id === other)!
   const compare = el('compare-case') as HTMLAnchorElement
   compare.hidden = !permitted
@@ -170,15 +261,7 @@ function renderCase() {
     (ready ? 'See why a brief is withheld · ' : 'Compare with a shared brief · ') +
     comparisonCase.label +
     ' →'
-  const rule =
-    kind === 'approval-burst'
-      ? 'Each company must see at least five denied prompts, then an approval on an unfamiliar device for the same account within 10 minutes.'
-      : kind === 'regular-checkins'
-        ? 'Each company must see six connections to a new address with every gap between 55 and 65 seconds.'
-        : kind === 'unusual-upload'
-          ? 'Each company must see an upload to a new address within 10 minutes that is at least 500 MB and five times its usual size.'
-          : 'At least two companies must report an update, a new connection and an unexpected program launch in that order within 10 minutes.'
-  text('rule-summary', rule)
+  text('rule-summary', ruleText(kind))
   text('metric-briefs', ready ? '1' : '0')
   text('brief-count', ready ? 'brief shared' : 'briefs shared')
   const consent = field('consent').checked
@@ -194,8 +277,13 @@ function renderCase() {
     .querySelectorAll('li')
     .forEach((line, i) => {
       const label = line.querySelector('strong')!
-      const symbols =
-        kind === 'approval-burst'
+      const symbols = isServiceKind(kind)
+        ? kind === 'file-encryption' || kind === 'ai-access'
+          ? ['file', 'wave', 'seal']
+          : kind === 'domain-change'
+            ? ['globe', 'tree', 'seal']
+            : ['lock', 'branch', 'seal']
+        : kind === 'approval-burst'
           ? ['lock', 'seal', 'branch']
           : kind === 'regular-checkins'
             ? ['globe', 'wave', 'tree']
@@ -239,6 +327,20 @@ function renderCase() {
             .join(' and ') +
           ' to see the decision for this case.'
   )
+  const privacy = el('case-privacy') as HTMLDetailsElement
+  privacy.hidden = !permitted || !example.withheld
+  privacy.open = false
+  text(
+    'private-fields',
+    privacy.hidden
+      ? ''
+      : 'The company checks its own records. The service report leaves out ' +
+          example.withheld +
+          '. ' +
+          (ready
+            ? 'The brief includes the service, the rule it met, a rounded time range, the minimum company count and what to check.'
+            : 'No brief is shared for this case.')
+  )
   el('real-world').hidden = !permitted
   ;(el('real-world') as HTMLDetailsElement).open = false
   text('reference-note', example.context)
@@ -262,21 +364,50 @@ function renderCase() {
   )
   text(
     'brief-version',
-    brief ? brief.supplier.name.replace(/^Demo /, '') + ' ' + brief.supplier.version : ''
+    brief
+      ? [brief.supplier.name.replace(/^Demo /, ''), brief.supplier.version]
+          .filter(Boolean)
+          .join(' ')
+      : ''
   )
   el('verify-link').hidden = !ready
   el('fields').replaceChildren()
   text('destination', brief?.indicator.value ?? '')
   text('brief-check', brief?.check ?? '')
   const tool = brief?.supplier.name.replace(/^Demo /, '')
-  text('trace-question', tool ? 'Which app uses ' + tool + '?' : '')
+  const serviceBrief = brief?.indicator.kind === 'service-activity'
+  text('trace-question', tool ? 'Where does your team use ' + tool + '?' : '')
+  text(
+    'trace-intro',
+    serviceBrief
+      ? 'Follow this service to a business process in a sample company.'
+      : 'Follow the app to the component named in the warning.'
+  )
+  text(
+    'edit-explanation',
+    serviceBrief
+      ? 'Changing the minimum from three companies to two makes a weaker warning look eligible. Check which copy the signature covers.'
+      : 'Changing one digit in a software version could send your team to the wrong machines. Check the original, then try the edited copy.'
+  )
+  if (!ready)
+    text(
+      'edit-explanation',
+      'This case has no signed brief to compare. Choose a case with a shared brief or verify an example you downloaded from this build.'
+    )
+  el('edit-field').hidden = !ready
+  text('edit-field', serviceBrief ? 'Minimum companies required' : 'Software version in the brief')
   text('verify-label', tool ? 'Example report · ' + tool : '')
-  const original = brief?.supplier.version ?? ''
+  const original = brief
+    ? (brief.supplier.version ?? String(brief.corroboration.organizationsAtLeast))
+    : ''
   text('original-version', original)
   const edited = el('edited-version')
   edited.replaceChildren()
   if (original)
-    edited.append(original.slice(0, -1), make('mark', changeVersion(original).slice(-1)))
+    edited.append(
+      original.slice(0, -1),
+      make('mark', serviceBrief ? '2' : changeVersion(original).slice(-1))
+    )
   if (profile >= 0) runExample(profile)
   text('receipt-key', '')
   el('compare-title').hidden = el('verify-label').hidden = !ready
@@ -321,10 +452,9 @@ const profiles = [
   { app: 'Wallet service', team: 'wallet', connector: 'Blockchain connector' },
 ]
 function sampleContext() {
-  const brief = current()
   const rule = eligible() ? comparison(examples[chosen]!.id).rule : 'correlated'
   const { name, version } = outputs[rule]!.evidenceBriefs[0]!.supplier
-  return { name: name.replace(/^Demo /, ''), version, brief, rule }
+  return { name: name.replace(/^Demo /, ''), version: version ?? '', rule }
 }
 function sampleId() {
   const { name, version } = sampleContext()
@@ -336,10 +466,38 @@ function runExample(i: number) {
   clearInventory()
   profile = i
   const item = profiles[i]!
+  el('profiles').hidden = el('follow-up').hidden = false
+  Array.from(el('profiles').children).forEach((b, j) =>
+    b.setAttribute('aria-pressed', String(i === j))
+  )
+  el('input-fields').hidden = true
+  const { name, version, rule } = sampleContext()
+  el('try-id').hidden = isServiceKind(rule)
+  if (isServiceKind(rule)) {
+    const service = services[rule]
+    text('file-kind', 'Fictional service map')
+    text(
+      'trace-title',
+      'Where does the ' + ['store', 'hospital', 'wallet provider'][i] + ' use ' + service.name + '?'
+    )
+    const path = make('ol')
+    for (const row of [useCases[rule][i]!, service.name, service.area]) path.append(make('li', row))
+    const entry = examples[chosen]!
+    el('result').replaceChildren(
+      make('small', 'Read from the business process to the service and the records to review.'),
+      path,
+      make('h4', 'What to check next'),
+      make('p', current()?.check ?? entry.action),
+      make(
+        'small',
+        'This example uses a fictional service map. A software list alone cannot establish account permissions, transfers or file activity.'
+      )
+    )
+    return
+  }
   const inventory = structuredClone(checkout)
   const app = inventory.metadata.component
   const bridge = inventory.components[0]!
-  const { name, version, rule } = sampleContext()
   const connector =
     rule === 'approval-burst'
       ? 'Sign-in module'
@@ -356,12 +514,6 @@ function runExample(i: number) {
   Object.assign(inventory.components[1]!, { name, version, purl: sampleId() })
   chooseDoc(inventory, true)
   text('trace-title', 'Does the ' + item.app.toLowerCase() + ' use ' + name + '?')
-  el('profiles').hidden = el('follow-up').hidden = false
-  Array.from(el('profiles').children).forEach((b, j) =>
-    b.setAttribute('aria-pressed', String(i === j))
-  )
-  el('input-fields').hidden = true
-  el('try-id').hidden = false
 }
 Array.from(el('profiles').querySelectorAll('button')).forEach(
   (b, i) => (b.onclick = () => runExample(i))
@@ -580,7 +732,7 @@ el('trace-sample').onclick = () => {
   } else {
     text(
       'result',
-      'Your file is still open. Choose “Use sample inventory” to switch to the checkout example.'
+      'Your file is still open. Choose “Use sample inventory” to switch to the example.'
     )
   }
 }
@@ -843,10 +995,12 @@ async function verify(file?: File, compareEdit = false) {
     if (compareEdit) {
       // Compare a separate in-memory copy. Neither export nor customer input changes.
       const copy = JSON.parse(data)
-      const original = copy.evidenceBriefs[0].supplier.version
-      if (original !== current()?.supplier.version) throw Error()
-      const edited = changeVersion(original)
-      copy.evidenceBriefs[0].supplier.version = edited
+      const item = copy.evidenceBriefs[0]
+      const service = item.indicator.kind === 'service-activity'
+      const original = service ? item.corroboration.organizationsAtLeast : item.supplier.version
+      const edited = service ? 2 : changeVersion(original)
+      if (service) item.corroboration.organizationsAtLeast = edited
+      else item.supplier.version = edited
       try {
         await verifyReceipt(JSON.stringify(copy), key, Date.now())
       } catch (error) {
@@ -857,7 +1011,9 @@ async function verify(file?: File, compareEdit = false) {
           make('h4', 'Edit detected'),
           make(
             'p',
-            'The original passed. The signature covers version ' +
+            (service
+              ? 'The original passed. The signature covers a minimum company count of '
+              : 'The original passed. The signature covers version ') +
               original +
               ', so the copy showing ' +
               edited +
@@ -876,7 +1032,7 @@ async function verify(file?: File, compareEdit = false) {
         (file ? 'This file' : 'The original example') +
           ' matches the signature for this key. ' +
           (checked.expired ? 'This brief has expired. Use it only for practice. ' : '') +
-          'The signature confirms the signed details are unchanged. Check your own records to see whether the warning applies to you.'
+          'The signed details are unchanged. Check your own records to see whether the warning applies to you.'
       )
     )
   } catch {

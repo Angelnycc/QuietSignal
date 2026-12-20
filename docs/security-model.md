@@ -8,7 +8,7 @@ The supported environment is one trusted developer operating synthetic test part
 | Replay and identity conflicts | Persistent unique nonces; fixed event identity per collector; identical-content retries with fresh nonces are idempotent; conflicting payloads rejected | Clock must be sane; local key compromise permits false signed evidence |
 | Membership | Operator-issued organizations, expiring access keys, active collector bindings, current membership checks | Not independent company verification, anonymous membership, or Sybil resistance |
 | Browser sessions | Random bearer access files; database stores token/session hashes; HttpOnly SameSite=Strict cookies; CSRF plus exact Origin checks; key/session revocation | Local HTTP only; TLS and managed identity are required before remote delivery |
-| Disclosure | Recomputed consenting threshold; explicit recipient, supplier, version and domain allowlists; no arbitrary source display strings | Distinctive patterns, small cohorts and output timing can still reveal information indirectly |
+| Disclosure | Recomputed consenting threshold; explicit recipients and fixed service/rule grants or network supplier/version/domain allowlists, no arbitrary source display strings | Distinctive patterns, small cohorts and output timing can still reveal information indirectly |
 | Recipient actions | Authorization on list/detail/acknowledge/download; opaque UUIDs; participant audit scoped to own actions without global sequence numbers | Cannot revoke evidence already saved by a recipient |
 | Rendering | Dynamic DOM textContent; external workspace scripts; CSP without unsafe-inline/eval; no external fonts/analytics; framing denied | Does not protect a compromised browser or trusted administrator |
 | Persistence | Parameterized SQL, transactions, WAL, foreign keys, schema version checks, restart validation | Local plaintext database; no enclave, encrypted storage, automatic retention, or remote disaster recovery |
@@ -22,6 +22,10 @@ Member patches update only the explicitly supplied fields, so a slow partial upd
 The interface does not claim successful sign-out after a failed request, and older session responses cannot reopen the workspace after logout. These behaviors have browser regressions. The outer server disables development error pages and returns generic failures.
 
 The local server has an operator-only controlled simulator and public fictional showcase endpoints. Showcase responses cannot read the persistent pilot database. The signed ingestion route does not accept browser sessions as a substitute for collector keys. Collector validity and request age are checked again after streaming body reads; browser sessions are also rechecked after body reads to close revocation races.
+
+## What the service rules assume
+
+An authenticated collector asserts counts, timing, local actor linkage and approvals. A signature identifies a registered key, and cannot establish that these assertions are accurate. Unknown approvals do not count. Each of the seven rules requires a separate operator grant bound to a fixed fictional service. Older policies omit these grants. The pilot never needs file names, wallet addresses, secret values or message contents to evaluate these examples. Identifiers and timing still require trusted input and restricted storage. Similar activity at three customers may reflect unrelated changes.
 
 ## Chainlink boundary
 

@@ -5,6 +5,8 @@ import { PilotStore, sessionPrincipal, type SessionRow } from './store'
 
 // Retain the legacy fingerprint for existing update incidents.
 function incidentIdentity(finding: PrivateFinding) {
+  if (finding.destination === null || finding.softwareVersion === null)
+    return [finding.supplierId, finding.kind]
   const base = [finding.supplierId, finding.softwareVersion, finding.destination]
   return finding.kind === 'post-update-process-chain' ? base : [...base, finding.kind]
 }

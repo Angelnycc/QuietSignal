@@ -40,9 +40,44 @@ with sync_playwright() as playwright:
     assert 'Checkout service' in page.locator('#result').text_content()
     assert 'three companies' in page.locator('#architecture').inner_text()
     assert 'create a brief' in page.locator('#architecture').inner_text()
-    assert page.locator('#scenarios button').count() == 8
+    assert page.locator('#scenarios button').count() == 11
     assert 'Gatehouse 3.8.1' in page.locator('#explanation').inner_text()
     assert page.locator('#refresh-catalog').is_hidden()  # Offline export
+    service_cases = [
+        ('admin-grant', 'Northpass Directory', 'approved-admin'),
+        ('mail-forwarding', 'LetterBay Mail', 'approved-mail'),
+        ('file-encryption', 'CedarDrive', 'planned-encryption'),
+        ('domain-change', 'Waymark DNS', 'verified-move'),
+        ('cloud-key', 'Nimbus Vault', 'approved-rotation'),
+        ('wallet-transfer', 'Quarry Wallet', 'approved-payment'),
+        ('ai-access', 'Folio Assistant', 'approved-index'),
+    ]
+    assert page.locator('#warning-guide a').count() == 11
+    for case, supplier, comparison in service_cases:
+        button = page.locator('[data-case="' + case + '"]')
+        button.click()
+        assert button.get_attribute('data-alternate') == comparison
+        page.locator('#case-privacy summary').click()
+        assert 'leaves out' in page.locator('#private-fields').inner_text()
+        assert page.locator('#brief-version').inner_text() == supplier
+        assert page.locator('#brief-check').inner_text()
+        assert page.locator('#original-version').text_content() == '3'
+        assert page.locator('#observations li').count() == 3
+        assert page.locator('#metric-briefs').inner_text() == '1'
+        assert supplier in page.locator('#result').text_content()
+        assert page.locator('#export-brief').is_enabled()
+        assert page.locator('#reference-link').get_attribute('href').startswith('https://')
+        assert 'MaintenanceTool' not in page.locator('#case-report').inner_text()
+        warning = page.locator('#explanation').inner_text()
+        page.locator('#show-comparison').click()
+        assert page.locator('#explanation').inner_text() != warning
+        assert page.locator('#metric-briefs').inner_text() == '0'
+        assert page.locator('#export-brief').is_disabled()
+        assert page.locator('#brief-version').text_content() == ''
+        assert page.locator('#case-action').inner_text()
+        assert page.locator('#show-comparison').get_attribute('aria-pressed') == 'true'
+        page.locator('#show-alert').click()
+        assert page.locator('#explanation').inner_text() == warning
     for case, supplier, version, evidence in [
         ('sign-in-prompts', 'Gatehouse', '3.8.1', 'denied'),
         ('network-check-ins', 'RelayDesk', '2.6.3', '55'),
@@ -79,7 +114,10 @@ with sync_playwright() as playwright:
     assert '30 minutes' in page.locator('#explanation').inner_text()
     assert '10 minutes' in page.locator('#explanation').inner_text()
     for label, reason in [('50 alerts at one store', 'one company'), ('A new cloud address', 'only event'), ('Reports arrive late', '30 minutes'), ('A partner leaves', 'two current members')]:
-        page.get_by_role('button', name=label, exact=True).click()
+        positive = {'50 alerts at one store':'large-upload', 'A new cloud address':'suspicious-update',
+                    'Reports arrive late':'network-check-ins', 'A partner leaves':'sign-in-prompts'}[label]
+        page.locator('[data-case="' + positive + '"]').click()
+        page.locator('#show-comparison').click()
         page.get_by_text('What to do next', exact=True).wait_for()
         assert reason in page.locator('#explanation').inner_text()
         check_events(label == 'A new cloud address')
@@ -95,7 +133,7 @@ with sync_playwright() as playwright:
         assert page.locator('#export-brief').is_disabled()
         assert page.locator('#metric-briefs').inner_text() == '0'
     page.evaluate("window.location.hash = 'cloud-address'")
-    page.locator('[data-case=cloud-address][aria-pressed=true]').wait_for()
+    page.locator('[data-alternate=cloud-address][aria-pressed=true]').wait_for()
     check_events(True)
     # Native fragment targets would scroll the case button to the top on load,
     # pushing the report heading offscreen. The router owns these case links.
@@ -105,7 +143,7 @@ with sync_playwright() as playwright:
     assert '4 minutes' in page.locator('.rule-note').text_content()
     assert '13 minutes' in page.locator('.rule-note').text_content()
     page.locator('#compare-case').click()
-    page.locator('[data-case="suspicious-update"][aria-pressed="true"]').wait_for()
+    page.locator('#show-alert[aria-pressed="true"]').wait_for()
     assert page.locator('#metric-briefs').inner_text() == '1'
     # Disclosure controls withhold both the visible brief and downloadable data.
     page.get_by_role('button', name='Reset demo').click()
@@ -221,7 +259,7 @@ with sync_playwright() as playwright:
     assert page.locator('.faq-list details[open]').count() == 1
     page.get_by_text('Can I explore without an account?', exact=True).click()
     for anchor in page.locator('a[href^="#"]').evaluate_all('(links) => links.map(a => a.getAttribute("href").slice(1))'):
-        assert page.locator('[id="' + anchor + '"], #scenarios [data-case="' + anchor + '"]').count() == 1, anchor
+        assert page.locator('[id="' + anchor + '"], #scenarios [data-case="' + anchor + '"], #scenarios [data-alternate="' + anchor + '"]').count() == 1, anchor
 
     page.locator('#toast').wait_for(state='hidden')
     for width in [360, 390, 768, 1024, 1440]:
@@ -231,6 +269,13 @@ with sync_playwright() as playwright:
     page.screenshot(path=str(artifacts / 'desktop.png'), full_page=True)
     page.screenshot(path=str(artifacts / 'hero.png'))
     page.set_viewport_size({'width': 390, 'height': 844})
+    for case, supplier, _ in service_cases:
+        page.locator('#case-select').select_option(case)
+        assert page.locator('#brief-version').inner_text() == supplier
+        page.locator('#show-comparison').click()
+        assert page.locator('#metric-briefs').inner_text() == '0'
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.locator('#reset').click()
     page.get_by_role('button', name='Menu +', exact=True).click()
     assert page.locator('#primary-nav').is_visible()
     page.keyboard.press('Escape')
@@ -286,4 +331,4 @@ with sync_playwright() as playwright:
     assert not unexpected and checks == [('GET', None, None, None)] * 4
     web.close()
     browser.close()
-print('Website checks passed: eight scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, offline privacy, simulated hourly public updates and outage recovery.')
+print('Website checks passed: 22 scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, offline privacy, simulated hourly public updates and outage recovery.')

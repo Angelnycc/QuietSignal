@@ -36,7 +36,7 @@ Register the printed **public** key under the matching collector and organizatio
 
 Create a JSON observation file with exactly the documented fields. For a connection observation, use `kind`, `eventId`, `organizationId`, `collectorId`, `supplierId`, `softwareVersion`, `destination`, and `connectionAtMs`. `kind` is `new-destination`; the time is a current Unix millisecond timestamp. A supporting sequence uses `kind: post-update-process-chain` plus `updateAtMs` and `childProcessAtMs`. The sequence must satisfy update ≤ connection ≤ child process, span at most ten minutes, and fall within the thirty-minute evidence window. Use a fresh event ID for each observation. See `correlation/model.ts` for the strict schema; arbitrary log fields are rejected.
 
-The additional synthetic observation kinds use the same identity, version and destination fields. The following times must be in ascending order and refer to the same local session, device or transfer. The final timestamp is `connectionAtMs`. See [the rule table](website.md) for the release criteria.
+The other three network observation kinds use the same identity, version and destination fields. The following times must be in ascending order and refer to the same local session, device or transfer. The final timestamp is `connectionAtMs`. See [the rule table](website.md) for the release criteria.
 
 | Kind | Additional fields and interpretation |
 | --- | --- |
@@ -44,7 +44,11 @@ The additional synthetic observation kinds use the same identity, version and de
 | `regular-checkins` | `priorConnectionsAtMs` is an array of 1–5 earlier contacts. `newDestination` describes whether the domain is new to that device. |
 | `unusual-upload` | `transferStartedAtMs` begins the transfer. `sentMB` and `typicalMB` are whole megabytes for comparable intervals. The baseline must be positive. `newDestination` describes the receiver. The final time is transfer completion. |
 
-The test collector supplies these contextual facts. Log text, user names and filenames are outside the accepted fields. Existing saved policies are never expanded automatically. New workspaces include the four synthetic examples. To enable additional cases in an existing workspace, explicitly review the supplier versions, supplier signal/domain pairs and global approved domains in `correlation/defaults.ts` before applying them via the authenticated operator policy endpoint. Preserve your existing recipient permissions.
+### Service observations
+
+The seven service rules use event, organization, collector and supplier IDs plus `startedAtMs` and `endedAtMs`. They reject version, domain and arbitrary extra fields. See [the thresholds](website.md), [the exact fields](../correlation/model.ts) and [the paired inputs](../demo/fixtures.ts). For example, a wallet collector must link the permission and transfer to the same wallet and spender locally. It reports the result and payment approval status without sending either address. Approval fields take `approved`, `unapproved` or `unknown`. Use `unknown` when authorization cannot be checked. The test collector supplies these facts and counts. The pilot cannot independently establish them.
+
+New test workspaces include all 11 examples and their comparisons. Existing policies keep their previous permissions. Under **Sharing policy**, select the service warnings you intend to share and choose **Apply disclosure policy**. Removing a grant prevents further downloads and leaves other grants unchanged. Copies downloaded earlier remain with their recipients. To enable older network cases, review the supplier versions, signal/domain pairs and approved domains in `correlation/defaults.ts` before applying them via the authenticated operator policy endpoint. Preserve current recipient permissions.
 
 Obtain the nonsecret workspace UUID from the authenticated `/api/pilot/session` response and the active run UUID from `/api/pilot/incidents` or the controlled-run response. Substitute those UUIDs below:
 

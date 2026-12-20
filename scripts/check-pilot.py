@@ -27,12 +27,24 @@ with sync_playwright() as p:
     expect(page.locator('.toolnav')).to_be_in_viewport(ratio=0.95)
     for link, pattern, version in [('sign-in-prompts','approval-burst','3.8.1'),
                                    ('network-check-ins','regular-checkins','2.6.3'),
-                                   ('large-upload','unusual-upload','5.1.0')]:
+                                   ('large-upload','unusual-upload','5.1.0'),
+                                   ('admin-grant', 'admin-grant', '3'),
+                                   ('mail-forwarding', 'mail-forwarding', '3'),
+                                   ('file-encryption', 'file-encryption', '3'),
+                                   ('domain-change', 'domain-change', '3'),
+                                   ('cloud-key', 'cloud-key', '3'),
+                                   ('wallet-transfer', 'wallet-transfer', '3'),
+                                   ('ai-access', 'ai-access', '3'),
+                                  ]:
         page.locator('[data-case="' + link + '"]').click()
         with page.expect_download() as signed_example:
             page.locator('#export-brief').click()
         file = signed_example.value.path()
-        assert json.loads(file.read_bytes())['evidenceBriefs'][0]['kind'] == pattern
+        brief = json.loads(file.read_bytes())['evidenceBriefs'][0]
+        assert brief['kind'] == pattern
+        if version == '3':
+            assert brief['indicator']['kind'] == 'service-activity'
+            assert 'version' not in brief['supplier']
         page.locator('#verify-link').click()
         expect(page.locator('#original-version')).to_have_text(version)
         page.locator('#proof-file').set_input_files(str(file))
@@ -65,7 +77,17 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading', name='Incident workspace', exact=True)).to_be_visible()
     expect(page.get_by_text('No distributable incident is currently supported.', exact=False)).to_be_visible()
 
-    for scenario, count in [('approval-burst', 1), ('regular-checkins', 1), ('unusual-upload', 1), ('correlated', 1), ('duplicate-reports', 0), ('benign-overlap', 0), ('expired', 0), ('revoked-member', 0), ('correlated', 1)]:
+    pairs = [
+        ('admin-grant', 'approved-admin'),
+        ('mail-forwarding', 'approved-mail'),
+        ('file-encryption', 'planned-encryption'),
+        ('domain-change', 'verified-move'),
+        ('cloud-key', 'approved-rotation'),
+        ('wallet-transfer', 'approved-payment'),
+        ('ai-access', 'approved-index'),
+    ]
+    runs = [item for yes, no in pairs for item in [(yes, 1), (no, 0)]]
+    for scenario, count in runs + [('approval-burst', 1), ('regular-checkins', 1), ('unusual-upload', 1), ('correlated', 1), ('duplicate-reports', 0), ('benign-overlap', 0), ('expired', 0), ('revoked-member', 0), ('correlated', 1)]:
         page.locator('#scenario').select_option(scenario)
         page.get_by_role('button', name='Start controlled run').click()
         expect(page.locator('#run-result')).to_contain_text('admitted')
@@ -86,6 +108,16 @@ with sync_playwright() as p:
 
     page.get_by_role('button', name='Sharing policy', exact=False).click()
     expect(page.get_by_role('heading', name='Enrollment & member consent')).to_be_visible()
+    wallet = page.locator('input[value="wallet-transfer"]')
+    expect(wallet).to_be_checked()
+    wallet.uncheck()
+    page.get_by_role('button', name='Apply disclosure policy').click()
+    expect(page.locator('#toast')).to_have_text('Disclosure policy applied')
+    page.get_by_role('button', name='Incidents', exact=False).click()
+    expect(page.locator('.incident-item')).to_have_count(1)
+    page.get_by_role('button', name='Sharing policy', exact=False).click()
+    expect(wallet).not_to_be_checked()
+    expect(page.locator('input[value="ai-access"]')).to_be_checked()
     charlie = page.locator('.member-card').filter(has=page.get_by_text('demo-charlie', exact=True))
     charlie.get_by_role('checkbox', name='Evidence sharing permitted').uncheck()
     charlie.get_by_role('button', name='Save policy', exact=True).click()
@@ -177,4 +209,4 @@ with sync_playwright() as p:
     assert not errors, errors
     assert not violations, violations
     browser.close()
-print('Pilot browser checks passed: real HTTP, eight signed scenarios, review/download, consent, collector revocation, participant isolation, audit, sign-out, responsive layout and CSP.')
+print('Pilot browser checks passed: real HTTP, 22 signed scenarios, review/download, consent, collector revocation, participant isolation, audit, sign-out, responsive layout and CSP.')

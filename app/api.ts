@@ -6,6 +6,7 @@ import {
   observationTimes,
   validSequence,
 } from '../correlation/model'
+import { services, serviceKinds } from '../correlation/service-rules'
 import { disclosurePolicySchema } from '../correlation/evidence'
 import { IncidentService } from './incidents'
 import { policy } from '../correlation/defaults'
@@ -272,7 +273,7 @@ export class PilotApi {
     }
     const envelope = envelopeSchema.parse(this.parse(raw))
     const event = envelope.observation
-    if (!normalizeDomain(event.destination))
+    if ('destination' in event && !normalizeDomain(event.destination))
       fail(422, 'INDICATOR_REJECTED', 'Observation destination must be a valid domain')
     const member = this.store.member(collector.organization_id)
     if (
@@ -811,7 +812,14 @@ export class PilotApi {
         return reply({ updated: true })
       }
       if (path === '/api/pilot/policy' && request.method === 'GET')
-        return reply({ correlation: policy, disclosure: this.incidents.disclosure() })
+        return reply({
+          correlation: policy,
+          disclosure: this.incidents.disclosure(),
+          serviceOptions: serviceKinds.map((kind) => ({
+            kind,
+            label: services[kind].name + ' · ' + services[kind].title,
+          })),
+        })
       if (path === '/api/pilot/policy' && request.method === 'PUT') {
         const disclosure = disclosurePolicySchema.parse(this.parse(await this.body(request)))
         if (

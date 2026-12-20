@@ -1,13 +1,15 @@
+import { serviceExamples } from './service-cases'
 import type { Scenario } from '../demo/fixtures'
 
 // These are teaching stories, never inputs to the release decision. Only the
 // approved output of the matching fixture can supply the example download.
-type Case = {
+export type Case = {
   id: Scenario
   link: string
   label: string
   title: string
   story: string
+  withheld?: string
   headings?: [string, string, string]
   observations: [string | null, string, string | null]
   reason: string
@@ -183,4 +185,5 @@ export const examples: Case[] = [
     source: 'Read Microsoft’s guidance on reviewing partner access',
     href: 'https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-external-users',
   },
+  ...serviceExamples,
 ]

@@ -16,7 +16,7 @@ describe('standalone website data boundary', () => {
     const data = JSON.parse(
       /<script id="demo-scenarios" type="application\/json">([\s\S]*?)<\/script>/.exec(output)![1]!
     )
-    expect(Object.keys(data)).toHaveLength(8)
+    expect(Object.keys(data)).toHaveLength(22)
     expect(data.correlated.evidenceBriefs).toHaveLength(1)
     for (const privateField of ['organizationId', 'collectorId', 'eventId', 'privateFindings'])
       expect(JSON.stringify(data)).not.toContain(privateField)
@@ -50,6 +50,12 @@ test('the case walkthroughs explain the same observations and limits as the demo
     const [update, connection, launch] = example.observations
     expect(connection.length).toBeGreaterThan(0)
     for (const event of observations) {
+      if ('startedAtMs' in event) {
+        expect(comparison(example.id).rule).toBe(event.kind)
+        expect(event.endedAtMs - event.startedAtMs).toBe(4 * 60_000)
+        expect(example.headings).toHaveLength(3)
+        continue
+      }
       if (event.kind !== 'post-update-process-chain' && event.kind !== 'new-destination') {
         expect(example.headings).toHaveLength(3)
         expect(example.story + example.observations.join(' ') + example.reason).toContain(

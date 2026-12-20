@@ -4,14 +4,14 @@ Run `bun install --frozen-lockfile` with Bun 1.3.11, then `bun run build:web`. O
 
 ## Try it in a minute
 
-1. Open **Explore a warning** and select one of the four patterns. Each case links directly to a comparison where evidence is insufficient or permission has changed.
-2. Use **Check exposure** to follow the named supplier through a sample app. Choosing another case leaves your own file intact.
-3. Download the signed example and open **Verify evidence**. The edited copy changes the last digit of the selected version. Check both copies with the same public key.
+1. Open **Explore a warning** and select one of 11 patterns. The two buttons above each story show what changes the decision. Try [possible ransomware](https://quietsignal.netlify.app/#file-encryption) and switch to **Scheduled job**.
+2. Use **Check exposure** to trace the service to an example business process or follow a component through a sample app. Choosing another case leaves your own file intact.
+3. Download the signed example and open **Verify evidence**. The edited copy changes either a digit of the software version or the minimum number of contributing organizations from three to two. Check both copies with the same public key.
 4. Search **Supplier watch** for a product you recognize. Star the supplier to filter this browser tab.
 
 ## What counts
 
-These are illustrative rules for synthetic reports. The engine groups by rule, supplier, version and normalized domain. Events must be in the last 30 minutes. Each shared brief requires at least three current members who agree to share, plus a permitted recipient. Repeated alerts at one company count once. The examples do not establish real-world precision, independence of the participants, or malicious intent.
+These are illustrative rules for synthetic reports. The engine groups by rule and service. The first four rules below also match the software version and normalized domain. Events must be in the last 30 minutes. Each shared brief requires at least three current members who agree to share, plus a permitted recipient. Repeated alerts at one company count once. The examples do not establish real-world precision, independence of the participants, or malicious intent.
 
 | Case | What each company reports | Why its comparison has no brief |
 | --- | --- | --- |
@@ -19,6 +19,15 @@ These are illustrative rules for synthetic reports. The engine groups by rule, s
 | [Network check-ins](https://quietsignal.netlify.app/#network-check-ins) | A new destination receives six connections with gaps of 55–65 seconds | A reporting outage delays even the last connection past the cutoff |
 | [Large upload](https://quietsignal.netlify.app/#large-upload) | At least 500 MB and at least five times normal traffic for a comparable interval go to a new address in ten minutes or less | Fifty alerts describe one retailer’s transfer |
 | [Software update](https://quietsignal.netlify.app/#suspicious-update) | Three companies see the same new destination. At least two report an update before the connection and an unusual process within ten minutes of the update | A new cloud address alone is insufficient |
+| [Administrator rights](https://quietsignal.netlify.app/#admin-grant) | A regular account gains administrator rights without authorization and grants a second account a role within ten minutes | A temporary promotion was approved |
+| [Employee mailbox](https://quietsignal.netlify.app/#mail-forwarding) | Within ten minutes of a sign-in from an unfamiliar device, the mailbox begins forwarding messages to an unapproved external recipient | The destination is an approved archive |
+| [Possible ransomware](https://quietsignal.netlify.app/#file-encryption) | One process makes 100 or more files look encrypted across at least three folders in five minutes or less, outside approved work | A scheduled encryption job covers these files |
+| [Website routing](https://quietsignal.netlify.app/#domain-change) | An unauthorized record change points a website to an unapproved host, confirmed by two separate lookup services within ten minutes | The host and migration were approved |
+| [Cloud keys](https://quietsignal.netlify.app/#cloud-key) | An access key reads at least ten distinct stored secrets within ten minutes of appearing in a new region, outside approved work | A team is replacing credentials on schedule |
+| [Wallet transfers](https://quietsignal.netlify.app/#wallet-transfer) | An app receives spending permission and moves tokens from that wallet within ten minutes without a matching payment approval | Treasury confirms the payment |
+| [AI app access](https://quietsignal.netlify.app/#ai-access) | A new broad read permission lets an AI app read at least 50 different restricted documents outside its project within ten minutes | The project owner approved those documents |
+
+All seven service rules require a confirmed approval check. An unknown answer never counts as proof of an unauthorized action. Withholding a brief does not establish that an activity is safe. Respond to urgent local warnings immediately.
 
 The active examples use fictional products. Each case links to public background reading. The source does not endorse these thresholds. The collector supplies the local context, such as whether a device is unfamiliar or what volume is typical. QuietSignal evaluates the submitted fields and does not inspect the underlying account, process, packet or file.
 

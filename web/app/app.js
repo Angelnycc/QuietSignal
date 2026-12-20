@@ -199,7 +199,8 @@ async function renderIncidents(root) {
     row.type = 'button'
     row.setAttribute(
       'aria-label',
-      'Open incident ' + incident.brief.supplier.name + ' ' + incident.brief.supplier.version
+      'Open incident ' +
+        [incident.brief.supplier.name, incident.brief.supplier.version].filter(Boolean).join(' ')
     )
     row.append(
       node(
@@ -207,7 +208,11 @@ async function renderIncidents(root) {
         'pill',
         incident.reviewStatus === 'acknowledged' ? 'ACKNOWLEDGED' : 'NEEDS INVESTIGATION'
       ),
-      node('h3', '', incident.brief.supplier.name + ' ' + incident.brief.supplier.version),
+      node(
+        'h3',
+        '',
+        [incident.brief.supplier.name, incident.brief.supplier.version].filter(Boolean).join(' ')
+      ),
       node('p', '', incident.brief.title + ' · ' + incident.brief.indicator.value),
       node(
         'div',
@@ -249,13 +254,20 @@ async function showDetail(root, incident) {
         ? 'OPERATOR PREVIEW · SYNTHETIC EVIDENCE'
         : 'APPROVED PARTICIPANT EVIDENCE'
     ),
-    node('h2', '', incident.brief.supplier.name + ' ' + incident.brief.supplier.version),
+    node(
+      'h2',
+      '',
+      [incident.brief.supplier.name, incident.brief.supplier.version].filter(Boolean).join(' ')
+    ),
     node('code', '', incident.id)
   )
   const b = incident.brief
   const rows = [
-    ['Indicator', b.indicator.value],
-    ['Pattern', b.title],
+    [
+      b.indicator.kind === 'service-activity' ? 'Where to look' : 'Internet address',
+      b.indicator.value,
+    ],
+    ['Pattern', b.rule ?? b.title],
     ['What to check', b.check],
     [
       'Corroboration',
@@ -507,7 +519,7 @@ async function renderPolicies(root) {
   root.append(register)
   const release = panel(
     'Evidence release allowlist',
-    'Only the approved domains, software versions, and recipients can contribute to a delivered brief. Changes are effective on the next request.'
+    'Select which service warnings may be shared. Domain approvals apply to the four network and software rules. All warnings require permission from the companies contributing reports and an eligible recipient.'
   )
   const form = node('form', 'form-grid')
   const domains = node('textarea')
@@ -522,6 +534,16 @@ async function renderPolicies(root) {
     label.append(input)
     form.append(label)
   }
+  const serviceInputs = policies.serviceOptions.map(({ kind, label }) => {
+    const control = node('label', 'check')
+    const box = node('input')
+    box.type = 'checkbox'
+    box.value = kind
+    box.checked = policies.disclosure.approvedServices?.includes(kind) ?? false
+    control.append(box, document.createTextNode(label))
+    form.append(control)
+    return box
+  })
   const save = node('button', 'primary', 'Apply disclosure policy')
   save.type = 'submit'
   form.append(save)
@@ -537,6 +559,7 @@ async function renderPolicies(root) {
       await api('/policy', 'PUT', {
         ...policies.disclosure,
         version: 'pilot-policy-' + crypto.randomUUID(),
+        approvedServices: serviceInputs.filter((box) => box.checked).map((box) => box.value),
         approvedDomains: split(domains.value),
         recipients: split(recipients.value),
       })

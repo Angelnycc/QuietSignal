@@ -3,7 +3,7 @@
   "schedule": "0 */5 * * * *",
   "snapshotUrl": "http://127.0.0.1:8787/fixtures/snapshot?scenario=correlated",
   "policy": {
-    "version": "supplier-patterns-v2",
+    "version": "supplier-patterns-v3",
     "minimumOrganizations": 3,
     "minimumSequenceOrganizations": 2,
     "windowMs": 1800000,

@@ -65,7 +65,7 @@ for (const kind of fixtures) {
   })
 }
 function matches(kind: (typeof fixtures)[number], patch: Record<string, unknown>) {
-  const snapshot = fixture(kind, now)
+  const snapshot: Snapshot = fixture(kind, now)
   snapshot.observations[2] = { ...snapshot.observations[2]!, ...patch } as Observation
   return briefs(snapshot).length
 }
@@ -115,7 +115,7 @@ test('different rules for the same domain and software cannot combine into a fin
 })
 test('every allowed case has its own signature and withheld cases have none', async () => {
   const { outputs, proof } = demoData(now)
-  expect(new Set(Object.values(proof.signatures)).size).toBe(4)
+  expect(new Set(Object.values(proof.signatures)).size).toBe(11)
   for (const [yes, no] of pairs) {
     expect(proof.signatures[no]).toBeUndefined()
     expect(outputs[no]!.evidenceBriefs).toHaveLength(0)

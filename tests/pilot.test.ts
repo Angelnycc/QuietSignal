@@ -7,7 +7,7 @@ import { Database } from 'bun:sqlite'
 import { PilotApi, type PilotOptions, type SeedCollector } from '../app/api'
 import { PilotStore } from '../app/store'
 import { digest, randomToken, signObservation } from '../app/security'
-import { fixture, scenarios } from '../demo/fixtures'
+import { fixture, scenarios, pairs } from '../demo/fixtures'
 import { disclosurePolicy } from '../correlation/defaults'
 import { createLocalServer } from '../app/http'
 
@@ -397,6 +397,31 @@ describe('controlled pilot authentication and admission', () => {
 })
 
 describe('recipient policy, durable incidents, and disclosure', () => {
+  test('withdrawing one service grant blocks existing downloads without granting any other service', async () => {
+    const f = setup()
+    const owner = await f.login()
+    await f.run(owner, 'wallet-transfer')
+    const id = (await f.incidents(owner))[0]!.id
+    const download = () => f.request('/incidents/' + id + '/download', 'GET', undefined, owner)
+    expect((await download()).status).toBe(200)
+    const { approvedServices, ...legacy } = disclosurePolicy
+    expect((await f.request('/policy', 'PUT', legacy, owner)).status).toBe(200)
+    expect(await f.incidents(owner)).toEqual([])
+    expect((await download()).status).toBe(404)
+    expect(
+      (
+        await f.request(
+          '/policy',
+          'PUT',
+          { ...legacy, approvedServices: ['wallet-transfer'] },
+          owner
+        )
+      ).status
+    ).toBe(200)
+    expect((await download()).status).toBe(200)
+    await f.run(owner, 'ai-access')
+    expect(await f.incidents(owner)).toEqual([])
+  })
   test('empty recipient policy suspends delivery and can be restored', async () => {
     const f = setup()
     const owner = await f.login()
@@ -518,9 +543,7 @@ describe('recipient policy, durable incidents, and disclosure', () => {
       const owner = await f.login()
       const result = await f.run(owner, scenario)
       expect((await f.incidents(owner)).length).toBe(
-        ['correlated', 'approval-burst', 'regular-checkins', 'unusual-upload'].includes(scenario)
-          ? 1
-          : 0
+        pairs.some(([positive]) => positive === scenario) ? 1 : 0
       )
       if (scenario === 'expired') expect(result.rejected).toBe(3)
       if (scenario === 'revoked-member') {

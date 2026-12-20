@@ -6,7 +6,7 @@
 
 [Explore the interactive website](https://quietsignal.netlify.app/) · [GitHub Pages mirror](https://angelnycc.github.io/QuietSignal/) · [Architecture](docs/architecture.md) · [Security model](docs/security-model.md) · [Validation evidence](docs/validation.md)
 
-**[Try the redesigned site locally](docs/website.md)** · Compare suspicious sign-ins, periodic connections, unusual uploads and software updates. Trace a software inventory privately, review the CISA catalog or verify a signed example.
+**[Try the redesigned site locally](docs/website.md)** · Compare 11 warning types covering accounts, files, websites, cloud keys, wallets, AI tools and network activity. Trace a software inventory privately, review the CISA catalog or verify a signed example.
 
 QuietSignal is a cybersecurity portfolio project exploring selective threat-evidence sharing across organizations. It combines a deterministic correlation/disclosure engine, an authenticated local incident workspace, signed synthetic collectors, persistent state and a Chainlink CRE confidential-workflow entry point.
 
@@ -16,7 +16,7 @@ QuietSignal is a cybersecurity portfolio project exploring selective threat-evid
 
 A burst of sign-in prompts could signal an account takeover. A server that calls out every minute might be running a routine health check. Teams need a way to see whether customers of the same service are seeing the same behavior, without sending one another raw logs.
 
-QuietSignal compares reports by warning type, supplier, version and domain. Only approved observations can support a shared brief. The brief gives the investigation steps, software, domain, timing window and minimum number of companies required.
+QuietSignal compares reports about the same activity in the same service. The four network and software rules also match a software version and internet domain. A brief names the service, what to check, the time range and the minimum number of companies required. A team can investigate locally before any shared brief exists.
 
 A warning is an **investigation lead**, not proof of maliciousness. The test organizations are distinct enrolled identities under one local operator, not independently verified companies.
 
@@ -24,8 +24,8 @@ A warning is an **investigation lead**, not proof of maliciousness. The test org
 
 With Bun 1.3.11 installed, run `bun install --frozen-lockfile` and `bun run build:web`. Open `dist/index.html` in a modern browser.
 
-1. Select **Explore a warning**, pick one of the four warning types and choose **Check exposure** to trace the named component through three example apps.
-2. Try fifty reports from one company. Change consent or recipient access and see when sharing stops.
+1. Select **Explore a warning**, pick one of the 11 warning types and switch between the two cases. Open **Check exposure** to see where a store, hospital or wallet provider uses that service.
+2. Under **Possible ransomware**, compare rapid file changes with a scheduled encryption job. Change consent or recipient access and see when sharing stops.
 3. Reset the demo. Download the signed example and check the original in **Verify evidence**.
 4. Try **Supplier watch** or use **Check exposure** with a trusted CycloneDX file.
 
@@ -35,13 +35,13 @@ The [website guide](docs/website.md) covers the optional hourly monitor, local f
 
 | Component | Behavior |
 | --- | --- |
-| Correlation engine | Evaluates four independent [warning rules](docs/website.md) across at least three member organizations in a 30-minute window |
-| Evidence release | Recomputes corroboration after contributor consent and supplier/version/domain filtering; checks current recipient eligibility |
+| Correlation engine | Evaluates 11 distinct [warning rules](docs/website.md) across at least three member organizations in a 30-minute window |
+| Evidence release | Rechecks the threshold after consent, service or network permissions and recipient eligibility |
 | Collector admission | Ed25519 request signatures, workspace/endpoint binding, persistent nonce replay checks, event-conflict rejection and idempotent fresh-nonce retries |
 | Incident workspace | Persistent incidents, per-principal acknowledgement, approved JSON downloads, operator preview and participant views |
 | Access and administration | Hashed access/session tokens, HttpOnly SameSite cookies, CSRF/Origin enforcement, enrollment, key binding, membership/collector/access revocation and consent controls |
 | Persistence and audit | Transactional SQLite, WAL, schema checks, restart recovery and a scoped local hash-linked audit trail |
-| Public website | Eight paired cases, three sample apps per warning, private dependency tracing, CISA refresh in Supplier watch and four independently checkable signed examples |
+| Public website | 22 cases in 11 pairs, three sample organizations per warning, private dependency tracing, CISA refresh in Supplier watch and 11 signed examples |
 | CRE entry point | Typed confidential-handler API, constrained synthetic source and redacted aggregate output; compiles to WASM |
 | Quality checks | Adversarial tests, type/format checks, actual HTTP/browser flows and GitHub Actions validation |
 
@@ -117,7 +117,7 @@ bun run check:web
 bun run check:pilot
 ```
 
-See the validation record for the separate workflow build and pilot checks. Regression cases cover concurrent revocation, stable incident identity under display-label collisions, duplicate collector enrollment, independent evidence expiry, bounded rejection auditing and static export without rewriting JavaScript. Browser suites cover all eight scenarios, JSON export, keyboard interactions, five viewport widths, signed pilot flows, participant isolation, consent, revocation, audit and sign-out, including failed sign-out and stale session responses. Tests use generated disposable credentials; development access files are never read by browser checks.
+See the validation record for the separate workflow build and pilot checks. Regression cases cover concurrent revocation, stable incident identity under display-label collisions, duplicate collector enrollment, independent evidence expiry, bounded rejection auditing and static export without rewriting JavaScript. Browser suites cover all 22 scenarios, JSON export, keyboard interactions, five viewport widths, signed pilot flows, participant isolation, consent, revocation, audit and sign-out, including failed sign-out and stale session responses. Tests use generated disposable credentials; development access files are never read by browser checks.
 
 Browser suites require Python Playwright and Chromium. See [CONTRIBUTING.md](CONTRIBUTING.md) for an isolated setup and the CI badge above for current remote results. Native CRE simulation is a separate, currently unvalidated check requiring supported authentication; [the validation record](docs/validation.md) distinguishes every level.
 

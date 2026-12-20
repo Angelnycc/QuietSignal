@@ -1,13 +1,15 @@
 import { z } from 'zod'
 import {
   correlate,
-  alertKinds,
+  networkKinds,
   type AlertKind,
   normalizeDomain,
   policySchema,
   snapshotSchema,
   type PrivateFinding,
 } from './model'
+
+import { services, serviceKinds, isServiceKind } from './service-rules'
 
 const id = z.string().min(1).max(128)
 const approvedDomain = z
@@ -26,7 +28,7 @@ export const disclosurePolicySchema = z
             // Legacy policies stay limited to update reports. New permissions
             // also bind the signal to the specific approved supplier domain.
             signals: z
-              .array(z.object({ kind: z.enum(alertKinds), domain: approvedDomain }).strict())
+              .array(z.object({ kind: z.enum(networkKinds), domain: approvedDomain }).strict())
               .max(100)
               .optional(),
             displayName: z.string().min(1).max(100),
@@ -35,6 +37,8 @@ export const disclosurePolicySchema = z
           .strict()
       )
       .max(100),
+    // An older saved policy cannot implicitly release a new rule.
+    approvedServices: z.array(z.enum(serviceKinds)).max(serviceKinds.length).optional(),
     approvedDomains: z.array(approvedDomain).max(100),
     timeBucketMs: z.number().int().min(900_000).max(3_600_000),
   })
@@ -75,12 +79,13 @@ export const descriptions = {
 export interface EvidenceBrief {
   kind: AlertKind
   title: string
+  rule?: string
   check: string
   synthetic: true
   disclosurePolicyVersion: string
   correlationPolicyVersion: string
-  supplier: { name: string; version: string }
-  indicator: { kind: 'domain'; value: string }
+  supplier: { name: string; version?: string }
+  indicator: { kind: 'domain' | 'service-activity'; value: string }
   pattern: readonly string[]
   correlationWindow: { startMs: number; endMs: number; precision: 'coarse-search-window' }
   corroboration: { organizationsAtLeast: number; sequenceOrganizationsAtLeast: number }
@@ -122,10 +127,16 @@ export function evaluateEvidenceReleases(
   const approvedSnapshot = {
     ...snapshot,
     observations: snapshot.observations.filter((event) => {
+      if (!sharingMembers.has(event.organizationId)) return false
+      if ('startedAtMs' in event) {
+        return (
+          disclosure.approvedServices?.includes(event.kind) === true &&
+          services[event.kind].id === event.supplierId
+        )
+      }
       const supplier = suppliers.get(event.supplierId)
       const domain = normalizeDomain(event.destination)
       return (
-        sharingMembers.has(event.organizationId) &&
         supplier &&
         supplier.approvedVersions.includes(event.softwareVersion) &&
         domain &&
@@ -145,45 +156,62 @@ export function evaluateEvidenceReleases(
   // event identifiers or an invalid enrollment roster.
   correlate(snapshot, correlationPolicy, nowMs)
   const result = correlate(approvedSnapshot, correlationPolicy, nowMs)
-  return result.privateFindings.map((finding) => ({
-    finding,
-    brief: {
-      synthetic: true,
-      disclosurePolicyVersion: disclosure.version,
-      correlationPolicyVersion: correlationPolicy.version,
-      supplier: {
+  return result.privateFindings.map((finding) => {
+    const detail = isServiceKind(finding.kind) ? services[finding.kind] : descriptions[finding.kind]
+    let supplier: EvidenceBrief['supplier']
+    let indicator: EvidenceBrief['indicator']
+    if ('area' in detail) {
+      supplier = { name: detail.name }
+      indicator = { kind: 'service-activity', value: detail.area }
+    } else {
+      if (!finding.destination || !finding.softwareVersion)
+        throw new Error('Network evidence incomplete')
+      supplier = {
         name: suppliers.get(finding.supplierId)!.displayName,
         version: finding.softwareVersion,
+      }
+      indicator = { kind: 'domain', value: finding.destination }
+    }
+    return {
+      finding,
+      brief: {
+        synthetic: true,
+        disclosurePolicyVersion: disclosure.version,
+        correlationPolicyVersion: correlationPolicy.version,
+        supplier,
+        indicator,
+        ...('rule' in detail ? { rule: detail.rule } : {}),
+        kind: finding.kind,
+        title: detail.title,
+        pattern: detail.pattern,
+        check: detail.check,
+        // This is a coarse search interval containing the evaluation window,
+        // not a claim about exact first/last event times.
+        correlationWindow: {
+          startMs:
+            Math.floor((nowMs - correlationPolicy.windowMs) / disclosure.timeBucketMs) *
+            disclosure.timeBucketMs,
+          endMs: Math.ceil(nowMs / disclosure.timeBucketMs) * disclosure.timeBucketMs,
+          precision: 'coarse-search-window',
+        },
+        corroboration: {
+          organizationsAtLeast: correlationPolicy.minimumOrganizations,
+          sequenceOrganizationsAtLeast:
+            finding.kind === 'post-update-process-chain'
+              ? correlationPolicy.minimumSequenceOrganizations
+              : correlationPolicy.minimumOrganizations,
+        },
+        provenance: 'synthetic-fixture-source; authenticity-not-verified',
+        assessment: 'investigation-lead; maliciousness-not-established',
+        expiresAtMs: Math.min(
+          nowMs + correlationPolicy.alertTtlMs,
+          snapshot.createdAtMs + correlationPolicy.maxSnapshotAgeMs,
+          finding.evidenceExpiresAtMs,
+          recipient.expiresAtMs
+        ),
       },
-      indicator: { kind: 'domain', value: finding.destination },
-      kind: finding.kind,
-      ...descriptions[finding.kind],
-      // This is a coarse search interval containing the evaluation window,
-      // not a claim about exact first/last event times.
-      correlationWindow: {
-        startMs:
-          Math.floor((nowMs - correlationPolicy.windowMs) / disclosure.timeBucketMs) *
-          disclosure.timeBucketMs,
-        endMs: Math.ceil(nowMs / disclosure.timeBucketMs) * disclosure.timeBucketMs,
-        precision: 'coarse-search-window',
-      },
-      corroboration: {
-        organizationsAtLeast: correlationPolicy.minimumOrganizations,
-        sequenceOrganizationsAtLeast:
-          finding.kind === 'post-update-process-chain'
-            ? correlationPolicy.minimumSequenceOrganizations
-            : correlationPolicy.minimumOrganizations,
-      },
-      provenance: 'synthetic-fixture-source; authenticity-not-verified',
-      assessment: 'investigation-lead; maliciousness-not-established',
-      expiresAtMs: Math.min(
-        nowMs + correlationPolicy.alertTtlMs,
-        snapshot.createdAtMs + correlationPolicy.maxSnapshotAgeMs,
-        finding.evidenceExpiresAtMs,
-        recipient.expiresAtMs
-      ),
-    },
-  }))
+    }
+  })
 }
 
 /** Public projection: internal finding identities and exact counts stay inside processing. */

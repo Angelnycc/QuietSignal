@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { serviceKinds } from './service-rules'
 
 const timestamp = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 const id = z.string().min(1).max(128)
@@ -18,23 +19,96 @@ export const policySchema = z
     'Sequence threshold exceeds organization threshold'
   )
 
-const common = {
+const origin = {
   eventId: id,
   organizationId: id,
   collectorId: id,
   supplierId: id,
+}
+const service = { ...origin, startedAtMs: timestamp, endedAtMs: timestamp }
+const approval = z.enum(['approved', 'unapproved', 'unknown'])
+const count = z.number().int().min(0).max(1_000_000_000)
+const common = {
+  ...origin,
   softwareVersion: id,
   destination: z.string().min(1).max(253),
   connectionAtMs: timestamp,
 }
-export const alertKinds = [
+export const networkKinds = [
   'post-update-process-chain',
   'approval-burst',
   'regular-checkins',
   'unusual-upload',
 ] as const
+export const alertKinds = [...networkKinds, ...serviceKinds] as const
 export type AlertKind = (typeof alertKinds)[number]
 export const observationSchema = z.discriminatedUnion('kind', [
+  // Counts refer to distinct resources measured inside a single customer's
+  // boundary. The collector establishes same-session and same-actor linkage.
+  z
+    .object({
+      ...service,
+      kind: z.literal('admin-grant'),
+      standardToAdmin: z.boolean(),
+      changeApproval: approval,
+      grantedAnotherRole: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('mail-forwarding'),
+      unfamiliarDevice: z.boolean(),
+      externalForwardingEnabled: z.boolean(),
+      recipientApproval: approval,
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('file-encryption'),
+      encryptedFileCount: count,
+      folderCount: count,
+      jobApproval: approval,
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('domain-change'),
+      recordChanged: z.boolean(),
+      hostApproval: approval,
+      confirmingResolvers: count,
+      changeApproval: approval,
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('cloud-key'),
+      newRegion: z.boolean(),
+      secretsRead: count,
+      jobApproval: approval,
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('wallet-transfer'),
+      newSpenderGranted: z.boolean(),
+      transferBySameSpender: z.boolean(),
+      paymentApproval: approval,
+    })
+    .strict(),
+  z
+    .object({
+      ...service,
+      kind: z.literal('ai-access'),
+      broadReadGranted: z.boolean(),
+      restrictedDocumentsRead: count,
+      workApproval: approval,
+    })
+    .strict(),
   z.object({ ...common, kind: z.literal('new-destination') }).strict(),
   // A collector summarizes one local session, device or transfer per record.
   // No user identifiers, filenames, addresses beyond the domain, or log text.
@@ -98,6 +172,7 @@ export type Policy = z.infer<typeof policySchema>
 export type Snapshot = z.infer<typeof snapshotSchema>
 export type Observation = z.infer<typeof observationSchema>
 export function observationTimes(event: Observation): number[] {
+  if ('startedAtMs' in event) return [event.startedAtMs, event.endedAtMs]
   switch (event.kind) {
     case 'post-update-process-chain':
       return [event.updateAtMs, event.connectionAtMs, event.childProcessAtMs]
@@ -112,8 +187,11 @@ export function observationTimes(event: Observation): number[] {
   }
 }
 export function validSequence(event: Observation, times: number[], policy: Policy) {
+  const limit = event.kind === 'file-encryption' ? 300_000 : 600_000
+  const maxSpan =
+    'startedAtMs' in event ? Math.min(policy.maxSequenceSpanMs, limit) : policy.maxSequenceSpanMs
   return (
-    times[times.length - 1]! - times[0]! <= policy.maxSequenceSpanMs &&
+    times[times.length - 1]! - times[0]! <= maxSpan &&
     times.every(
       (t, i) =>
         !i || (event.kind === 'post-update-process-chain' ? t >= times[i - 1]! : t > times[i - 1]!)
@@ -134,15 +212,54 @@ function qualifies(event: Observation, times: number[]): boolean {
       )
     case 'unusual-upload':
       return event.newDestination && event.sentMB >= 500 && event.sentMB >= 5 * event.typicalMB
-    default:
+    case 'admin-grant':
+      return (
+        event.standardToAdmin && event.changeApproval === 'unapproved' && event.grantedAnotherRole
+      )
+    case 'mail-forwarding':
+      return (
+        event.unfamiliarDevice &&
+        event.externalForwardingEnabled &&
+        event.recipientApproval === 'unapproved'
+      )
+    case 'file-encryption':
+      return (
+        event.encryptedFileCount >= 100 &&
+        event.folderCount >= 3 &&
+        event.folderCount <= event.encryptedFileCount &&
+        event.jobApproval === 'unapproved'
+      )
+    case 'domain-change':
+      return (
+        event.recordChanged &&
+        event.hostApproval === 'unapproved' &&
+        event.confirmingResolvers >= 2 &&
+        event.changeApproval === 'unapproved'
+      )
+    case 'cloud-key':
+      return event.newRegion && event.secretsRead >= 10 && event.jobApproval === 'unapproved'
+    case 'wallet-transfer':
+      return (
+        event.newSpenderGranted &&
+        event.transferBySameSpender &&
+        event.paymentApproval === 'unapproved'
+      )
+    case 'ai-access':
+      return (
+        event.broadReadGranted &&
+        event.restrictedDocumentsRead >= 50 &&
+        event.workApproval === 'unapproved'
+      )
+    case 'new-destination':
+    case 'post-update-process-chain':
       return true
   }
 }
 export interface PrivateFinding {
   kind: AlertKind
   supplierId: string
-  softwareVersion: string
-  destination: string
+  softwareVersion: string | null
+  destination: string | null
   organizationCount: number
   sequenceOrganizationCount: number
   evidenceExpiresAtMs: number
@@ -193,8 +310,8 @@ export function correlate(
   type Group = {
     kind: AlertKind
     supplierId: string
-    softwareVersion: string
-    destination: string
+    softwareVersion: string | null
+    destination: string | null
     organizations: Map<string, number>
     sequences: Map<string, number>
   }
@@ -221,13 +338,16 @@ export function correlate(
       continue
     if (!validSequence(event, times, policy) || !qualifies(event, times)) continue
     const kind = event.kind === 'new-destination' ? 'post-update-process-chain' : event.kind
-    const destination = normalizeDomain(event.destination)
-    if (!destination) continue
-    const key = JSON.stringify([kind, event.supplierId, event.softwareVersion, destination])
+    // Service activity has no network destination or software version.
+    // A malformed network observation must never fall back to service matching.
+    const destination = 'destination' in event ? normalizeDomain(event.destination) : null
+    if ('destination' in event && !destination) continue
+    const softwareVersion = 'softwareVersion' in event ? event.softwareVersion : null
+    const key = JSON.stringify([kind, event.supplierId, softwareVersion, destination])
     const group = groups.get(key) ?? {
       kind,
       supplierId: event.supplierId,
-      softwareVersion: event.softwareVersion,
+      softwareVersion,
       destination,
       organizations: new Map<string, number>(),
       sequences: new Map<string, number>(),
