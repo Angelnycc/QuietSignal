@@ -21,8 +21,10 @@ with sync_playwright() as p:
     page = context.new_page()
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda message: violations.append(message.text) if 'Content Security Policy' in message.text else None)
-    page.goto(origin + '/')
+    page.goto(origin + '/#dashboard')
     expect(page.locator('#metric-briefs')).to_have_text('01')
+    page.evaluate('document.fonts.ready')
+    expect(page.locator('.toolnav')).to_be_in_viewport(ratio=0.95)
     # Loopback provides a secure context for the same browser verifier as HTTPS.
     with page.expect_download() as signed:
         page.locator('#export-brief').click()
