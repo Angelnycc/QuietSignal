@@ -74,8 +74,13 @@ with sync_playwright() as playwright:
         assert page.locator('#export-brief').is_disabled()
         assert page.locator('#metric-briefs').inner_text() == '0'
     page.evaluate("window.location.hash = 'cloud-address'")
-    page.locator('#cloud-address[aria-pressed=true]').wait_for()
+    page.locator('[data-case=cloud-address][aria-pressed=true]').wait_for()
     check_events(True)
+    # Native fragment targets would scroll the case button to the top on load,
+    # pushing the report heading offscreen. The router owns these five links.
+    for case in page.locator('#scenarios button').evaluate_all('(items) => items.map(item => item.dataset.case)'):
+        assert case and not page.locator('[id="' + case + '"]').count()
+    assert page.locator('#headline').bounding_box()['y'] >= 0
     assert '4 minutes' in page.locator('.time-example').inner_text()
     assert '13 minutes' in page.locator('.time-example').inner_text()
     # Disclosure controls withhold both the visible brief and downloadable data.
@@ -191,7 +196,7 @@ with sync_playwright() as playwright:
     assert page.locator('.faq-list details[open]').count() == 1
     page.get_by_text('Can I explore without an account?', exact=True).click()
     for anchor in page.locator('a[href^="#"]').evaluate_all('(links) => links.map(a => a.getAttribute("href").slice(1))'):
-        assert page.locator('[id="' + anchor + '"]').count() == 1, anchor
+        assert page.locator('[id="' + anchor + '"], #scenarios [data-case="' + anchor + '"]').count() == 1, anchor
 
     page.locator('#toast').wait_for(state='hidden')
     for width in [360, 390, 768, 1024, 1440]:

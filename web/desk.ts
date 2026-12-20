@@ -112,7 +112,7 @@ function pickCase(index: number) {
 }
 examples.forEach(({ label: name, link }, i) => {
   const option = document.createElement('button')
-  option.id = link
+  option.dataset.case = link
   option.setAttribute('aria-label', name)
   option.append(make('span', '0' + (i + 1)), make('span', name), icon('arrow'))
   option.onclick = () => {
