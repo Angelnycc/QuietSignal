@@ -5,7 +5,11 @@ const template = await prepareSite()
 const output = process.argv[2] ?? 'dist/quietsignal-demo.html'
 // Hash the final inline code so static hosting needs no unsafe-inline scripts.
 const { createHash } = await import('node:crypto')
-const rendered = renderWebsite(template, Date.now())
+// A reviewed edition has a stable public verification key and fixed example times.
+// Keep signing keys ephemeral. Fail the release build if any signed example drifts.
+const sample = await Bun.file('release/sample.json').json()
+const rendered = renderWebsite(template, sample.at, false, sample.proof)
+
 const scriptHashes = [...rendered.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((match) => "'sha256-" + createHash('sha256').update(match[1]!).digest('base64') + "'")
   .join(' ')
@@ -26,4 +30,22 @@ await Bun.write(
     '<meta http-equiv="Content-Security-Policy" content="' + csp + '" /><style>'
   )
 )
+if (output === 'dist/index.html') {
+  const html = await Bun.file(output).text()
+  await Bun.write(
+    'dist/QuietSignal.html',
+    html
+      .replace('<body id="top">', '<body id="top" data-entry="response">')
+      .replace('QuietSignal — Shared warnings, private logs', 'QuietSignal — Update desk')
+  )
+}
 console.log(`Exported fictional scenarios to ${output}`)
+if (output === 'dist/index.html') {
+  for (const publicFile of [
+    'QuietSignal-Console.html',
+    'QuietSignal-Field-Guide.pdf',
+    'QuietSignal-FieldKit.zip',
+  ]) {
+    await Bun.write('dist/' + publicFile, Bun.file('release/' + publicFile))
+  }
+}

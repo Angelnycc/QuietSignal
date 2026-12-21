@@ -6,11 +6,13 @@
 
 [Explore the interactive website](https://quietsignal.netlify.app/) · [GitHub Pages mirror](https://angelnycc.github.io/QuietSignal/) · [Architecture](docs/architecture.md) · [Security model](docs/security-model.md) · [Validation evidence](docs/validation.md)
 
+**[Device desk](https://quietsignal.netlify.app/#devices)** · [Run locally](field/START-HERE.txt) · [Architecture and validation](field/ENGINEERING.md) · [Update desk](docs/update-desk.md)
+
 **[Try the redesigned site locally](docs/website.md)** · Compare 11 warning types covering accounts, files, websites, cloud keys, wallets, AI tools and network activity. Trace a software inventory privately, review the CISA catalog or verify a signed example.
 
 QuietSignal is a cybersecurity portfolio project exploring selective threat-evidence sharing across organizations. It combines a deterministic correlation/disclosure engine, an authenticated local incident workspace, signed synthetic collectors, persistent state and a Chainlink CRE confidential-workflow entry point.
 
-**Current scope:** the website combines fictional network scenarios with a real public catalog and local dependency checks. The working persistent backend runs locally. CRE TypeScript/WASM compilation and mock-handler tests pass; native CRE execution and deployed enclave guarantees remain unvalidated. No real-device monitoring, production threat verdicts, ZK proof, ACE, CCIP or firewall enforcement is claimed.
+**Current scope:** the website combines fictional network scenarios with a real public catalog and local dependency checks. The working persistent backend runs locally. CRE TypeScript/WASM compilation and mock-handler tests pass; native CRE execution and deployed enclave guarantees remain unvalidated. The separate Device desk is a local Mac and Windows pilot. Native acceptance on customer hardware remains open. Real cross-company sharing and production CRE verification remain disabled.
 
 ## The problem
 

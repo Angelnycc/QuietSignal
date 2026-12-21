@@ -3,7 +3,7 @@ export function landscape() {
   const canvas = document.querySelector<HTMLCanvasElement>('#relief')!
   const ctx = canvas.getContext('2d')!
   const captions = [
-    'Separate companies notice unusual activity.',
+    'Example · Three companies flag unusual sign-ins.',
     'QuietSignal checks whether their reports match.',
     'Approved teams get a brief with what to check.',
   ]

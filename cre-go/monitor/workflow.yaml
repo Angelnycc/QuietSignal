@@ -1,0 +1,17 @@
+staging-settings:
+  user-workflow:
+    workflow-name: "qs-monitor-staging"
+    deployment-registry: "private"
+  workflow-artifacts:
+    workflow-path: "."
+    config-path: "./config.staging.json"
+    secrets-path: ""
+
+local-simulation:
+  user-workflow:
+    workflow-name: "qs-monitor-local"
+    deployment-registry: "private"
+  workflow-artifacts:
+    workflow-path: "."
+    config-path: "./config.local-simulation.json"
+    secrets-path: ""

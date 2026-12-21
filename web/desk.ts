@@ -1,3 +1,4 @@
+import { setupReview } from './review'
 import { examples } from './cases'
 import { comparison, type Scenario } from '../demo/fixtures'
 import { services, isServiceKind } from '../correlation/service-rules'
@@ -52,8 +53,36 @@ document.addEventListener('keydown', (event) => {
     menu.focus()
   }
 })
+const displayReview = setupReview()
+const tasks = Array.from(document.querySelectorAll<HTMLButtonElement>('#tasks button'))
+for (const task of tasks)
+  task.onclick = () => {
+    for (const item of tasks) {
+      const current = item === task
+      item.setAttribute('aria-pressed', String(current))
+      el(item.getAttribute('aria-controls')!).hidden = !current
+    }
+    if (window.matchMedia('(max-width: 760px)').matches)
+      el('tasks').scrollIntoView({ block: 'start' })
+  }
 function navigate() {
-  const hash = location.hash.slice(1)
+  const hash = location.hash.slice(1) || document.body.dataset.entry || ''
+  displayReview(hash === 'response' || hash === 'quick')
+  if (hash === 'quick') {
+    button('qr-quick').click()
+    return
+  }
+  if (hash === 'setup') {
+    const setup = el('setup') as HTMLDetailsElement
+    setup.open = true
+    setup.scrollIntoView({ block: 'start' })
+    return
+  }
+  if (hash === 'devices') {
+    el('devices').scrollIntoView()
+    return
+  }
+  if (hash === 'response') return
   const caseIndex = examples.findIndex((item) => item.link === hash)
   const id = caseIndex >= 0 ? 'dashboard' : hash
   const target = tools.includes(id) ? id : 'dashboard'
@@ -867,7 +896,7 @@ async function checkCatalog(force = false) {
 refresh.onclick = () => void checkCatalog(true)
 if (publicHost) {
   const checkWhenVisible = () => {
-    if (!document.hidden && !el('suppliers').hidden) void checkCatalog()
+    if (!document.hidden && el('response').hidden && !el('suppliers').hidden) void checkCatalog()
   }
   document.addEventListener('visibilitychange', checkWhenVisible)
   window.setInterval(checkWhenVisible, 60_000)

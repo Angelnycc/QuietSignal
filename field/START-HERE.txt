@@ -1,0 +1,64 @@
+QUIETSIGNAL   /   LOCAL PILOT   /   21 DEC 2026
+
+Explore with no installation
+Open QuietSignal-Console.html in a recent desktop browser. The device, its settings
+and the network exercise are fictional. Supplier Watch uses a real dated catalog.
+The Evidence verifier can check a real signed result locally, even in this file.
+QuietSignal.html opens the separate Update desk for multi-device browser reviews.
+Use its one-time reply format described in Update-Desk.md. A Device desk JSON file
+goes into the Device desk verifier, never into the Update desk text field.
+
+Use your own authorized Mac or Windows PC
+Extract the entire archive first. Use a standard account with Go 1.25.3 or later.
+The collector has no third-party Go modules. Open a terminal inside device.
+
+  go version
+  go test ./...
+  go run . validate
+  go run . console
+
+Validate reads five settings on your machine only with your approval. Compare them
+to system settings. A missing app or permission can leave the test incomplete.
+Investigate any disagreement before trusting a result. No installation or admin
+privileges are required by this kit. Do not elevate to force a positive answer.
+
+Use the private URL shown by the console on the same machine. Keep the terminal
+open. If your browser removes the link after refresh, use the original URL.
+An already unlocked session must be locked in the original tab. If it was lost,
+stop the process with Ctrl+C and restart. Do not run two consoles on one profile.
+Use different aliases and different passphrases. Keep the alias non-identifying.
+Check this computer once or explicitly opt in to periodic checks. Lock stops them.
+Closing a tab does not stop the terminal. Use Lock before leaving, then Ctrl+C.
+
+A practical test
+1. Run one check. Open the browser requirement section. Set the minimum approved
+   by your organization. Review Unknown and Partial results manually.
+2. Open Supplier Watch. Search for Chromium. Follow the paths from installed
+   browsers to a notice. Confirm affected versions with the vendor.
+3. Start five-minute checks. Recheck after an authorized browser update. Inspect
+   the change history. No alerts are sent externally. Optional public refresh
+   contacts CISA's public GitHub repository initially and hourly during a watch.
+4. The reviewer opens Evidence in QuietSignal-Console.html, generates a unique
+   code and sends it to the operator. Before accepting a result, the reviewer
+   must know the workspace's public key through a separate trusted channel.
+5. In Evidence on the device, choose one known result. Paste the code, sign
+   and save. Send only that file privately. Check the file in the reviewer's
+   Evidence tab with the trusted key and original code. Accept it once. Check
+   the result, required minimum, freshness and intended client. A matching
+   signature does not mean a result passed the requirement.
+6. Use the Network tab for practice. A separate signed synthetic test runs via
+   go run . drill. Neither path shares live results across customers.
+
+Chainlink on the Mac where you already signed in
+Open a terminal in cre-go. Each command tests, builds and simulates once.
+
+  bash verify.sh supplier
+  bash verify.sh monitor
+
+Look for QuietSignal supplier check or QuietSignal website check in the output.
+These are log messages. Do not type them as commands. Use cre whoami if needed.
+The script never deploys, activates or broadcasts. Do not send anyone credentials.
+
+Read QuietSignal-Field-Guide.pdf for the flow. See ENGINEERING.md for validation
+limits, storage, release gates and Git integration. This is source for review,
+with no signed installer, unattended production service or managed cloud account.

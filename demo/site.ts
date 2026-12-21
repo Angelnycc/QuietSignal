@@ -41,10 +41,13 @@ export async function prepareSite() {
       return `@font-face{font-family:${name};font-style:${style};font-weight:200 800;font-display:swap;src:url(data:font/woff2;base64,${Buffer.from(data).toString('base64')}) format("woff2")}`
     })
   )
-  const css = await file('../web/desk.css').text()
+  const css =
+    (await file('../web/desk.css').text()) + '\n' + (await file('../web/review.css').text())
+  const desk = await file('../web/review.html').text()
   const template = await file('../web/index.html').text()
   const feed = await currentCatalog()
   return template
+    .replace('<!-- review -->', () => desk)
     .replace('<!-- sheet -->', () => '<style>' + faces.join('') + css + '</style>')
     .replace(
       '<!-- catalog -->',

@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign } from 'node:crypto'
+import { generateKeyPairSync, sign, createPublicKey, verify } from 'node:crypto'
 import { scenarios } from './fixtures'
 import { scenarioResult } from './scenarios'
 import { bytes, payload } from '../intelligence/proof'
@@ -27,13 +27,36 @@ export function demoData(now: number, local = false) {
   return { outputs, proof }
 }
 /** Only the synthetic policy-approved projection is eligible for static export. */
-export function renderWebsite(template: string, now: number, local = false) {
+export function renderWebsite(
+  template: string,
+  now: number,
+  local = false,
+  edition?: ReturnType<typeof demoData>['proof']
+) {
   const dataSlot = /<script\b(?=[^>]*\bid=["']demo-scenarios["'])[^>]*>[\s\S]*?<\/script>/g
   const proofSlot = /<script\b(?=[^>]*\bid=["']demo-proof["'])[^>]*>[\s\S]*?<\/script>/g
   const pilotLink = /<a\b(?=[^>]*\bdata-pilot-link\b)[^>]*>[\s\S]*?<\/a\s*>/g
   if ([dataSlot, proofSlot, pilotLink].some((slot) => [...template.matchAll(slot)].length !== 1))
     throw Error('Website must contain exactly one scenario-data slot, proof slot and pilot link')
-  const { outputs, proof } = demoData(now, local)
+  const { outputs, proof: fresh } = demoData(now, local)
+  const proof = edition ?? fresh
+  if (edition) {
+    if (local) throw Error('A public edition cannot sign a local run')
+    const key = createPublicKey({
+      format: 'jwk',
+      key: { kty: 'OKP', crv: 'Ed25519', x: edition.key },
+    })
+    for (const [scenario, output] of Object.entries(outputs)) {
+      const sig = edition.signatures[scenario]
+      if (
+        output.evidenceBriefs.length
+          ? !sig ||
+            !verify(null, bytes(payload(output.evidenceBriefs)), key, Buffer.from(sig, 'base64url'))
+          : sig !== undefined
+      )
+        throw Error('Review and re-sign the changed public examples')
+    }
+  }
   return template
     .replace(
       pilotLink,

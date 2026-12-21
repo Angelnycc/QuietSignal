@@ -8,7 +8,7 @@
     <title>QuietSignal — Shared warnings, private logs</title>
     <meta
       name="description"
-      content="Explore 11 shared warning signs, from unusual account access and ransomware to wallet transfers and AI document access. Verify signed examples without sharing logs."
+      content="Check Chrome and Edge updates, trace supplier warnings and verify one signed result. Get the local Mac and Windows pilot or explore 22 fictional security cases."
     />
     <link
       rel="icon"
@@ -30,9 +30,10 @@
         >
         <button id="menu-toggle" aria-controls="primary-nav" aria-expanded="false">Menu +</button>
         <nav id="primary-nav" aria-label="Main">
+          <a href="#devices">Device desk</a><a href="#response">Update desk</a>
           <a href="#dashboard">Dashboard</a>
           <a href="#architecture">How it works</a>
-          <a href="#faq">Questions</a>
+          <a href="#suppliers">Supplier watch</a>
           <a
             class="source"
             href="https://github.com/Angelnycc/QuietSignal"
@@ -43,19 +44,19 @@
         </nav>
       </div>
     </header>
+    <!-- review -->
     <main>
       <section class="wrap hero">
         <div class="intro">
-          <div class="kicker eyebrow">Shared threat intelligence</div>
-          <h1>Spot shared threats.<br /><em>Keep logs private.</em></h1>
+          <div class="kicker eyebrow">Private security checks</div>
+          <h1>Check your exposure.<br /><em>Keep logs private.</em></h1>
           <p>
-            A new administrator appears. Hundreds of files change at once. An AI assistant opens
-            restricted documents. QuietSignal helps companies compare warning signs without
-            exchanging their security logs.
+            Find out which computers need an update, trace a warning back to the software you use
+            and share a signed result without handing over device logs.
           </p>
           <div class="actions">
-            <a class="btn hot" href="#dashboard">Explore a warning <i data-icon="down"></i></a>
-            <a class="btn outline" href="#inventory">Check my software <i data-icon="arrow"></i></a>
+            <a class="btn hot" href="#quick">Check my browser <i data-icon="arrow"></i></a>
+            <a class="btn outline" href="#devices">Device desk <i data-icon="down"></i></a>
           </div>
         </div>
         <figure class="land">
@@ -72,7 +73,7 @@
           <figcaption>
             <b class="beacon"></b
             ><span id="caption" aria-live="polite"
-              >Separate companies notice unusual activity.</span
+              >Example · Three companies flag unusual sign-ins.</span
             >
             <div class="arrows">
               <button id="back" aria-label="Previous illustration"><i data-icon="left"></i></button
@@ -83,9 +84,130 @@
           </figcaption>
         </figure>
       </section>
+      <section class="launch" id="devices" aria-label="Device and team tools">
+        <div class="wrap launch-grid">
+          <div class="choice">
+            <div class="kicker eyebrow">Choose a task</div>
+            <h2>What needs checking?</h2>
+            <div role="group" aria-label="Select a task" id="tasks">
+              <button aria-controls="one-device" aria-pressed="true">
+                <span>01</span>Check a Mac or Windows PC<i data-icon="arrow"></i>
+              </button>
+              <button aria-controls="many-devices" aria-pressed="false">
+                <span>02</span>Review a team’s updates<i data-icon="arrow"></i>
+              </button>
+              <button aria-controls="one-proof" aria-pressed="false">
+                <span>03</span>Verify a signed result<i data-icon="arrow"></i>
+              </button>
+            </div>
+          </div>
+          <div class="task-sheet" aria-live="polite">
+            <section id="one-device">
+              <div class="ticket"><span>Device desk</span><span>Local pilot</span></div>
+              <h3>What changed on this computer?</h3>
+              <p>
+                Check disk encryption, firewall settings, pending updates and Chrome or Edge
+                versions. Turn on five-minute checks to see what changes while your workspace is
+                unlocked.
+              </p>
+              <div class="signal-path">
+                <span>Device</span><i data-icon="arrow"></i><span>Local checks</span
+                ><i data-icon="arrow"></i><span>Your decision</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="QuietSignal-Console.html"
+                  >Try a sample device <i data-icon="arrow"></i
+                ></a>
+                <a class="task-link" href="#setup"
+                  >Set up on my computer <i data-icon="down"></i
+                ></a>
+              </div>
+            </section>
+            <section id="many-devices" hidden>
+              <div class="ticket"><span>Update desk</span><span>In your browser</span></div>
+              <h3>Which computers still need an update?</h3>
+              <p>
+                Set a minimum version for Chrome or Edge. Enter results, import a spreadsheet saved
+                as CSV or request signed replies. Computers that haven’t reported stay on the
+                follow-up list.
+              </p>
+              <div class="signal-path">
+                <span>Set a rule</span><i data-icon="arrow"></i><span>Check replies</span
+                ><i data-icon="arrow"></i><span>Export report</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="#response">Open Update desk <i data-icon="arrow"></i></a
+                ><a class="task-link" href="#quick">Check one browser</a>
+              </div>
+            </section>
+            <section id="one-proof" hidden>
+              <div class="ticket"><span>Evidence</span><span>Local verification</span></div>
+              <h3>Did the signed answer change?</h3>
+              <p>
+                Check a Device desk file with the request code and a public key you received
+                separately. A valid signature means the holder of the matching key signed that exact
+                result. A device can still report the wrong setting.
+              </p>
+              <div class="signal-path">
+                <span>Request code</span><i data-icon="arrow"></i><span>Trusted key</span
+                ><i data-icon="arrow"></i><span>Signed file</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="QuietSignal-Console.html#evidence"
+                  >Verify a device file <i data-icon="seal"></i></a
+                ><a class="task-link" href="#verify">Check a demo brief</a>
+              </div>
+            </section>
+          </div>
+          <details id="setup">
+            <summary>
+              <span><i data-icon="download"></i> Get QuietSignal for Mac and Windows</span
+              ><span class="setup-hint">Source package · Requires Go</span>
+            </summary>
+            <div class="install-grid">
+              <div>
+                <h3>Run it on an authorized device</h3>
+                <p>
+                  Download and extract the kit. You’ll need Go 1.25.3 or later. This pilot runs from
+                  source. There’s no signed installer or background service.
+                </p>
+                <div class="task-actions">
+                  <a class="btn hot" download href="QuietSignal-FieldKit.zip"
+                    >Download ZIP <i data-icon="download"></i
+                  ></a>
+                  <a
+                    class="task-link"
+                    href="QuietSignal-Field-Guide.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Read the field guide ↗</a
+                  >
+                </div>
+              </div>
+              <div>
+                <h3>Open the extracted device folder</h3>
+                <p>
+                  Run these commands in Terminal on Mac or PowerShell on Windows. Compare the
+                  readings with your settings, then open the private link printed by the console.
+                </p>
+                <pre><code>go test ./...
+go run . validate
+go run . console</code></pre>
+                <p>
+                  Keep the terminal open. Lock the workspace to stop checks. Press Ctrl+C to exit.
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
       <noscript>Enable JavaScript to view the example and use the local tools.</noscript>
       <section class="work" aria-label="QuietSignal tools" id="tools">
         <div class="wrap">
+          <div class="dash-jump">
+            <span>QuietSignal <b>/</b> Security tools</span><a href="#devices">Device desk</a
+            ><a href="#response">Update desk</a><a href="#top">Home ↑</a>
+          </div>
           <nav class="toolnav" aria-label="Tools">
             <a href="#dashboard"
               ><i data-icon="wave"></i
@@ -386,6 +508,10 @@
               <details class="details">
                 <summary>Does a listing mean my version is affected?</summary>
                 <p>
+                  Checking a Chrome or Edge release? Confirm the minimum for your platform in the
+                  vendor notice. Then <a class="qr-link" href="#response">Open Update desk →</a>
+                </p>
+                <p>
                   A supplier can have dozens of products. Check the product name first. Then open
                   the CVE record and compare the affected versions with yours. Your team may already
                   have installed a fix. An empty search means this edition has no matching entry, so
@@ -405,6 +531,10 @@
               <div>
                 <div class="kicker light">Private check · Signed examples</div>
                 <h2>Has the signed report changed?</h2>
+                <p class="evidence-route">
+                  Have a signed Device desk result?
+                  <a href="QuietSignal-Console.html#evidence">Verify your device file instead ↗</a>
+                </p>
                 <p class="guide">
                   A digital signature lets you check whether a brief changed after signing. Compare
                   the original and an edited copy of the warning you chose in Network demo, or check
@@ -455,7 +585,7 @@
                     <summary>Which verification key should I use?</summary>
                     <p>
                       A public key is the code your browser uses to check the signature. This demo
-                      uses a new key each time the site is published. If you downloaded the brief
+                      uses a different key for each signed edition. If you downloaded the brief
                       earlier or from a different copy of the site, paste the key you saved from
                       that trusted page. Check the file again after changing the key.
                     </p>
@@ -622,11 +752,38 @@
             </p>
           </details>
           <details>
+            <summary>How do I check a browser update for a client?</summary>
+            <p>
+              Open <a href="#devices">Device desk</a><a href="#response">Update desk</a> and choose
+              New review. Use a minimum version from the release notice or your IT team. Enter
+              readings, import results, or ask for a one-time signed reply. An unanswered check
+              stays open. Preview the client copy before you send it.
+            </p>
+          </details>
+          <details>
+            <summary>How can one warning affect two different browsers?</summary>
+            <p>
+              Chrome and Edge both use Chromium. When a public warning names Chromium, Device desk
+              can trace it to both installed browsers. Confirm the affected versions with the vendor
+              before treating a match as a problem.
+              <a href="QuietSignal-Console.html#suppliers">See the two paths</a>.
+            </p>
+          </details>
+          <details>
+            <summary>What does Chainlink check?</summary>
+            <p>
+              The supplier workflow compares two copies of the same public catalog. A match means
+              those copies agree. It cannot tell whether your computer was attacked. This workflow
+              is available for testing and is not running as a live verification service.
+            </p>
+          </details>
+          <details>
             <summary>Does the website monitor my devices?</summary>
             <p>
-              No. The site displays examples and reads files you choose in your browser. Supplier
-              watch checks CISA’s public catalog for changes. It never scans your devices or sends
-              your software list to suppliers.
+              No. The <a href="#setup">local Device desk</a> checks only the computer you run it on.
+              A five-minute watch is optional. Locking the workspace stops it. In the browser,
+              Supplier watch checks CISA’s public catalog for changes. It never scans your devices
+              or sends your software list to suppliers.
             </p>
           </details>
         </div>
