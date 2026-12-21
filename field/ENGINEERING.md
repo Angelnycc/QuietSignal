@@ -74,3 +74,9 @@ The TypeScript build uses the original repository's pinned Bun and bundled font 
 From device run go test -count=1 ./..., go vet ./... and go test -race ./... on a supported build host. For a real public refresh run go test -tags live -run TestPublicRefresh -count=1 -v . with permission to contact GitHub. In cre-go run go mod verify, go test ./..., go vet ./... and optionally go test -count=1 -tags live -run TestLive -v ./... to contact the two pages and the public feeds using the test runtime.
 
 Linux verification covered the existing 188 tests, type checks, formatting, the site and local pilot, the Update desk, the separate console in Chromium, Go tests and race checks, cross-compilation for four targets, both workflow builds and live public fetches through test adapters. Native operating system validation, signed installers, authenticated supplier simulation, production identity and real cross-organization release remain open. No CRE credentials, personal data files or private keys belong in this archive.
+
+## Updating the public download
+
+The website and static mirror use the same reviewed release. Netlify rewrites some links and adds its toolbar script after the build. The site policy blocks that extra script. Keep a separate reference fingerprint per host. Review the public HTML differences and sample signatures before approving new fingerprints. Do not automatically trust a changed page.
+
+For a new edition, regenerate release/sample.json with the current time in milliseconds as at and demoData(at).proof from demo/website.ts as proof. Never store the signing key. After running the field build, copy the offline console from dist to release. Build the website. Run python3 field/pack.py, build the website again to copy the package, and test the ZIP in a fresh directory. Do not include local access files. Compare the approved pages with both deployed copies and repeat packaging after any reviewed reference updates.
