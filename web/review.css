@@ -1,4 +1,4 @@
-body.in-review > :is(main, header, footer, .skip) {
+body.in-review:not(.hosted) > :is(main, header, footer, .skip) {
   display: none;
 }
 body.in-review {

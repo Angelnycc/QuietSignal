@@ -1,45 +1,32 @@
 # Website publication
 
-The user-provided repository is https://github.com/Angelnycc/QuietSignal.git. It is public and Git/API access was verified on 2026-10-16. Publish only to this repository. Do not use or modify sports-settlement-oracle.
+The public site at [quietsignal.netlify.app](https://quietsignal.netlify.app/) builds from the `main` branch of [Angelnycc/QuietSignal](https://github.com/Angelnycc/QuietSignal). [GitHub Pages](https://angelnycc.github.io/QuietSignal/) mirrors the same static release from `gh-pages`. The local pilot and its authentication files stay off both hosts.
 
-The tested source belongs on main. The generated, self-contained dist/index.html belongs on the separate gh-pages branch together with .nojekyll. Only approved fictional examples and a dated public catalog are embedded in that website; no raw roster, event records, private access/collector files or backend state should be deployed. The static website contains 22 interactive scenarios in 11 pairs, approved evidence downloads, selective-sharing walkthrough, FAQ and mobile navigation. It does not host the authenticated persistent backend or real monitoring.
+## Build and validate
 
-For GitHub Pages, the repository owner can select Settings → Pages → Deploy from a branch → gh-pages → / (root) → Save. The expected address is https://angelnycc.github.io/QuietSignal/ after a successful build. Do not describe it as live before Pages activation and successful deployment are verified. If the GitHub integration cannot enable Pages (HTTP 403), prepare and push the branch, then request only that account setting. No CRE API key or personal token is needed in chat.
+Use Bun 1.3.11, Python, Playwright and Chromium. Start in a clean checkout. The reviewed fallback catalog is bundled separately for the public site. Do not include a local catalog cache in a release.
 
-## Review the current version
+```sh
+bun install --frozen-lockfile
+bun test
+bun run typecheck
+bun run format:check
+bun run build:web
+bun run check:web
+bun run check:pilot
+```
 
-Follow [the website guide](website.md) to build an offline review copy. Netlify checks public data at build time. The two public sites also request the validated catalog from the fixed Netlify function when visitors open Supplier watch and hourly while active. See the website guide for caching and offline behavior. The sample verification key changes between builds. Publish the single generated HTML from a clean build and exclude test screenshots, source inventory files and local state.
+For a visual check run `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. The website test covers the self-contained offline copy, the hosted public paths under both URL layouts, fallback data and original bookmarks. Set `QS_SCREEN=1` to capture extra pages during local testing. Keep all screenshots and test state out of deployments.
 
-## Confirmed deployment
+## Prepare a new source kit
 
-GitHub Pages reports status `built` at https://angelnycc.github.io/QuietSignal/. The initial website deployment run 38959195231 and full CI run 38959176127 both completed successfully on 2026-10-16. The public site was built from the gh-pages branch; the main branch holds source and documentation. The exported document passed local browser interactions. A direct HTTP request to the public hostname from this workspace was blocked by the outbound proxy (403), so public-URL browsing from this machine is not independently verified. This proxy response is not a response from the deployed website.
+1. Check the reviewed homepage SHA-256 baselines in both Go monitor configurations, accounting for hosting transformations. A byte change must be investigated before approving any new baseline.
+2. After a successful build, run `python3 field/pack.py`. Inspect the package file list, verify its internal checksums and compare the contents with the reviewed source. The kit contains the standalone app and the original offline console. The website publishes a separate optimized console.
+3. Run `bun scripts/sign-fieldkit.ts` only for an approved package. This creates a release-scoped Ed25519 signature and public key. The ephemeral private key is never written to disk. Repeating the command for an unchanged valid package leaves its signature alone. Rebuild with `bun run build:web` and rerun the checks. Builds reject unsigned or modified ZIPs.
+4. Commit the new archive, signature and public key together. Pin the key through a trusted source distinct from the download. This release check provides no independent publisher identity. For long-term publisher authentication, a maintainer should manage a stable signing key independently of the build.
 
-## Refreshed portfolio website (2026-10-17)
+## Publish only public files
 
-The primary portfolio URL is https://quietsignal.netlify.app/. GitHub Pages at
-https://angelnycc.github.io/QuietSignal/ is a mirror. Both hosts build the same
-`web/index.html` template from `main` using `bun run build:web`. The exporter embeds
-five approved fictional scenarios and a hash-based script policy in a single HTML
-file, so no API or external script is required. Fixture dates reflect build-time
-samples, not current incident validity. Browser consent/recipient switches are
-illustrative disclosure controls, not authentication.
+Netlify uses `netlify.toml` and a fresh build. The serverless feed schedule is independent of the static website. For the mirror, preserve `.nojekyll` and copy only the published HTML pages, assets they reference, social card, font notices, robots file, sitemap, agent contract and public downloads. Exclude workspace contents, test output and workflow binaries. A partial upload of HTML without matching assets will fail integrity checks. Retain immutable assets that a cached page may still reference.
 
-GitHub Pages currently deploys the `gh-pages` branch. After main-branch validation
-passes, publish the generated `dist/index.html` and `.nojekyll` there. The source
-login does not have the OAuth `workflow` scope, so this refresh does not modify
-Actions permissions or add automated Pages publishing. Netlify can rebuild from
-`main` automatically once its repository connection is enabled. Until a Pages
-automation is separately authorized, updates to its branch remain a release step.
-
-To keep the existing Netlify project synchronized, link **that existing project**
-to `Angelnycc/QuietSignal`, select `main`, and use the committed `netlify.toml`:
-
-- Build command from netlify.toml is `bun install --frozen-lockfile && (bun run refresh:public || echo "Using the dated public catalog") && bun run build:web`
-- Publish directory: `dist`
-- Base directory: repository root (empty)
-
-Do not create another Netlify project or upload unrelated source folders. An old
-manual-drop deployment does not establish Git integration. Once linked, pushes to
-`main` trigger both hosts. Verify Netlify's deployed commit and the Pages workflow
-before claiming that a particular revision is live. Generated fixture timestamps
-can differ between hosts even when they use the same source commit.
+After deployment check both homepages against their approved hashes, follow a case link, check an old bookmark and verify ZIP integrity, cache and policy headers. Confirm the two-minute feed and the separate site monitor remain scheduled. Public release files include synthetic cases and public catalog data. Live cross-company reporting remains disabled.

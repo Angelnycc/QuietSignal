@@ -1,3 +1,4 @@
+import { controls } from './controls'
 import { readFeedInfo, type FeedInfo } from '../intelligence/feed-info'
 import { mountAgent } from './agents'
 import { setupReview } from './review'
@@ -7,7 +8,13 @@ import { services, isServiceKind } from '../correlation/service-rules'
 import { useCases } from './service-cases'
 import type { demoData } from '../demo/website'
 import { verifyReceipt, payload } from '../intelligence/proof'
-import { declaredIssues, publication, readProjection, type Catalog } from '../intelligence/catalog'
+import {
+  cvePattern,
+  declaredIssues,
+  publication,
+  readProjection,
+  type Catalog,
+} from '../intelligence/catalog'
 import { parseInventory, traceInventory, exactId } from '../intelligence/inventory'
 import checkout from '../demo/checkout.cdx.json'
 import { landscape } from './landscape'
@@ -25,7 +32,11 @@ const make = (type: string, value = '') => {
   return node
 }
 const read = (id: string) => JSON.parse(el(id).textContent!)
-let feed: Catalog = read('public-data')
+// Offline releases include the catalog. Hosted pages carry a static asset path only.
+const snapshotPath = el('public-data').dataset.url
+let feed: Catalog | undefined = el('public-data').textContent?.trim()
+  ? read('public-data')
+  : undefined
 const outputs: ReturnType<typeof demoData>['outputs'] = read('demo-scenarios')
 const proof: ReturnType<typeof demoData>['proof'] = read('demo-proof')
 const date = (day: string) =>
@@ -38,39 +49,27 @@ const date = (day: string) =>
 document
   .querySelectorAll<HTMLElement>('[data-icon]')
   .forEach((node) => node.replaceWith(icon(node.dataset.icon!)))
-landscape()
-mountAgent()
+if (el('relief')) landscape()
+if (el('agents')) mountAgent()
 
 // Links identify public tools and fictional cases only. File contents and queries remain in memory.
 const tools = ['dashboard', 'inventory', 'suppliers', 'verify']
-const menu = el('menu-toggle')
-function openMenu(show: boolean) {
-  menu.setAttribute('aria-expanded', String(show))
-  menu.textContent = show ? 'Close −' : 'Menu +'
-  el('primary-nav').classList.toggle('open', show)
+const openMenu = controls()
+const hosted = document.body.hasAttribute('data-tool')
+const displayReview = hosted ? undefined : setupReview()
+const entries = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toolnav a[data-view]'))
+function currentView() {
+  return (
+    entries.find((a) => a.pathname === location.pathname)?.dataset.view ??
+    document.body.dataset.entry ??
+    ''
+  )
 }
-menu.onclick = () => openMenu(menu.getAttribute('aria-expanded') !== 'true')
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    openMenu(false)
-    menu.focus()
-  }
-})
-const displayReview = setupReview()
-const tasks = Array.from(document.querySelectorAll<HTMLButtonElement>('#tasks button'))
-for (const task of tasks)
-  task.onclick = () => {
-    for (const item of tasks) {
-      const current = item === task
-      item.setAttribute('aria-pressed', String(current))
-      el(item.getAttribute('aria-controls')!).hidden = !current
-    }
-    if (window.matchMedia('(max-width: 760px)').matches)
-      el('tasks').scrollIntoView({ block: 'start' })
-  }
 function navigate() {
-  const hash = location.hash.slice(1) || document.body.dataset.entry || ''
-  displayReview(hash === 'response' || hash === 'quick')
+  const fragment = location.hash.slice(1)
+  const caseLink = fragment === 'solo' || examples.some((x) => x.link === fragment)
+  const hash = hosted && !caseLink ? currentView() : fragment || currentView()
+  displayReview?.(hash === 'response' || hash === 'quick')
   if (hash === 'quick') {
     button('qr-quick').click()
     return
@@ -93,9 +92,19 @@ function navigate() {
   if (tools.includes(id) || !id || id === 'top') {
     for (const name of tools) el(name).hidden = name !== target
     document.querySelectorAll<HTMLAnchorElement>('.toolnav a').forEach((link) => {
-      if (link.hash === '#' + target) link.setAttribute('aria-current', 'page')
+      if (link.dataset.view === target || link.hash === '#' + target)
+        link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
     })
+  }
+  if (hosted) {
+    const here = entries.find((a) => a.dataset.view === target)
+    if (here?.dataset.title) {
+      document.title = here.dataset.title
+      text('tool-heading', here.dataset.title.replace('QuietSignal — ', ''))
+    }
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonical && here?.dataset.canonical) canonical.href = here.dataset.canonical
   }
   if (id === 'suppliers') void checkCatalog()
   if (caseIndex >= 0) {
@@ -104,21 +113,40 @@ function navigate() {
     if (hash === 'solo') companies = 1
     renderCase()
     el(window.innerWidth <= 820 ? 'case-report' : 'tools').scrollIntoView()
-  } else if (tools.includes(id)) el('tools').scrollIntoView()
+  } else if (hosted) window.scrollTo(0, 0)
+  else if (tools.includes(id)) el('tools').scrollIntoView()
   else if (['faq', 'architecture', 'agents', 'top'].includes(id)) el(id).scrollIntoView()
 }
 function show(id: string) {
+  // Preserve the user's local file and current example across tool switches.
+  const view = entries.find((a) => a.dataset.view === id)
+  if (view) {
+    if (location.href !== view.href) history.pushState(null, '', view.href)
+    navigate()
+    if (id === 'inventory' && followTrace) revealResults()
+    followTrace = false
+    return
+  }
   if (location.hash === '#' + id) navigate()
   else location.hash = id
 }
 document.addEventListener('click', (event) => {
-  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
-  if (!link) return
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.metaKey ||
+    event.altKey
+  )
+    return
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"],a[data-view]')
+  if (!link || link.hash === '#content') return
   event.preventDefault()
   openMenu(false)
-  show(link.hash.slice(1))
+  show(link.dataset.view || link.hash.slice(1))
 })
-window.addEventListener('hashchange', navigate)
+window.addEventListener(hosted ? 'popstate' : 'hashchange', navigate)
 const tabs = ['shared', 'withheld']
 function selectTab(index: number) {
   tabs.forEach((tab, i) => {
@@ -132,6 +160,7 @@ function selectTab(index: number) {
 }
 tabs.forEach((name, i) => {
   const control = el(name + '-tab')
+  if (!control) return
   control.onclick = () => selectTab(i)
   control.onkeydown = (e) => {
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
@@ -199,7 +228,7 @@ for (const [name, rules] of groups) {
   const guide = document.createElement('details')
   guide.className = 'details'
   guide.append(make('summary', name))
-  el('warning-guide').append(guide)
+  el('warning-guide')?.append(guide)
   for (const id of rules) {
     const index = exampleIndex(id)
     const item = examples[index]!
@@ -798,11 +827,35 @@ function chooseDoc(doc: unknown, isSample = false) {
   }
 }
 function showCatalogMatches(doc: unknown) {
-  el('overlap').replaceChildren()
-  const overlaps = declaredIssues(doc, feed)
   const area = el('overlap')
+  area.replaceChildren(make('h4', 'Which known flaws does the whole file mention?'))
+  const issues = (doc as { vulnerabilities?: unknown })?.vulnerabilities
+  if (
+    !Array.isArray(issues) ||
+    issues.length > 10000 ||
+    !issues.some((item) => typeof item?.id === 'string' && cvePattern.test(item.id))
+  ) {
+    area.append(
+      make(
+        'p',
+        'There are no usable CVE numbers to compare. These numbers identify known flaws. Search Supplier watch by product name and check the versions listed there.'
+      )
+    )
+    return
+  }
+  if (!feed) {
+    const message = make('p', 'Loading the public catalog for a local comparison…')
+    area.append(message)
+    // Only the public asset is fetched. No document data enters a request.
+    void ensureSnapshot().then(() => {
+      if (documentValue === doc && !feed)
+        message.textContent =
+          'Catalog unavailable. No CVE comparison was made. Open Supplier watch to retry.'
+    })
+    return
+  }
+  const overlaps = declaredIssues(doc, feed)
   area.append(
-    make('h4', 'Which known flaws does the whole file mention?'),
     make(
       'small',
       'Compared with the CISA catalog published ' +
@@ -814,9 +867,7 @@ function showCatalogMatches(doc: unknown) {
     area.append(
       make(
         'p',
-        overlaps === null
-          ? 'There are no usable CVE numbers to compare. These numbers identify known flaws. Search Supplier watch by product name and check the versions listed there.'
-          : 'None of the CVE numbers in the file appear in this edition of Supplier watch. Check the supplier’s notices for other flaws.'
+        'None of the CVE numbers in the file appear in this edition of Supplier watch. Check the supplier’s notices for other flaws.'
       )
     )
   else {
@@ -913,16 +964,31 @@ const watched = new Set<string>()
 let offset = 0,
   only = false
 const filter = field('filter')
-function edition() {
-  text('edition', 'CISA edition · ' + date(feed.released))
-  text('count', feed.rows.length.toLocaleString('en-US') + ' catalog entries')
+function showEdition(next: Catalog) {
+  feed = next
+  text('edition', 'CISA edition · ' + date(next.released))
+  text('count', next.rows.length.toLocaleString('en-US') + ' catalog entries')
+  if (!publicHost) {
+    refresh.hidden = true
+    text(
+      'feed-status',
+      'Showing the catalog included with this release. Live updates are unavailable here.'
+    )
+  } else if (!refresh.disabled) {
+    text(
+      'feed-status',
+      'Showing the catalog included with this release. Check for updates to get the latest edition.'
+    )
+  }
+  offset = 0
+  renderList()
+  if (profile < 0 && documentValue) showCatalogMatches(documentValue)
 }
-edition()
 const publicHost = ['https://quietsignal.netlify.app', 'https://angelnycc.github.io'].includes(
   location.origin
 )
 const refresh = button('refresh-catalog')
-refresh.hidden = !publicHost
+refresh.hidden = !publicHost && !snapshotPath
 let checkedAt = 0
 let sourceData: FeedInfo | undefined
 let showEarly = false
@@ -978,25 +1044,75 @@ function selectSource(early: boolean) {
 button('qs-kev').onclick = () => selectSource(false)
 button('qs-cve').onclick = () => selectSource(true)
 sourceStatus()
+async function publicJSON(url: URL, timeoutMs: number): Promise<unknown> {
+  const response = await fetch(url, {
+    redirect: 'error',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+  if (!response.ok) throw Error('Catalog unavailable')
+  return response.json()
+}
+let snapshotLoad: Promise<void> | undefined
+async function ensureSnapshot() {
+  if (feed || !snapshotPath) return
+  if (snapshotLoad) return snapshotLoad
+  snapshotLoad = (async () => {
+    const url = new URL(snapshotPath, location.href)
+    if (
+      url.origin !== location.origin ||
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.search ||
+      url.hash ||
+      url.username ||
+      url.password ||
+      !url.pathname.endsWith('.json')
+    )
+      throw Error('Invalid snapshot URL')
+    const next = readProjection(await publicJSON(url, 8000))
+    publication(next, next, Date.now())
+    if (!feed) showEdition(next)
+  })()
+    .catch(() => {
+      // A live check can still succeed. Never represent a failed read as an empty list.
+    })
+    .finally(() => {
+      snapshotLoad = undefined
+    })
+  return snapshotLoad
+}
 async function checkCatalog(force = false) {
-  if (!publicHost || refresh.disabled || (!force && Date.now() - checkedAt < 120_000)) return
+  if (
+    (!publicHost && feed) ||
+    refresh.disabled ||
+    (!force && checkedAt && Date.now() - checkedAt < 120_000)
+  )
+    return
   refresh.disabled = true
   checkedAt = Date.now()
-  text('feed-status', 'Checking CISA’s catalog for changes…')
+  text(
+    'feed-status',
+    publicHost ? 'Checking CISA’s catalog for changes…' : 'Loading the public catalog…'
+  )
+  if (!feed) renderList()
   try {
-    // No inventory, form fields, user identifiers, cookies or referrer.
-    const response = await fetch('https://quietsignal.netlify.app/.netlify/functions/kev-catalog', {
-      redirect: 'error',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(16000),
-    })
-    if (!response.ok) throw Error()
-    const raw = await response.json()
+    // Start both reads together. Validate updates against the pinned edition when available.
+    const [raw] = await Promise.all([
+      publicHost
+        ? publicJSON(
+            new URL('https://quietsignal.netlify.app/.netlify/functions/kev-catalog'),
+            16000
+          ).catch(() => null)
+        : null,
+      ensureSnapshot(),
+    ])
+    if (!publicHost && feed) return
+    if (!raw) throw Error('No update')
     const next = readProjection(raw)
     const info = readFeedInfo(raw, next)
     if (info && sourceData && info.checkedAt < sourceData.checkedAt) throw Error('Older check')
-    const changed = publication(feed, next, Date.now())
+    const changed = publication(feed ?? next, next, Date.now())
     const checkTime = new Date().toLocaleTimeString(undefined, {
       hour: 'numeric',
       minute: '2-digit',
@@ -1008,13 +1124,8 @@ async function checkCatalog(force = false) {
     const infoChanged = JSON.stringify(info) !== JSON.stringify(sourceData)
     sourceData = info
     sourceStatus()
-    if (next.released !== feed.released) {
-      feed = next
-      edition()
-      offset = 0
-      renderList()
-      if (profile < 0 && documentValue) showCatalogMatches(documentValue)
-    } else if (infoChanged) renderList()
+    if (next.released !== feed?.released) showEdition(next)
+    else if (infoChanged) renderList()
     text(
       'feed-status',
       'Checked at ' +
@@ -1036,24 +1147,33 @@ async function checkCatalog(force = false) {
   } catch {
     text(
       'feed-status',
-      'Couldn’t confirm the latest edition. Showing the list published ' +
-        date(feed.released) +
-        '. Try again or open the original catalog.'
+      feed
+        ? 'Couldn’t confirm the latest edition. Showing the list published ' +
+            date(feed.released) +
+            '. Try again or open the original catalog.'
+        : 'Catalog unavailable. No comparison was made. Retry or open the original catalog.'
     )
   } finally {
     refresh.disabled = false
+    if (!feed) renderList()
   }
 }
 refresh.onclick = () => void checkCatalog(true)
 if (publicHost) {
   const checkWhenVisible = () => {
     sourceStatus()
-    if (!document.hidden && el('response').hidden && !el('suppliers').hidden) void checkCatalog()
+    if (checkedAt && !document.hidden && el('suppliers').getClientRects().length)
+      void checkCatalog()
   }
   document.addEventListener('visibilitychange', checkWhenVisible)
   window.setInterval(checkWhenVisible, 15_000)
 }
 function renderList() {
+  if (!feed) {
+    button('previous').disabled = button('next').disabled = true
+    text('page', refresh.disabled ? 'Loading catalog…' : 'No catalog available')
+    return
+  }
   const term = filter.value.trim().toLowerCase()
   const source = showEarly
     ? (sourceData?.disclosures ?? []).map(
@@ -1187,7 +1307,8 @@ el('previous').onclick = () => {
   offset -= 7
   renderList()
 }
-renderList()
+if (feed) showEdition(feed)
+else renderList()
 
 field('key').value = proof.key
 field('key').oninput = resetProof

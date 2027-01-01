@@ -2,7 +2,7 @@
 
 **Investigate the first suspicious report privately. Share a limited warning when independent evidence and permissions support it.**
 
-[Try a single company](https://quietsignal.netlify.app/#solo) · [Private brief rules](docs/private-briefs.md) · [Supplier Watch sources](docs/sources.md) · [Agent integration](docs/automation.md)
+[Try a single company](https://quietsignal.netlify.app/tools/alert-review/#solo) · [Private brief rules](docs/private-briefs.md) · [Supplier Watch sources](docs/sources.md) · [Agent integration](docs/automation.md)
 
 An update followed by an unexpected connection and program launch can trigger a private brief straight away. A second customer can investigate independently. Three eligible companies are needed only for the shared warning. Network examples are synthetic. Prepared records can also be evaluated privately in the browser or over local standard input.
 
@@ -28,7 +28,7 @@ A warning is an **investigation lead**, not proof of maliciousness. The test org
 
 ## Try the demo in two minutes
 
-With Bun 1.3.11 installed, run `bun install --frozen-lockfile` and `bun run build:web`. Open `dist/index.html` in a modern browser.
+With Bun 1.3.11 installed, run `bun install --frozen-lockfile` and `bun run build:web`. Start `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` and open `http://127.0.0.1:4173/`. For an offline copy, open `dist/QuietSignal.html` and choose Explore site.
 
 1. Select **Explore a warning**, pick one of the 11 warning types and switch between the two cases. Open **Check exposure** to see where a store, hospital or wallet provider uses that service.
 2. Under **Possible ransomware**, compare rapid file changes with a scheduled encryption job. Change consent or recipient access and see when sharing stops.

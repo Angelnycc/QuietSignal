@@ -1,0 +1,265 @@
+/* The printed case guides and the hosted directory share the pilot's typography. */
+.hosted main:focus {
+  outline: none;
+}
+.hosted #primary-nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: #bf3a19;
+  text-underline-offset: 7px;
+}
+.hosted .hero {
+  padding-block: clamp(36px, 5.5vw, 84px);
+}
+.hosted .intro p {
+  max-width: 480px;
+}
+.hosted .sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.hosted .directory {
+  background: #e9ecdf;
+  border-top: 1px solid var(--hair);
+}
+.hosted .directory-grid,
+.hosted .brief {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 7%;
+  align-items: start;
+  padding-block: clamp(48px, 6vw, 100px);
+}
+.hosted .directory-grid > div:first-child {
+  position: sticky;
+  top: 40px;
+}
+.hosted .directory h2,
+.hosted .directory-page h1,
+.hosted .brief h1,
+.hosted .learn h1,
+.hosted .faq h1,
+.hosted .qs-automation h1,
+.hosted .launch h1 {
+  font: 470 clamp(43px, 4.4vw, 66px) / 1.04 var(--title);
+  letter-spacing: -0.043em;
+  margin: 22px 0 16px;
+  overflow-wrap: anywhere;
+}
+.hosted .directory h2 {
+  max-width: 425px;
+}
+.hosted .directory-grid > div:first-child p,
+.hosted .lede {
+  font-size: clamp(16px, 1.3vw, 19px);
+  max-width: 445px;
+  line-height: 1.65;
+  color: var(--sub);
+}
+.hosted .under {
+  display: inline-block;
+  margin-top: 22px;
+  font-weight: 750;
+  font-size: 15px;
+  color: var(--teal);
+}
+.hosted .route {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 30px 1fr 28px;
+  gap: 16px;
+  border-top: 1px solid #afbdb3;
+  padding: 23px 0;
+}
+.hosted .route:last-child {
+  border-bottom: 1px solid #afbdb3;
+}
+.hosted .route h2 {
+  font: 740 18px/1.35 var(--font);
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.hosted .route p {
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.66;
+  max-width: 550px;
+  margin-top: 6px;
+}
+.hosted .route > span {
+  font: 600 13px var(--code);
+  color: #a93413;
+  padding-top: 4px;
+}
+.hosted .route .icon {
+  margin: 3px 0;
+}
+.hosted .route:hover h2,
+.hosted .under:hover,
+.hosted .route:hover .icon {
+  color: #ac3111;
+}
+.hosted .copy {
+  font-size: 17px;
+  line-height: 1.75;
+  color: #304e49;
+}
+.hosted .copy h2 {
+  font: 700 21px/1.35 var(--font);
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin: 32px 0 12px;
+}
+.hosted .copy h2:first-child {
+  margin-top: 0;
+}
+.hosted .copy p + p {
+  margin-top: 16px;
+}
+.hosted .copy a:not(.btn),
+.hosted .proof-info a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #0f5b55;
+  font-weight: 680;
+}
+.hosted .cta-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.hosted .copy.explain {
+  max-width: 750px;
+  margin-top: 46px;
+}
+.hosted .explain .cta-row {
+  margin-top: 30px;
+}
+.hosted footer {
+  border-top: 1px solid var(--hair);
+}
+.hosted footer .public-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 15px 24px;
+  min-height: 96px;
+  padding: 30px 0;
+  font: 630 13px/1.5 var(--font);
+}
+.hosted .public-foot span {
+  margin-right: auto;
+}
+.hosted footer a:hover {
+  text-decoration: underline;
+}
+.hosted .proof-info {
+  margin-top: 24px;
+  border-top: 1px solid var(--hair);
+  padding-top: 20px;
+  font: 500 14px/1.65 var(--font);
+}
+.hosted .proof-info code {
+  overflow-wrap: anywhere;
+  display: block;
+  font-size: 13px;
+  margin: 4px 0 14px;
+  white-space: pre-wrap;
+}
+.hosted .proof-info pre {
+  white-space: pre-wrap;
+}
+.hosted #setup .proof-info p {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+.hosted #setup .proof-info summary {
+  display: block;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 14px 0;
+}
+.hosted #setup .proof-info summary:before {
+  content: '+ ';
+  color: #a93413;
+}
+.hosted #setup .proof-info details[open] > summary:before {
+  content: '− ';
+}
+.hosted .install-grid > div {
+  min-width: 0;
+}
+.hosted .toolnav {
+  grid-template-columns: repeat(4, 1fr);
+}
+.hosted .launch-grid,
+.hosted .qs-automation {
+  margin-block: 0;
+}
+.hosted .qs-automation {
+  margin-inline: auto;
+  padding-block: 80px;
+}
+.hosted .toolnav a {
+  min-width: 0;
+}
+.hosted .work {
+  min-height: 70vh;
+}
+.hosted .learn,
+.hosted .faq {
+  padding-block: 65px;
+}
+.hosted .learn h1 {
+  max-width: 840px;
+}
+.hosted .faq h1 {
+  font-size: clamp(42px, 4vw, 58px);
+}
+@media (max-width: 850px) {
+  .hosted .directory-grid,
+  .hosted .brief {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .hosted .directory-grid > div:first-child {
+    position: static;
+  }
+  .hosted .toolnav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hosted .public-foot span {
+    width: 100%;
+  }
+  .hosted .qs-automation,
+  .hosted .learn,
+  .hosted .faq {
+    padding-block: 36px;
+  }
+  .hosted .route {
+    grid-template-columns: 22px minmax(0, 1fr) 20px;
+    gap: 10px;
+    padding: 20px 0;
+  }
+  .hosted .route h2 {
+    font-size: 17px;
+  }
+  .hosted #setup summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25px;
+  }
+  .hosted #setup .setup-hint {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .hosted #setup summary:after {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

@@ -53,14 +53,14 @@
     <main>
       <section class="wrap hero">
         <div class="intro">
-          <div class="kicker eyebrow">Private security checks</div>
+          <div class="kicker eyebrow">Local pilot · Fictional scenarios</div>
           <h1>Check your exposure.<br /><em>Keep logs private.</em></h1>
           <p>
             Find computers that missed an update. Trace supplier warnings to the apps you use. Give
             a client one signed answer while keeping activity logs on the device.
           </p>
           <div class="actions">
-            <a class="btn hot" href="#quick">Check my browser <i data-icon="arrow"></i></a>
+            <a class="btn hot" href="#quick">Compare browser versions <i data-icon="arrow"></i></a>
             <a class="btn outline" href="#solo">Try one alert <i data-icon="down"></i></a>
           </div>
           <a class="agent-jump" href="#agents">Automation for agents <i data-icon="arrow"></i></a>
@@ -79,7 +79,7 @@
           <figcaption>
             <b class="beacon"></b
             ><span id="caption" aria-live="polite"
-              >Example · Three companies flag unusual sign-ins.</span
+              >Example · Three companies flag the same update.</span
             >
             <div class="arrows">
               <button id="back" aria-label="Previous illustration"><i data-icon="left"></i></button
@@ -143,7 +143,7 @@
               </div>
               <div class="task-actions">
                 <a class="btn hot" href="#response">Open Update desk <i data-icon="arrow"></i></a
-                ><a class="task-link" href="#quick">Check one browser</a>
+                ><a class="task-link" href="#quick">Compare a browser version</a>
               </div>
             </section>
             <section id="one-proof" hidden>
@@ -167,8 +167,8 @@
           </div>
           <details id="setup">
             <summary>
-              <span><i data-icon="download"></i> Get QuietSignal for Mac and Windows</span
-              ><span class="setup-hint">Source package · Requires Go</span>
+              <span><i data-icon="download"></i> Get the Mac and Windows source kit</span
+              ><span class="setup-hint">Go 1.25.3+ · About 5–10 min with Go installed</span>
             </summary>
             <div class="install-grid">
               <div>
@@ -189,6 +189,7 @@
                     >Read the field guide ↗</a
                   >
                 </div>
+                <!-- release-proof -->
               </div>
               <div>
                 <h3>Open the extracted device folder</h3>
@@ -217,7 +218,7 @@ go run . console</code></pre>
           <nav class="toolnav" aria-label="Tools">
             <a href="#dashboard"
               ><i data-icon="wave"></i
-              ><span>Network demo<small>Compare private and shared briefs</small></span></a
+              ><span>Alert review<small>Compare private and shared briefs</small></span></a
             >
             <a href="#inventory"
               ><i data-icon="tree"></i
@@ -245,7 +246,7 @@ go run . console</code></pre>
                   when other teams can get a warning. All companies and events here are fictional.
                 </p>
               </div>
-              <button class="reset" id="reset"><i data-icon="undo"></i>Reset demo</button>
+              <button class="reset" id="reset"><i data-icon="undo"></i>Reset example</button>
             </div>
             <div class="casebook">
               <aside class="rail">
@@ -399,7 +400,7 @@ go run . console</code></pre>
                 <h3>Explore a sample company</h3>
                 <p>
                   Switch between an online store, a hospital and a digital wallet. Choose a
-                  different warning in <a href="#dashboard">Network demo</a> to trace a different
+                  different warning in <a href="#dashboard">Alert review</a> to trace a different
                   service.
                 </p>
                 <button class="btn hot" id="sample">
@@ -455,7 +456,7 @@ go run . console</code></pre>
                 </div>
                 <div id="result" role="status"></div>
                 <div id="follow-up" class="foot-actions" hidden>
-                  <a href="#dashboard"><i data-icon="left"></i>Back to the demo</a
+                  <a href="#dashboard"><i data-icon="left"></i>Back to alert review</a
                   ><button class="textbtn" id="try-id">Try another version</button>
                 </div>
                 <div id="overlap"></div>
@@ -580,7 +581,7 @@ go run . console</code></pre>
                 </p>
                 <p class="guide">
                   A digital signature lets you check whether a brief changed after signing. Compare
-                  the original and an edited copy of the warning you chose in Network demo, or check
+                  the original and an edited copy of the warning you chose in Alert review, or check
                   your own download.
                 </p>
               </div>
@@ -593,7 +594,9 @@ go run . console</code></pre>
                   A signature checks the contents of the brief. Your own records tell you whether
                   your company experienced the activity.
                 </p>
-                <a class="reset" href="#dashboard">Back to the demo <i data-icon="arrow"></i></a>
+                <a class="reset" href="#dashboard"
+                  >Back to alert review <i data-icon="arrow"></i
+                ></a>
               </aside>
               <div class="sheet">
                 <span class="kicker tag" id="verify-label">Example report</span>
@@ -610,14 +613,14 @@ go run . console</code></pre>
                 </div>
                 <p id="proof-note" hidden>
                   <span id="proof-reason"></span>
-                  <a href="#dashboard">Open Network demo</a> and choose Reset demo to restore the
+                  <a href="#dashboard">Open Alert review</a> and choose Reset example to restore the
                   signed example. You can still check a file you already downloaded.
                 </p>
                 <div id="verified" role="status"></div>
                 <div class="check-own">
                   <h4>Check your downloaded brief</h4>
                   <p>
-                    Choose the .json file saved by Download signed shared brief in Network demo.
+                    Choose the .json file saved by Download signed shared brief in Alert review.
                     Your browser checks the file without uploading it.
                   </p>
                   <button class="btn outline" id="load-proof">
@@ -835,11 +838,12 @@ go run . console</code></pre>
             </p>
           </details>
           <details>
-            <summary>What does Chainlink check?</summary>
+            <summary>What does the Chainlink workflow test?</summary>
             <p>
-              The supplier workflow compares two copies of the same public catalog. A match means
-              those copies agree. It cannot tell whether your computer was attacked. This workflow
-              is available for testing and is not running as a live verification service.
+              The Chainlink Runtime Environment (CRE) test workflow compares two copies of the same
+              public catalog. A match means those copies agree. It cannot tell whether your computer
+              was attacked. This workflow is available for testing and is not running as a live
+              verification service.
             </p>
           </details>
           <details>

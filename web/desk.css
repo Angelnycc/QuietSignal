@@ -245,7 +245,7 @@ h1 em {
   background: #1b625b;
 }
 .btn.hot {
-  background: #d34421;
+  background: #bf3a19;
   color: white;
 }
 .btn.hot:hover {
@@ -1086,7 +1086,7 @@ input[type='text'] {
   color: var(--sub);
 }
 .boundaries [aria-selected='true'] {
-  border-color: #d34421;
+  border-color: #bf3a19;
   color: var(--ink);
 }
 .faq {
@@ -2293,5 +2293,19 @@ footer .brand {
   }
   #case-modes:has(#show-pending:not([hidden])) {
     grid-template-columns: 1fr;
+  }
+}
+
+#setup .setup-hint {
+  display: block;
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  #setup summary {
+    flex-wrap: wrap;
+    gap: 0.55em;
+  }
+  #setup .setup-hint {
+    font-size: 12px;
   }
 }

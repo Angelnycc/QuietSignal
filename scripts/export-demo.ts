@@ -1,3 +1,4 @@
+import { hosted } from './hosted'
 import { exportContract } from './agent-contract'
 import { prepareSite } from '../demo/site'
 import { renderWebsite } from '../demo/website'
@@ -24,16 +25,14 @@ const csp =
   '; style-src ' +
   styleHashes +
   "; font-src data:; img-src data:; connect-src https://quietsignal.netlify.app/.netlify/functions/kev-catalog; object-src 'none'; base-uri 'none'; form-action 'none'"
-await Bun.write(
-  output,
-  rendered.replace(
-    '<style>',
-    '<meta http-equiv="Content-Security-Policy" content="' + csp + '" /><style>'
-  )
+const html = rendered.replace(
+  '<style>',
+  '<meta http-equiv="Content-Security-Policy" content="' + csp + '" /><style>'
 )
+if (output !== 'dist/index.html') await Bun.write(output, html)
 if (output === 'dist/index.html') {
   await exportContract()
-  const html = await Bun.file(output).text()
+  await hosted(html, csp)
   await Bun.write(
     'dist/QuietSignal.html',
     html
@@ -43,11 +42,7 @@ if (output === 'dist/index.html') {
 }
 console.log(`Exported fictional scenarios to ${output}`)
 if (output === 'dist/index.html') {
-  for (const publicFile of [
-    'QuietSignal-Console.html',
-    'QuietSignal-Field-Guide.pdf',
-    'QuietSignal-FieldKit.zip',
-  ]) {
+  for (const publicFile of ['QuietSignal-Field-Guide.pdf', 'QuietSignal-FieldKit.zip']) {
     await Bun.write('dist/' + publicFile, Bun.file('release/' + publicFile))
   }
 }

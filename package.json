@@ -14,7 +14,7 @@
     "typecheck:app": "tsc -p tsconfig.app.json",
     "build": "bun run --cwd correlation build",
     "build:web": "bun run scripts/export-demo.ts dist/index.html",
-    "check:web": "python3 scripts/check-website.py",
+    "check:web": "python3 scripts/check-website.py && python3 scripts/check-hosted.py",
     "demo": "bun run scripts/demo.ts",
     "export:demo": "bun run scripts/export-demo.ts",
     "dev": "bun run scripts/server.ts",

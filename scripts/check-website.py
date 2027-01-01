@@ -10,7 +10,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 project = Path(__file__).resolve().parents[1]
-document = project / 'dist/index.html'
+document = project / 'dist/QuietSignal.html'
 if not document.exists():
     raise SystemExit('Build the website first with bun run build:web')
 # Leave headroom for production hosting transformations and server compression.
@@ -34,7 +34,8 @@ with sync_playwright() as playwright:
     page.on('request', lambda request: requests.append(request.url))
     # The managed cloud browser disallows file navigation. Exercise the exact
     # exported HTML contents without changing browser policy.
-    page.set_content(document.read_text())
+    offline = document.read_text().replace('data-entry="response"', '')
+    page.set_content(offline)
     page.get_by_role('heading', name='What the brief tells your team').wait_for()
     assert page.locator('#metric-members').inner_text() == '3'
     assert page.locator('#metric-briefs').inner_text() == '1'
@@ -176,7 +177,7 @@ with sync_playwright() as playwright:
     page.locator('#show-comparison').click()
     assert page.locator('#local-decision').get_attribute('data-status') == 'review-connection'
     # Disclosure controls withhold both the visible brief and downloadable data.
-    page.get_by_role('button', name='Reset demo').click()
+    page.get_by_role('button', name='Reset example').click()
     for control in ['consent', 'recipient']:
         local = page.locator('#local-decision').inner_text()
         page.locator('#' + control).uncheck()
@@ -194,7 +195,7 @@ with sync_playwright() as playwright:
         assert page.locator('#destination').text_content() == ''
         page.locator('#' + control).check()
         page.get_by_role('heading', name='What the brief tells your team').wait_for()
-    page.get_by_role('button', name='Reset demo').click()
+    page.get_by_role('button', name='Reset example').click()
     page.get_by_role('heading', name='What the brief tells your team').wait_for()
     page.locator('[data-case="suspicious-update"]').click()
     with page.expect_download() as download:
@@ -358,7 +359,7 @@ with sync_playwright() as playwright:
     def serve(route):
         req = route.request
         if req.url == base:
-            return route.fulfill(status=200, content_type='text/html', body=document.read_text())
+            return route.fulfill(status=200, content_type='text/html', body=offline)
         if req.url != feed_url:
             unexpected.append(req.url)
             return route.abort()

@@ -1,6 +1,6 @@
 # From a supplier warning to a local check
 
-Run `bun install --frozen-lockfile` with Bun 1.3.11, then `bun run build:web`. Open `dist/index.html` in a current browser. You can also start `bun run dev` and open the loopback home page. The pilot workspace at `/app` remains a separate authenticated application.
+Run `bun install --frozen-lockfile` with Bun 1.3.11, then `bun run build:web`. Serve the full `dist` directory over HTTP to preview the public pages. Open `dist/QuietSignal.html` for offline use. You can also start `bun run dev` and open the loopback home page. The pilot workspace at `/app` remains a separate authenticated application.
 
 ## Try it in a minute
 
@@ -57,7 +57,7 @@ flowchart TD
 
 Supplier watch checks three public sources with [different coverage and timing](sources.md). The bundled CISA fallback has 1,883 rows from December 31, 2026. On Netlify, the scheduled function checks CISA's public mirror and the CVE Program's most recent changes every two minutes, even with no open browser. The website requests the saved results when Supplier watch opens and about every two minutes while visible. A cached response can be 30 seconds old. Publication delays, failed checks and a limited CVE sample can add gaps. The table distinguishes CISA addition, original publication if known and the first successful collection here. FIRST scores cover selected records only.
 
-The website fetches a fixed public URL without cookies, referrer or file contents. Hosting providers can still see network metadata. Local copies of the website use the bundled list. To refresh those copies run the following commands.
+Hosted pages fetch hashed scripts, CSS and fonts. Supplier watch loads a dated fallback and checks a fixed public URL without cookies, referrer or file contents. Inventory comparisons can also request the static fallback for declared CVEs. Hosting providers can still see network metadata. Local copies of the website use the bundled list. To refresh those copies run the following commands.
 
 ```sh
 bun run refresh:public
