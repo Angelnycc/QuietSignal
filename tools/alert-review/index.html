@@ -1,0 +1,469 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f7f5ec">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-ekA5h9v4XAYsWaGO35XY+2MsDyp5toKYTwA/1oVjz0o=' 'sha256-CI7ub9AX6xf/eL1sdo0knQdnf38fRK44Zl1WLZtlw2k=' 'sha256-r/FtCBhND2uyFU7fcEacrvGwhuaPpttWTwrtG/BV4KQ=' 'sha256-KtTwzwZfjXxCwkT5ZnwG37xN/PV/vKQdDOYdhZn0wP0=' 'sha256-R1fvyceojJ6JJq9elwvNXBevfYY2dJynNDhLw2GXQdY='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://quietsignal.netlify.app/.netlify/functions/kev-catalog">
+ <title>QuietSignal — Alert review</title>
+ <link rel="canonical" href="https://quietsignal.netlify.app/tools/alert-review/"><meta name="description" content="See when a single report earns a private brief and what it takes to warn other companies.">
+ <meta property="og:type" content="website"><meta property="og:site_name" content="QuietSignal">
+ <meta property="og:title" content="Alert review · QuietSignal"><meta property="og:description" content="See when a single report earns a private brief and what it takes to warn other companies.">
+ <meta property="og:url" content="https://quietsignal.netlify.app/tools/alert-review/"><meta property="og:image" content="https://quietsignal.netlify.app/social.png">
+ <meta property="og:image:alt" content="QuietSignal, private security checks and shared warnings">
+ <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Alert review · QuietSignal">
+ <meta name="twitter:description" content="See when a single report earns a private brief and what it takes to warn other companies."><meta name="twitter:image" content="https://quietsignal.netlify.app/social.png"><link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3937'/%3E%3Cpath d='M4 16h5l3-7 4 15 4-18 3 10h5' fill='none' stroke='%23faf8ef' stroke-width='2'/%3E%3C/svg%3E"
+    />
+ <link rel="alternate" type="application/json" href="https://quietsignal.netlify.app/agent.json">
+ <link rel="preload" as="font" href="../../assets/manrope.8c2def024c1bf31a.woff2" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="../../assets/site.7fce785d39e008d8.css" integrity="sha256-f854XTngCNg+Qq2RDLyrk7dLQ3vNUKpGRQfkpHuUT30="><script src="../../assets/desk.088eee6fd017eb17.js" integrity="sha256-CI7ub9AX6xf/eL1sdo0knQdnf38fRK44Zl1WLZtlw2k=" defer></script></head>
+ <body id="top" class="hosted" data-tool="dashboard" data-entry="dashboard"><a class="skip" href="#content">Skip to content</a>
+ <header><div class="wrap mast"><a href="../../" class="brand" aria-label="QuietSignal home"
+          ><svg viewBox="0 0 45 40" width="45" height="40" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="3.8" stroke-linecap="round">
+              <path d="M3 18v4 M10 13v14 M17 7v26 M24 3v34 M31 11v18 M38 16v8" />
+            </g>
+            <circle cx="38" cy="7" r="3" fill="#ec522e" /></svg
+          >QuietSignal</a
+        >
+ <button id="menu-toggle" aria-controls="primary-nav" aria-expanded="false">Menu +</button>
+ <nav id="primary-nav" aria-label="Main"><a href="../../tools/">Tools</a><a href="../../cases/">Cases</a><a href="../../how-it-works/">How it works</a><a href="../../faq/">FAQ</a><a href="../../about/">About</a><a href="../../tools/supplier-watch/">Supplier watch</a></nav></div></header><main id="content" tabindex="-1"><h1 class="sr-only" id="tool-heading">Alert review</h1><section class="work" aria-label="QuietSignal tools" id="tools">
+        <div class="wrap">
+          
+          <nav class="toolnav" aria-label="Tools">
+            <a href="../../tools/alert-review/" data-view="dashboard" data-title="QuietSignal — Alert review" data-canonical="https://quietsignal.netlify.app/tools/alert-review/"
+              ><i data-icon="wave"></i
+              ><span>Alert review<small>Compare private and shared briefs</small></span></a
+            >
+            <a href="../../tools/check-exposure/" data-view="inventory" data-title="QuietSignal — Check exposure" data-canonical="https://quietsignal.netlify.app/tools/check-exposure/"
+              ><i data-icon="tree"></i
+              ><span>Check exposure<small>Trace software dependencies</small></span></a
+            >
+            <a href="../../tools/supplier-watch/" data-view="suppliers" data-title="QuietSignal — Supplier watch" data-canonical="https://quietsignal.netlify.app/tools/supplier-watch/"
+              ><i data-icon="radar"></i
+              ><span>Supplier watch<small>Find flaws used in real attacks</small></span></a
+            >
+            <a href="../../tools/verify-evidence/" data-view="verify" data-title="QuietSignal — Verify evidence" data-canonical="https://quietsignal.netlify.app/tools/verify-evidence/"
+              ><i data-icon="seal"></i
+              ><span>Verify evidence<small>Check if a report was edited</small></span></a
+            >
+            
+          </nav>
+          <article id="dashboard" class="tool">
+            <div class="titleline">
+              <div>
+                <div class="kicker light">
+                  Interactive demo · 11 warning types · 22 fictional cases
+                </div>
+                <h2>What if only your team sees it?</h2>
+                <p class="guide">
+                  One company can act on its own evidence. Change the number of companies to see
+                  when other teams can get a warning. All companies and events here are fictional.
+                </p>
+              </div>
+              <button class="reset" id="reset"><i data-icon="undo"></i>Reset example</button>
+            </div>
+            <div class="casebook">
+              <aside class="rail">
+                <div id="mobile-choice">
+                  <label class="kicker" for="case-select">Choose a warning</label
+                  ><select id="case-select"></select>
+                </div>
+                <div id="scenarios"></div>
+                <fieldset>
+                  <legend class="kicker">Sharing rules</legend>
+                  <label
+                    >Companies allow sharing<input type="checkbox" id="consent" checked
+                  /></label>
+                  <label
+                    >Your team can receive briefs<input type="checkbox" id="recipient" checked
+                  /></label>
+                </fieldset>
+                <section class="rule-card" aria-label="When a brief can be shared">
+                  <h3>What qualifies for sharing?</h3>
+                  <p>
+                    <strong>Across companies</strong> At least
+                    <b id="metric-members">3</b> companies must report matching activity in the last
+                    30 minutes. <span id="match-scope"></span>
+                  </p>
+                  <p><strong>For this warning</strong> <span id="rule-summary"></span></p>
+                  <p>
+                    <strong>Before sharing</strong> Only active members who agree to share count.
+                    Your team also needs permission to receive the brief.
+                  </p>
+                </section>
+              </aside>
+              <div class="sheet" id="case-report">
+                <div id="solo" class="simulation">
+                  <span class="kicker" id="case-label">Case 01</span>
+                  <div id="company-control">
+                    <span id="company-label">Companies reporting</span>
+                    <div id="company-options" role="group" aria-labelledby="company-label">
+                      <button data-count="1" aria-pressed="false">Only us</button>
+                      <button data-count="2" aria-pressed="false">2</button>
+                      <button data-count="3" aria-pressed="true">3</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="case-modes" role="group" aria-label="Compare outcomes">
+                  <button id="show-alert" aria-pressed="true">Shared brief</button>
+                  <button id="show-pending" aria-pressed="false" hidden>Approval unknown</button>
+                  <button id="show-comparison" aria-pressed="false">No shared brief</button>
+                </div>
+                <section id="outcome-pair" aria-label="Two separate decisions" aria-live="polite">
+                  <div id="local-decision">
+                    <span class="kicker"><i data-icon="lock"></i>Your company</span>
+                    <h4 id="local-status"></h4>
+                    <p id="local-check"></p>
+                  </div>
+                  <div id="group-decision">
+                    <span class="kicker"><i data-icon="wave"></i>Shared network</span>
+                    <h4 id="verdict">
+                      <span id="metric-briefs">1</span> <span id="brief-count">brief shared</span>
+                    </h4>
+                    <p id="group-check"></p>
+                  </div>
+                </section>
+                <h3 id="headline" aria-live="polite"></h3>
+                <p id="story"></p>
+                <section id="observations" aria-labelledby="observed-heading">
+                  <h4 id="observed-heading">What the example shows</h4>
+                  <ol class="sequence">
+                    <li>
+                      <strong><i data-icon="box"></i>Software update</strong><span></span>
+                    </li>
+                    <li>
+                      <strong><i data-icon="globe"></i>New connection</strong><span></span>
+                    </li>
+                    <li>
+                      <strong><i data-icon="branch"></i>Program launch</strong><span></span>
+                    </li>
+                  </ol>
+                </section>
+                <div class="decision">
+                  <h4 id="decision-title"></h4>
+                  <p id="explanation"></p>
+                </div>
+                <div id="released">
+                  <h4>What the brief tells your team</h4>
+                  <p class="target">
+                    <strong id="brief-version"></strong> · <span id="destination"></span>
+                    <span id="brief-check"></span>
+                  </p>
+                  <div class="actionbox">
+                    <i data-icon="tree"></i>
+                    <div>
+                      <strong id="trace-question"></strong>
+                      <p id="trace-intro"></p>
+                    </div>
+                    <button class="btn" id="trace-sample">
+                      Check exposure <i data-icon="arrow"></i>
+                    </button>
+                  </div>
+                  <details class="details">
+                    <summary>Report times and verification key</summary>
+                    <dl id="fields"></dl>
+                    <p>
+                      The 30-minute rule decides which events count. For privacy, the brief rounds
+                      the search times outward to the nearest 15 minutes, so the range above can be
+                      longer. Times use the world clock (UTC). The example stays available after
+                      expiry for practice. Save the public key separately so you can check your
+                      download after the site updates.
+                    </p>
+                    <code class="keybox" id="receipt-key"></code>
+                  </details>
+                </div>
+                <div id="denied" hidden>
+                  <h4>What to do next</h4>
+                  <p id="case-action"></p>
+                </div>
+                <details class="details context" id="case-privacy" hidden>
+                  <summary>Which details stay private?</summary>
+                  <p id="private-fields"></p>
+                </details>
+                <a class="case-compare" href="../../tools/alert-review/#partner-leaves" id="compare-case"></a>
+                <details class="details context" id="real-world">
+                  <summary>What inspired this case?</summary>
+                  <p id="reference-note"></p>
+                  <a id="reference-link" target="_blank" rel="noreferrer"></a>
+                </details>
+                <div class="foot-actions">
+                  <button id="export-brief" class="textbtn">
+                    <i data-icon="download"></i>Download signed shared brief</button
+                  ><a href="../../tools/verify-evidence/" data-view="verify" data-title="QuietSignal — Verify evidence" data-canonical="https://quietsignal.netlify.app/tools/verify-evidence/" id="verify-link"
+                    >Verify this brief <i data-icon="external"></i
+                  ></a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tool" id="inventory" hidden>
+            <div class="titleline">
+              <div>
+                <div class="kicker light">Private check · Files stay in your browser</div>
+                <h2>Where does your team use it?</h2>
+                <p class="guide">
+                  Trace a warning to a business process in a fictional company. You can also check
+                  your own software list for an exact component and version. This file check can’t
+                  see activity in your accounts.
+                </p>
+              </div>
+              <button id="clear" class="reset"><i data-icon="undo"></i>Clear file</button>
+            </div>
+            <div class="casebook">
+              <aside class="rail">
+                <h3>Explore a sample company</h3>
+                <p>
+                  Switch between an online store, a hospital and a digital wallet. Choose a
+                  different warning in <a href="../../tools/alert-review/" data-view="dashboard" data-title="QuietSignal — Alert review" data-canonical="https://quietsignal.netlify.app/tools/alert-review/">Alert review</a> to trace a different
+                  service.
+                </p>
+                <button class="btn hot" id="sample">
+                  Use sample inventory <i data-icon="arrow"></i>
+                </button>
+                <div class="divider"></div>
+                <h3>Check your own software</h3>
+                <p>
+                  Your team can export a list of the parts in an app, called a software bill of
+                  materials. Choose a CycloneDX list (version 1.4–1.7) saved as a JSON file up to 5
+                  MB. Leave out logs and passwords.
+                </p>
+                <button id="choose" class="btn pale"><i data-icon="file"></i>Choose file</button
+                ><input type="file" hidden id="inventory-file" accept=".json,application/json" />
+                <p class="small">
+                  <i data-icon="lock"></i> The file stays in your browser. Clear file removes the
+                  list and results from this page.
+                </p>
+              </aside>
+              <div class="sheet" id="inventory-panel">
+                <div class="bar">
+                  <span class="kicker tag" id="file-kind">No file selected</span>
+                </div>
+                <h3 id="trace-title">Find a software component</h3>
+                <div role="group" aria-label="Example business" id="profiles" hidden>
+                  <button>Online store</button><button>Hospital</button
+                  ><button>Digital wallet</button>
+                </div>
+                <div id="input-fields">
+                  <div id="chooser" hidden>
+                    <label class="input-label" for="component">Choose a component</label
+                    ><select id="component"></select>
+                  </div>
+                  <label class="input-label" for="package">Exact package and version</label>
+                  <p class="input-help" id="package-help">
+                    A package code identifies one software component. The part after @ is its
+                    version.
+                  </p>
+                  <div class="search">
+                    <input
+                      type="text"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      id="package"
+                      aria-describedby="package-help"
+                      list="packages"
+                      placeholder="pkg:npm/example@1.2.3"
+                      maxlength="1024"
+                    /><datalist id="packages"></datalist>
+                    <button class="btn" id="trace" disabled>Trace to app</button>
+                  </div>
+                </div>
+                <div id="result" role="status"></div>
+                <div id="follow-up" class="foot-actions" hidden>
+                  <a href="../../tools/alert-review/" data-view="dashboard" data-title="QuietSignal — Alert review" data-canonical="https://quietsignal.netlify.app/tools/alert-review/"><i data-icon="left"></i>Back to alert review</a
+                  ><button class="textbtn" id="try-id">Try another version</button>
+                </div>
+                <div id="overlap"></div>
+              </div>
+            </div>
+          </article>
+          <article class="tool" id="suppliers" hidden>
+            <div class="titleline">
+              <div>
+                <div class="kicker light">Public records · Supplier watch</div>
+                <h2>Which warnings affect your software?</h2>
+                <p class="guide">
+                  Search for software your team uses. Open a flaw’s record to check which versions
+                  it affects, then compare them with the version you have installed.
+                </p>
+              </div>
+              <a
+                href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                target="_blank"
+                rel="noreferrer"
+                class="reset"
+                >Original catalog <i data-icon="external"></i
+              ></a>
+            </div>
+            <div class="sheet wide">
+              <div class="bar">
+                <span class="kicker tag" id="edition"></span><span id="count" class="kicker"></span>
+              </div>
+              <div class="feed-check">
+                <span role="status" id="feed-status"
+                  >Using the catalog included with this page.</span
+                ><button class="textbtn" id="refresh-catalog" hidden>
+                  Check for updates <i data-icon="undo"></i>
+                </button>
+              </div>
+              <div class="qs-sources" aria-label="Choose a vulnerability list">
+                <button id="qs-kev" aria-pressed="true">
+                  <strong>Known exploited</strong><span>CISA · Full catalog</span
+                  ><small id="qs-kev-time"></small>
+                </button>
+                <button id="qs-cve" aria-pressed="false">
+                  <strong>Newly disclosed</strong
+                  ><span>CVE Program · Sample (<b id="qs-new-count">—</b>)</span
+                  ><small id="qs-cve-time"></small>
+                </button>
+              </div>
+              <p id="qs-desc">
+                CISA lists flaws used in real attacks. Its date shows when CISA added the flaw.
+                Check the vendor notice to see if your installed version is affected.
+              </p>
+              <div class="search">
+                <input
+                  id="filter"
+                  type="search"
+                  maxlength="120"
+                  aria-label="Search public catalog"
+                  placeholder="Supplier, product or CVE number"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button class="btn" id="only" aria-pressed="false">Watchlist (0)</button>
+              </div>
+              <div class="quick">
+                <span>Try a supplier</span> <button data-supplier="Microsoft">Microsoft</button
+                ><button data-supplier="Cisco">Cisco</button
+                ><button data-supplier="Apple">Apple</button><button id="all-rows">Show all</button>
+              </div>
+              <p class="watch-help">
+                Star a supplier to include all its products in your watchlist. The list lasts until
+                you reload or close the page. It won’t send you alerts.
+              </p>
+              <span id="watch-feedback" role="status"></span>
+              <div class="column-guide" aria-hidden="true">
+                <span>Star</span><span>Supplier and product</span><span>Open CVE record</span
+                ><span id="qs-date-column">Added by CISA</span>
+              </div>
+              <div id="list" aria-label="Public vulnerabilities"></div>
+              <div class="bar pager">
+                <span id="page" role="status"></span>
+                <div class="arrows">
+                  <button id="previous" aria-label="Previous results">
+                    <i data-icon="left"></i></button
+                  ><button id="next" aria-label="Next results"><i data-icon="arrow"></i></button>
+                </div>
+              </div>
+              <details class="details">
+                <summary>Does a listing mean my version is affected?</summary>
+                <p>
+                  Checking a Chrome or Edge release? Confirm the minimum for your platform in the
+                  vendor notice. Then <a class="qr-link" href="../../tools/browser-updates/">Open Update desk →</a>
+                </p>
+                <p>
+                  A supplier can have dozens of products. Check the product name first. Then open
+                  the CVE record and compare the affected versions with yours. Your team may already
+                  have installed a fix. An empty search means this edition has no matching entry, so
+                  check the supplier’s own notices too.
+                </p>
+                <p>
+                  When available, FIRST’s daily EPSS score estimates the chance that attackers will
+                  exploit a vulnerability somewhere in the next 30 days. It cannot tell you whether
+                  your company was hit. A missing score means the estimate is unavailable.
+                </p>
+                <p>
+                  The server checks the CISA mirror and the CVE Program on a two-minute schedule.
+                  Your open view checks every two minutes. Source publishing, caching and outages
+                  can add delays. First seen here refers to the current collection history and may
+                  start with an initial import. Check for updates retries immediately. If a check
+                  fails, the last accepted list stays visible with its publication date. Files,
+                  search terms and stars stay in your browser.
+                </p>
+              </details>
+            </div>
+          </article>
+          <article class="tool" id="verify" hidden>
+            <div class="titleline">
+              <div>
+                <div class="kicker light">Private check · Signed examples</div>
+                <h2>Has the signed report changed?</h2>
+                <p class="evidence-route">
+                  Have a signed Device desk result?
+                  <a href="../../QuietSignal-Console.html#evidence">Verify your device file instead ↗</a>
+                </p>
+                <p class="guide">
+                  A digital signature lets you check whether a brief changed after signing. Compare
+                  the original and an edited copy of the warning you chose in Alert review, or check
+                  your own download.
+                </p>
+              </div>
+            </div>
+            <div class="casebook">
+              <aside class="rail">
+                <h3>Why one digit matters</h3>
+                <p id="edit-explanation"></p>
+                <p>
+                  A signature checks the contents of the brief. Your own records tell you whether
+                  your company experienced the activity.
+                </p>
+                <a class="reset" href="../../tools/alert-review/" data-view="dashboard" data-title="QuietSignal — Alert review" data-canonical="https://quietsignal.netlify.app/tools/alert-review/"
+                  >Back to alert review <i data-icon="arrow"></i
+                ></a>
+              </aside>
+              <div class="sheet">
+                <span class="kicker tag" id="verify-label">Example report</span>
+                <h3 id="compare-title">Which copy passes the check?</h3>
+                <p id="edit-field"></p>
+                <div id="version-pair">
+                  <div>Signed original <b id="original-version"></b></div>
+                  <i data-icon="arrow"></i>
+                  <div>Edited copy <b id="edited-version"></b></div>
+                </div>
+                <div class="actions" id="proof-buttons">
+                  <button class="btn" id="check">Check original <i data-icon="seal"></i></button>
+                  <button class="btn outline" id="edited">Test edited copy</button>
+                </div>
+                <p id="proof-note" hidden>
+                  <span id="proof-reason"></span>
+                  <a href="../../tools/alert-review/" data-view="dashboard" data-title="QuietSignal — Alert review" data-canonical="https://quietsignal.netlify.app/tools/alert-review/">Open Alert review</a> and choose Reset example to restore the
+                  signed example. You can still check a file you already downloaded.
+                </p>
+                <div id="verified" role="status"></div>
+                <div class="check-own">
+                  <h4>Check your downloaded brief</h4>
+                  <p>
+                    Choose the .json file saved by Download signed shared brief in Alert review.
+                    Your browser checks the file without uploading it.
+                  </p>
+                  <button class="btn outline" id="load-proof">
+                    <i data-icon="file"></i>Choose signed file
+                  </button>
+                  <input id="proof-file" type="file" accept=".json,application/json" hidden />
+                  <details class="details">
+                    <summary>Which verification key should I use?</summary>
+                    <p>
+                      A public key is the code your browser uses to check the signature. This demo
+                      uses a different key for each signed edition. If you downloaded the brief
+                      earlier or from a different copy of the site, paste the key you saved from
+                      that trusted page. Check the file again after changing the key.
+                    </p>
+                    <label class="input-label" for="key">Public key for checking a file</label
+                    ><input
+                      type="text"
+                      spellcheck="false"
+                      autocomplete="off"
+                      id="key"
+                      maxlength="64"
+                    />
+                    <button id="reset-key" class="textbtn">Use this page’s key</button>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section><div role="status" id="toast" hidden></div>
+    <script id="demo-scenarios" type="application/json">{"approval-burst":{"scenario":"approval-burst","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Demo Gatehouse","version":"3.8.1"},"indicator":{"kind":"domain","value":"login.gatehouse.example"},"kind":"approval-burst","title":"Repeated sign-in prompts","pattern":["five-or-more-denials","approval-on-unfamiliar-device","within-ten-minutes"],"check":"Find five or more denied prompts followed by an approval from an unfamiliar device within 10 minutes. Ask the account owner through a separate channel whether they signed in.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Repeated sign-in prompts","check":"Find five or more denied prompts followed by an approval from an unfamiliar device within 10 minutes. Ask the account owner through a separate channel whether they signed in.","historical":false},"release":[false,false,true]},"pending":null}},"regular-checkins":{"scenario":"regular-checkins","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Demo RelayDesk","version":"2.6.3"},"indicator":{"kind":"domain","value":"pulse.relaydesk.example"},"kind":"regular-checkins","title":"Regular network check-ins","pattern":["new-destination","six-connections","gaps-of-55-to-65-seconds"],"check":"Look for six connections to this new address spaced 55 to 65 seconds apart. Check scheduled health checks and monitoring jobs before escalating.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Regular network check-ins","check":"Look for six connections to this new address spaced 55 to 65 seconds apart. Check scheduled health checks and monitoring jobs before escalating.","historical":false},"release":[false,false,true]},"pending":null}},"unusual-upload":{"scenario":"unusual-upload","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Demo HarborSync","version":"5.1.0"},"indicator":{"kind":"domain","value":"vault.harborsync.example"},"kind":"unusual-upload","title":"Unusually large upload","pattern":["new-destination","at-least-500-MB","at-least-five-times-normal-within-ten-minutes"],"check":"Check for uploads of at least 500 MB and five times the usual volume to this new address within 10 minutes. Confirm the destination and backup schedule with the data owner.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Unusually large upload","check":"Check for uploads of at least 500 MB and five times the usual volume to this new address within 10 minutes. Confirm the destination and backup schedule with the data owner.","historical":false},"release":[false,false,true]},"pending":null}},"correlated":{"scenario":"correlated","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Demo MaintenanceTool","version":"4.2.1"},"indicator":{"kind":"domain","value":"relay.supplier-incident.example"},"kind":"post-update-process-chain","title":"Suspicious software update","pattern":["software-update","new-outbound-destination","unusual-child-process"],"check":"Look for an update, a connection to this address and an unexpected program starting within 10 minutes of the update. Confirm the program with the supplier.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":2},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Suspicious software update","check":"Look for an update, a connection to this address and an unexpected program starting within 10 minutes of the update. Confirm the program with the supplier.","historical":false},"release":[false,false,true]},"pending":null}},"duplicate-reports":{"scenario":"duplicate-reports","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Unusually large upload","check":"Check for uploads of at least 500 MB and five times the usual volume to this new address within 10 minutes. Confirm the destination and backup schedule with the data owner.","historical":false},"release":[false,false,false]},"pending":null}},"benign-overlap":{"scenario":"benign-overlap","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"review-connection","title":"New connection only","check":"Confirm this destination with the supplier. Look for a preceding update and an unexpected program in your own records. A new address alone can be routine.","historical":false},"release":[false,false,false]},"pending":null}},"expired":{"scenario":"expired","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Regular network check-ins","check":"Look for six connections to this new address spaced 55 to 65 seconds apart. Check scheduled health checks and monitoring jobs before escalating.","historical":true},"release":[false,false,false]},"pending":null}},"revoked-member":{"scenario":"revoked-member","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Repeated sign-in prompts","check":"Find five or more denied prompts followed by an approval from an unfamiliar device within 10 minutes. Ask the account owner through a separate channel whether they signed in.","historical":false},"release":[false,false,false]},"pending":null}},"admin-grant":{"scenario":"admin-grant","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Northpass Directory"},"indicator":{"kind":"service-activity","value":"Administrator roles"},"rule":"A regular account gains administrator rights without an approved change, then grants a role to another account within 10 minutes.","kind":"admin-grant","title":"Unexpected admin access","pattern":["standard-to-admin","no-approved-change","another-role-granted"],"check":"Compare both role changes with approved requests. Ask the account owner through a separate channel whether they made the changes. Review any other access granted during that session.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Unexpected admin access","check":"Compare both role changes with approved requests. Ask the account owner through a separate channel whether they made the changes. Review any other access granted during that session.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Administrator roles","check":"Authorization is unresolved. Check approval records. Compare both role changes with approved requests. Ask the account owner through a separate channel whether they made the changes. Review any other access granted during that session.","historical":false},"release":[false,false,false]}}},"approved-admin":{"scenario":"approved-admin","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"mail-forwarding":{"scenario":"mail-forwarding","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"LetterBay Mail"},"indicator":{"kind":"service-activity","value":"Mailbox forwarding rules"},"rule":"Within 10 minutes of a sign-in from an unfamiliar device, the same mailbox starts forwarding mail to an unapproved external recipient.","kind":"mail-forwarding","title":"Employee mail forwarding","pattern":["unfamiliar-device","external-forwarding-enabled","recipient-not-approved"],"check":"Review the mailbox rule and its creation time. Contact the employee outside that mailbox and confirm the recipient with the mail administrator. Check which messages the rule could have forwarded.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Employee mail forwarding","check":"Review the mailbox rule and its creation time. Contact the employee outside that mailbox and confirm the recipient with the mail administrator. Check which messages the rule could have forwarded.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Mailbox forwarding rules","check":"Authorization is unresolved. Check approval records. Review the mailbox rule and its creation time. Contact the employee outside that mailbox and confirm the recipient with the mail administrator. Check which messages the rule could have forwarded.","historical":false},"release":[false,false,false]}}},"approved-mail":{"scenario":"approved-mail","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"file-encryption":{"scenario":"file-encryption","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"CedarDrive"},"indicator":{"kind":"service-activity","value":"Shared file activity"},"rule":"In five minutes or less, one program rewrites at least 100 files across three or more folders. The changes look like encryption and the team confirms no approved job explains them.","kind":"file-encryption","title":"Possible ransomware","pattern":["100-encryption-like-rewrites","three-or-more-folders","within-five-minutes","no-approved-job"],"check":"Alert incident response immediately if files are still changing. Identify the process and affected folders, check the maintenance schedule and verify the last known good backup. Follow your organization’s containment plan.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Possible ransomware","check":"Alert incident response immediately if files are still changing. Identify the process and affected folders, check the maintenance schedule and verify the last known good backup. Follow your organization’s containment plan.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Shared file activity","check":"Authorization is unresolved. Check approval records. Alert incident response immediately if files are still changing. Identify the process and affected folders, check the maintenance schedule and verify the last known good backup. Follow your organization’s containment plan.","historical":false},"release":[false,false,false]}}},"planned-encryption":{"scenario":"planned-encryption","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"domain-change":{"scenario":"domain-change","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Waymark DNS"},"indicator":{"kind":"service-activity","value":"Website routing records"},"rule":"A website record changes without an approved request. Within 10 minutes, two separate lookup services confirm that the site points to an unapproved host.","kind":"domain-change","title":"Website routing change","pattern":["website-address-changed","unapproved-host","two-independent-lookups","no-approved-change"],"check":"Compare the new website address with the approved hosting list. Review the domain provider’s change history and confirm any planned move with the site owner through a trusted channel.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Website routing change","check":"Compare the new website address with the approved hosting list. Review the domain provider’s change history and confirm any planned move with the site owner through a trusted channel.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Website routing records","check":"Authorization is unresolved. Check approval records. Compare the new website address with the approved hosting list. Review the domain provider’s change history and confirm any planned move with the site owner through a trusted channel.","historical":false},"release":[false,false,false]}}},"verified-move":{"scenario":"verified-move","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"cloud-key":{"scenario":"cloud-key","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Nimbus Vault"},"indicator":{"kind":"service-activity","value":"Cloud key activity"},"rule":"A cloud access key is used from a region new to that key. Within 10 minutes it reads at least 10 distinct stored secrets outside the scope of any approved job.","kind":"cloud-key","title":"Unusual cloud key use","pattern":["new-region-for-key","ten-or-more-distinct-secrets-read","no-approved-job"],"check":"Ask the service owner to confirm the job and region. Review which secrets the key accessed and check for other use. If unauthorized, follow the team’s credential response plan. Never paste a key or secret into a report.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Unusual cloud key use","check":"Ask the service owner to confirm the job and region. Review which secrets the key accessed and check for other use. If unauthorized, follow the team’s credential response plan. Never paste a key or secret into a report.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Cloud key activity","check":"Authorization is unresolved. Check approval records. Ask the service owner to confirm the job and region. Review which secrets the key accessed and check for other use. If unauthorized, follow the team’s credential response plan. Never paste a key or secret into a report.","historical":false},"release":[false,false,false]}}},"approved-rotation":{"scenario":"approved-rotation","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"wallet-transfer":{"scenario":"wallet-transfer","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Quarry Wallet"},"indicator":{"kind":"service-activity","value":"Token spending permissions"},"rule":"A wallet grants a new app spending permission. Within 10 minutes that same app moves tokens from the wallet without a matching approved payment.","kind":"wallet-transfer","title":"Unapproved wallet transfer","pattern":["new-spender-allowed","same-spender-moved-tokens","no-matching-payment-approval"],"check":"Compare the spending permission and completed transfer with your payment approvals. Confirm the recipient with the treasury team through a trusted channel. Review remaining permissions in your usual wallet tools.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"Unapproved wallet transfer","check":"Compare the spending permission and completed transfer with your payment approvals. Confirm the recipient with the treasury team through a trusted channel. Review remaining permissions in your usual wallet tools.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"Token spending permissions","check":"Authorization is unresolved. Check approval records. Compare the spending permission and completed transfer with your payment approvals. Confirm the recipient with the treasury team through a trusted channel. Review remaining permissions in your usual wallet tools.","historical":false},"release":[false,false,false]}}},"approved-payment":{"scenario":"approved-payment","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}},"ai-access":{"scenario":"ai-access","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"corroborated-pattern","evidenceBriefs":[{"synthetic":true,"disclosurePolicyVersion":"synthetic-evidence-sharing-v3","correlationPolicyVersion":"supplier-patterns-v3","supplier":{"name":"Folio Assistant"},"indicator":{"kind":"service-activity","value":"AI app permissions and document access"},"rule":"An AI app gains broad read access. Within 10 minutes, it reads at least 50 different restricted documents outside its approved work.","kind":"ai-access","title":"AI app reads restricted files","pattern":["broad-read-permission-added","fifty-distinct-restricted-documents-read","outside-approved-scope"],"check":"Check who granted the app access and which document collections it read. Compare those collections with the approved project. Ask the data owner to review unnecessary permissions. Keep document contents out of the brief.","correlationWindow":{"startMs":1797893100000,"endMs":1797895800000,"precision":"coarse-search-window"},"corroboration":{"organizationsAtLeast":3,"sequenceOrganizationsAtLeast":3},"provenance":"synthetic-fixture-source; authenticity-not-verified","assessment":"investigation-lead; maliciousness-not-established","expiresAtMs":1797895319510}],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":{"status":"investigate","title":"AI app reads restricted files","check":"Check who granted the app access and which document collections it read. Compare those collections with the approved project. Ask the data owner to review unnecessary permissions. Keep document contents out of the brief.","historical":false},"release":[false,false,true]},"pending":{"local":{"status":"verify-approval","title":"AI app permissions and document access","check":"Authorization is unresolved. Check approval records. Check who granted the app access and which document collections it read. Compare those collections with the approved project. Ask the data owner to review unnecessary permissions. Keep document contents out of the brief.","historical":false},"release":[false,false,false]}}},"approved-index":{"scenario":"approved-index","mode":"local-simulation","policyVersion":"supplier-patterns-v3","evaluatedAtMs":1797895259510,"validUntilMs":1797895319510,"status":"no-corroborated-pattern","evidenceBriefs":[],"deliveryMode":"offline-synthetic-demo","example":{"standard":{"local":null,"release":[false,false,false]},"pending":null}}}</script>
+    <script id="demo-proof" type="application/json">{"key":"wlJpHP4a0rdAEP-doACldlpLaBIplNGwNfJoZ1hAoYg","signatures":{"approval-burst":"NcL56FYcRJdtHjb39eQ1VDNFrzghNLcigVpG841SbrWwma2FEq5tF568vXrNeBKm5wITFxQ7PTANwYDh3O0uBQ","regular-checkins":"54mMPvDHK2TZYNaF2AIHpASdUdGBhXdSvqEWjr4Ci6lwSHKf-KnGO5ji6y1Hv1xJQzjsJZRrSHJs72lnCRYyCQ","unusual-upload":"5-xp50jpMLwRP3Fzpy6qu_UjillCg8nmNasaN3WBfcWYipzzutcQT36s0qAkwj-rTfsgk2-4kL1N5uzjJ4VVAA","correlated":"94yoGtKkeZkliTkra8KYJaxI3YUwAn4Ca82UNNQLD24BrnVjMphhg4GHCgt0h-aC8stllntk2nxQh7_GB-byBQ","admin-grant":"j9bLxZbalckNcJGfjQy-tWsGEiNtPTOipJ3WPbbxj8FBu80k5dcKXChCiDLCpBGKtUwTdlwmrPlpFrY1NKRGCg","mail-forwarding":"fg3i9uQfYTdxhn0AXzZaagNkaISeZfbMjhzYKcaatRKQM1c-zsUKhXUCfSN2FJnQzivbSdQrSCf_dniZ9wuoBg","file-encryption":"Ht4iDCWCIIuiZVE51W3b3Ai8qNaEjWGhMuan2mRPHrm9Jqzw_hsHVLEuZAxDvWWldGTHJniUGJx6MD7Q8snjAw","domain-change":"vYzvQdsnG-McVAbyHhRoJwTkW6_fsYpnALK90ODephSf5ERlAxbHtDZA8eKCbKGUOs4jl57clHarM5K5VGg8CA","cloud-key":"7zKlnF3ordArgFV9XjLEfv-G9At0VoKkE_1EgNYRh3PW4aP92eWEQ76-aJI6YwN7BhHvCRcVRZ8dJ0MQBwDNCg","wallet-transfer":"gDuI6McGQTZorJq9RO1548jjVC4sSkpIyeg_6z7ByvuhX1GHtUABhik5nMy9QgEyDaejsz1oF9Da0FvYt45IAQ","ai-access":"XK9JbfXtF1qU3LpG4iXJgp787y8r6H36uhfOlnbTtuEk9dLRKQPm7NbzY2t9tEoAjoxgboL1my8ifDbs4q7tCQ"}}</script>
+   <script id="public-data" type="application/json" data-url="../../assets/catalog.30998dd4fc7ea255.json"></script></main><footer><div class="wrap public-foot"><span>QuietSignal · Research pilot</span><a href="../../privacy/">Privacy</a><a href="../../security/">Security</a><a href="../../about/">Contact</a><a href="https://github.com/Angelnycc/QuietSignal" rel="noreferrer">Source ↗</a><a href="../../fonts.txt">Font licenses</a></div></footer></body></html>

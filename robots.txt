@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://quietsignal.netlify.app/sitemap.xml

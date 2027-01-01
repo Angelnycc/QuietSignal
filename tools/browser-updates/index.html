@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f7f5ec">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-ekA5h9v4XAYsWaGO35XY+2MsDyp5toKYTwA/1oVjz0o=' 'sha256-CI7ub9AX6xf/eL1sdo0knQdnf38fRK44Zl1WLZtlw2k=' 'sha256-r/FtCBhND2uyFU7fcEacrvGwhuaPpttWTwrtG/BV4KQ=' 'sha256-KtTwzwZfjXxCwkT5ZnwG37xN/PV/vKQdDOYdhZn0wP0=' 'sha256-R1fvyceojJ6JJq9elwvNXBevfYY2dJynNDhLw2GXQdY='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://quietsignal.netlify.app/.netlify/functions/kev-catalog">
+ <title>QuietSignal — Browser updates</title>
+ <link rel="canonical" href="https://quietsignal.netlify.app/tools/browser-updates/"><meta name="description" content="Compare Chrome or Edge versions against your minimum. Find missing readings and check again after an update.">
+ <meta property="og:type" content="website"><meta property="og:site_name" content="QuietSignal">
+ <meta property="og:title" content="Browser updates · QuietSignal"><meta property="og:description" content="Compare Chrome or Edge versions against your minimum. Find missing readings and check again after an update.">
+ <meta property="og:url" content="https://quietsignal.netlify.app/tools/browser-updates/"><meta property="og:image" content="https://quietsignal.netlify.app/social.png">
+ <meta property="og:image:alt" content="QuietSignal, private security checks and shared warnings">
+ <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Browser updates · QuietSignal">
+ <meta name="twitter:description" content="Compare Chrome or Edge versions against your minimum. Find missing readings and check again after an update."><meta name="twitter:image" content="https://quietsignal.netlify.app/social.png"><link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3937'/%3E%3Cpath d='M4 16h5l3-7 4 15 4-18 3 10h5' fill='none' stroke='%23faf8ef' stroke-width='2'/%3E%3C/svg%3E"
+    />
+ <link rel="alternate" type="application/json" href="https://quietsignal.netlify.app/agent.json">
+ <link rel="preload" as="font" href="../../assets/manrope.8c2def024c1bf31a.woff2" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="../../assets/site.7fce785d39e008d8.css" integrity="sha256-f854XTngCNg+Qq2RDLyrk7dLQ3vNUKpGRQfkpHuUT30="><script src="../../assets/public.7a403987dbf85c06.js" integrity="sha256-ekA5h9v4XAYsWaGO35XY+2MsDyp5toKYTwA/1oVjz0o=" defer></script><script src="../../assets/updates.aff16d08184d0f6b.js" integrity="sha256-r/FtCBhND2uyFU7fcEacrvGwhuaPpttWTwrtG/BV4KQ=" defer></script></head>
+ <body id="top" class="hosted" ><main id="content" tabindex="-1"><section id="response" aria-label="Update desk">
+  <div class="qr-mast">
+    <div class="qr-wrap qr-row">
+      <a href="../../" class="brand" aria-label="QuietSignal home">
+        <svg viewBox="0 0 45 40" width="45" height="40" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="3.8" stroke-linecap="round">
+            <path d="M3 18v4 M10 13v14 M17 7v26 M24 3v34 M31 11v18 M38 16v8" />
+          </g>
+          <circle cx="38" cy="7" r="3" fill="#ff8059" /></svg
+        >QuietSignal</a
+      >
+      <nav id="quick" aria-label="Review tools">
+        <button id="qr-quick">Compare versions</button>
+        <button id="qr-help">How it works</button>
+        <a href="../../">Explore site <i data-icon="external"></i></a>
+      </nav>
+    </div>
+  </div>
+  <div class="qr-wrap">
+    <div class="qr-row qr-head">
+      <div>
+        <div class="qr-cap">
+          <span id="qr-kind">Fictional example</span> <span>Update desk</span>
+        </div>
+        <h1 id="qr-name">Browser updates</h1>
+        <p id="qr-scope"></p>
+      </div>
+      <div class="qr-actions">
+        <button id="qr-open" class="qr-btn"><i data-icon="file"></i>Open review</button>
+        <button id="qr-new" class="qr-btn qr-hot">New review <b>+</b></button>
+      </div>
+    </div>
+    <div class="qr-grid">
+      <div>
+        <section class="qr-signal" aria-label="Update coverage">
+          <div class="qr-row">
+            <div class="qr-cap">Coverage · past 24 hours</div>
+            <button id="qr-info">What counts?</button>
+          </div>
+          <div id="qr-stat"></div>
+          <p id="qr-outcome"></p>
+          <div id="qr-wave" aria-label="Select a computer to review"></div>
+          <div id="qr-key"></div>
+          <p id="qr-grouping" hidden>
+            Each pulse covers up to 10 computers. Orange indicates at least one older version. Green
+            means every computer in the group meets the target.
+          </p>
+        </section>
+        <section class="qr-roster" aria-label="Computer results">
+          <div class="qr-row qr-listtitle">
+            <h2>Computer checks</h2>
+            <button class="qr-link" id="qr-import"><i data-icon="file"></i>Import results</button>
+          </div>
+          <div class="qr-row qr-filter">
+            <div id="qr-filters"></div>
+            <span id="qr-page"></span>
+          </div>
+          <div class="qr-cols qr-labels">
+            <span>Computer</span><span>Result</span><span>Last check</span><span>Action</span>
+          </div>
+          <div id="qr-list"></div>
+          <div class="qr-row qr-pages" id="qr-pages">
+            <button id="qr-prev">← Previous</button>
+            <button id="qr-next">Next →</button>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <div class="qr-paper">
+          <div class="qr-row">
+            <div class="qr-cap">Client copy</div>
+            <svg viewBox="0 0 74 36" width="74" height="36" aria-hidden="true">
+              <path
+                d="M1 23h10l3-5 4 9 5-20 6 25 5-18 4 9h7l5-14 6 19 4-5h13"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+              />
+              <circle cx="50" cy="9" r="4" fill="#eb562d" />
+            </svg>
+          </div>
+          <h2>Update brief</h2>
+          <div id="qr-report"></div>
+          <button id="qr-preview" class="qr-btn qr-solid">
+            Review &amp; export <i data-icon="arrow"></i>
+          </button>
+          <p class="qr-small">
+            Preview the exact text before sharing. Includes counts and next steps. No names, codes
+            or installed versions.
+          </p>
+        </div>
+        <div class="qr-privacy">
+          <div class="qr-cap"><i data-icon="lock"></i>Private workspace</div>
+          <p id="qr-private-note"></p>
+          <button id="qr-save" class="qr-link">
+            Save private review <i data-icon="download"></i>
+          </button>
+          <button id="qr-reset" class="qr-link">Reset example <i data-icon="undo"></i></button>
+        </div>
+      </aside>
+    </div>
+    <p class="qr-foot">
+      QuietSignal · Update desk &nbsp; / &nbsp; Local pilot &nbsp; / &nbsp;
+      <a href="../../tools/supplier-watch/">Visit Supplier watch ↗</a>
+    </p>
+  </div>
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <div class="qr-row">
+      <span class="qr-cap" id="qr-dialog-label">Update desk</span
+      ><button id="qr-close" aria-label="Close dialog">×</button>
+    </div>
+    <h2 id="qr-title"></h2>
+    <div id="qr-content"></div>
+    <p role="alert" id="qr-error"></p>
+  </dialog>
+  <div id="qr-status" role="status"></div>
+</section>
+</main></body></html>

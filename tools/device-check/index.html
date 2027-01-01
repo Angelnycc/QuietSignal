@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f7f5ec">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-ekA5h9v4XAYsWaGO35XY+2MsDyp5toKYTwA/1oVjz0o=' 'sha256-CI7ub9AX6xf/eL1sdo0knQdnf38fRK44Zl1WLZtlw2k=' 'sha256-r/FtCBhND2uyFU7fcEacrvGwhuaPpttWTwrtG/BV4KQ=' 'sha256-KtTwzwZfjXxCwkT5ZnwG37xN/PV/vKQdDOYdhZn0wP0=' 'sha256-R1fvyceojJ6JJq9elwvNXBevfYY2dJynNDhLw2GXQdY='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://quietsignal.netlify.app/.netlify/functions/kev-catalog">
+ <title>QuietSignal — Device check</title>
+ <link rel="canonical" href="https://quietsignal.netlify.app/tools/device-check/"><meta name="description" content="Check disk encryption, the firewall and pending updates on a Mac or Windows PC with the local source kit.">
+ <meta property="og:type" content="website"><meta property="og:site_name" content="QuietSignal">
+ <meta property="og:title" content="Device check · QuietSignal"><meta property="og:description" content="Check disk encryption, the firewall and pending updates on a Mac or Windows PC with the local source kit.">
+ <meta property="og:url" content="https://quietsignal.netlify.app/tools/device-check/"><meta property="og:image" content="https://quietsignal.netlify.app/social.png">
+ <meta property="og:image:alt" content="QuietSignal, private security checks and shared warnings">
+ <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Device check · QuietSignal">
+ <meta name="twitter:description" content="Check disk encryption, the firewall and pending updates on a Mac or Windows PC with the local source kit."><meta name="twitter:image" content="https://quietsignal.netlify.app/social.png"><link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3937'/%3E%3Cpath d='M4 16h5l3-7 4 15 4-18 3 10h5' fill='none' stroke='%23faf8ef' stroke-width='2'/%3E%3C/svg%3E"
+    />
+ <link rel="alternate" type="application/json" href="https://quietsignal.netlify.app/agent.json">
+ <link rel="preload" as="font" href="../../assets/manrope.8c2def024c1bf31a.woff2" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="../../assets/site.7fce785d39e008d8.css" integrity="sha256-f854XTngCNg+Qq2RDLyrk7dLQ3vNUKpGRQfkpHuUT30="><script src="../../assets/public.7a403987dbf85c06.js" integrity="sha256-ekA5h9v4XAYsWaGO35XY+2MsDyp5toKYTwA/1oVjz0o=" defer></script></head>
+ <body id="top" class="hosted" ><a class="skip" href="#content">Skip to content</a>
+ <header><div class="wrap mast"><a href="../../" class="brand" aria-label="QuietSignal home"
+          ><svg viewBox="0 0 45 40" width="45" height="40" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="3.8" stroke-linecap="round">
+              <path d="M3 18v4 M10 13v14 M17 7v26 M24 3v34 M31 11v18 M38 16v8" />
+            </g>
+            <circle cx="38" cy="7" r="3" fill="#ec522e" /></svg
+          >QuietSignal</a
+        >
+ <button id="menu-toggle" aria-controls="primary-nav" aria-expanded="false">Menu +</button>
+ <nav id="primary-nav" aria-label="Main"><a href="../../tools/">Tools</a><a href="../../cases/">Cases</a><a href="../../how-it-works/">How it works</a><a href="../../faq/">FAQ</a><a href="../../about/">About</a><a href="../../tools/supplier-watch/">Supplier watch</a></nav></div></header><main id="content" tabindex="-1"><section class="launch" id="devices" aria-label="Device and team tools">
+        <div class="wrap launch-grid">
+          <div class="choice">
+            <div class="kicker eyebrow">Choose a task</div>
+            <h1>Device check</h1>
+            <div role="group" aria-label="Select a task" id="tasks">
+              <button aria-controls="one-device" aria-pressed="true">
+                <span>01</span>Check a Mac or Windows PC<i data-icon="arrow"></i>
+              </button>
+              <button aria-controls="many-devices" aria-pressed="false">
+                <span>02</span>Review a team’s updates<i data-icon="arrow"></i>
+              </button>
+              <button aria-controls="one-proof" aria-pressed="false">
+                <span>03</span>Verify a signed result<i data-icon="arrow"></i>
+              </button>
+            </div>
+          </div>
+          <div class="task-sheet" aria-live="polite">
+            <section id="one-device">
+              <div class="ticket"><span>Device desk</span><span>Local pilot</span></div>
+              <h3>What changed on this computer?</h3>
+              <p>
+                Run the local checker to read disk encryption, firewall settings, pending updates
+                and Chrome or Edge versions. Optional five-minute checks run while unlocked.
+                Visiting this page never scans your computer.
+              </p>
+              <div class="signal-path">
+                <span>Device</span><i data-icon="arrow"></i><span>Local checks</span
+                ><i data-icon="arrow"></i><span>Your decision</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="../../QuietSignal-Console.html"
+                  >Try a sample device <i data-icon="arrow"></i
+                ></a>
+                <a class="task-link" href="../../tools/device-check/#setup"
+                  >Set up on my computer <i data-icon="down"></i
+                ></a>
+              </div>
+            </section>
+            <section id="many-devices" hidden>
+              <div class="ticket"><span>Update desk</span><span>In your browser</span></div>
+              <h3>Which computers still need an update?</h3>
+              <p>
+                Set a minimum Chrome or Edge version for up to 250 computers. Enter readings, import
+                a CSV or request signed replies. Recheck after an update. Missing or stale results
+                stay on the follow-up list.
+              </p>
+              <div class="signal-path">
+                <span>Set a rule</span><i data-icon="arrow"></i><span>Check replies</span
+                ><i data-icon="arrow"></i><span>Export report</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="../../tools/browser-updates/">Open Update desk <i data-icon="arrow"></i></a
+                ><a class="task-link" href="../../tools/browser-updates/#quick">Compare a browser version</a>
+              </div>
+            </section>
+            <section id="one-proof" hidden>
+              <div class="ticket"><span>Evidence</span><span>Local verification</span></div>
+              <h3>Did the signed answer change?</h3>
+              <p>
+                Check a Device desk file with the request code and a public key you received
+                separately. A valid signature means the holder of the matching key signed that exact
+                result. A device can still report the wrong setting.
+              </p>
+              <div class="signal-path">
+                <span>Request code</span><i data-icon="arrow"></i><span>Trusted key</span
+                ><i data-icon="arrow"></i><span>Signed file</span>
+              </div>
+              <div class="task-actions">
+                <a class="btn hot" href="../../QuietSignal-Console.html#evidence"
+                  >Verify a device file <i data-icon="seal"></i></a
+                ><a class="task-link" href="../../tools/verify-evidence/">Check a demo brief</a>
+              </div>
+            </section>
+          </div>
+          <details id="setup" open>
+            <summary>
+              <span><i data-icon="download"></i> Get the Mac and Windows source kit</span
+              ><span class="setup-hint">Go 1.25.3+ · About 5–10 min with Go installed</span>
+            </summary>
+            <div class="install-grid">
+              <div>
+                <h3>Run it on an authorized device</h3>
+                <p>
+                  Download and extract the kit. You’ll need Go 1.25.3 or later. This pilot runs from
+                  source. There’s no signed installer or background service.
+                </p>
+                <div class="task-actions">
+                  <a class="btn hot" download href="../../QuietSignal-FieldKit.zip"
+                    >Download ZIP <i data-icon="download"></i
+                  ></a>
+                  <a
+                    class="task-link"
+                    href="../../QuietSignal-Field-Guide.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Read the field guide ↗</a
+                  >
+                </div>
+                <div class="proof-info"><strong>Source ZIP · 692.0 KiB · 708,653 bytes</strong>
+ <p>SHA-256</p><code>edbe0f13ed5d8def6c86301e8f83c968b93fd6716276892bdd4b2ebc7c5eb7f1</code>
+ <a href="../../QuietSignal-FieldKit.zip.sha256" download>Checksum</a> · <a href="../../QuietSignal-FieldKit.zip.sig" download>Signature</a> · <a href="../../fieldkit-ed25519.pub" download>Public key</a>
+ <details><summary>Verify before running</summary><p>Compare the checksum with the source release. Check the public key against <a href="https://github.com/Angelnycc/QuietSignal/blob/main/release/fieldkit-ed25519.pub" rel="noreferrer">the project repository</a> through a trusted connection. With OpenSSL 3 and all three downloads in one folder, run</p>
+ <pre><code>openssl pkeyutl -verify -pubin -inkey fieldkit-ed25519.pub -rawin -in QuietSignal-FieldKit.zip -sigfile QuietSignal-FieldKit.zip.sig</code></pre>
+ <p>Stop if verification fails. This single-release signature confirms that the file matches the key. It cannot establish who owns the key or guarantee the code is safe.</p></details></div>
+              </div>
+              <div>
+                <h3>Open the extracted device folder</h3>
+                <p>
+                  Run these commands in Terminal on Mac or PowerShell on Windows. Compare the
+                  readings with your settings, then open the private link printed by the console.
+                </p>
+                <pre><code>go test ./...
+go run . validate
+go run . console</code></pre>
+                <p>
+                  Keep the terminal open. Lock the workspace to stop checks. Press Ctrl+C to exit.
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section></main><footer><div class="wrap public-foot"><span>QuietSignal · Research pilot</span><a href="../../privacy/">Privacy</a><a href="../../security/">Security</a><a href="../../about/">Contact</a><a href="https://github.com/Angelnycc/QuietSignal" rel="noreferrer">Source ↗</a><a href="../../fonts.txt">Font licenses</a></div></footer></body></html>
