@@ -17,7 +17,7 @@ paths = re.findall('<loc>'+re.escape(origin)+'(.*?)</loc>',manifest)
 assert len(set(paths)) == len(paths) == 26
 policy = (root/'_headers').read_text().split('Content-Security-Policy: ')[1].strip()
 assert 'unsafe-inline' not in policy and "frame-ancestors 'none'" in policy
-assert 'immutable' in (root.parent / 'netlify.toml').read_text()
+assert '/assets/*\n  Cache-Control: public, max-age=31536000, immutable' in (root/'_headers').read_text()
 assert (root/'QuietSignal-FieldKit.zip.sha256').read_text().split()[0] == hashlib.sha256((root/'QuietSignal-FieldKit.zip').read_bytes()).hexdigest()
 for rel in paths:
     raw=(root / rel / 'index.html').read_text()

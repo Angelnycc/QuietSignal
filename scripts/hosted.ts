@@ -207,7 +207,15 @@ export async function hosted(html: string, offlinePolicy: string) {
   writes.push(
     writeFile(
       'dist/_headers',
-      `/*\n  Content-Security-Policy: ${headers}; frame-ancestors 'none'\n`
+      `/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: ${headers}; frame-ancestors 'none'
+`
     )
   )
   const brand = between(html, '<a href="#top" class="brand"', '<button id="menu-toggle"')

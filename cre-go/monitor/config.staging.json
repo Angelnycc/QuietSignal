@@ -1,6 +1,6 @@
 {
   "mode": "staging",
   "schedule": "0 */5 * * * *",
-  "mainSHA256": "a88f460c24018c93b18d1a9798cb3da16b3969f993d337193f6f4bed9cb814a1",
+  "mainSHA256": "bd72a6a6dde0ac5fcf5e9631f71c494fef21591fd413be8ea5021f0b42f78d3f",
   "mirrorSHA256": "353749d70c5c9a9563379c43b174b5f54e8bd31a386ef08354f5c1c45c5d0edb"
 }
