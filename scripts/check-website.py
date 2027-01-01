@@ -2,6 +2,7 @@
 
 Requires Python Playwright and Chromium. Run `bun run build:web` first.
 """
+import gzip
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,8 @@ project = Path(__file__).resolve().parents[1]
 document = project / 'dist/index.html'
 if not document.exists():
     raise SystemExit('Build the website first with bun run build:web')
+# Leave headroom for production hosting transformations and server compression.
+assert len(gzip.compress(document.read_bytes(), compresslevel=4)) < 240000
 artifacts = project / 'dist/website-checks'
 artifacts.mkdir(parents=True, exist_ok=True)
 
@@ -129,7 +132,7 @@ with sync_playwright() as playwright:
         page.locator('#real-world summary').click()
         assert page.locator('#reference-link').get_attribute('href').startswith('https://')
         assert page.locator('#reference-note').is_visible()
-        assert page.get_by_role('heading', name='Why there is no brief', exact=True).is_visible()
+        assert page.get_by_role('heading', name='Why there is no shared brief', exact=True).is_visible()
         assert page.locator('#export-brief').is_disabled()
         assert page.locator('#metric-briefs').inner_text() == '0'
     page.evaluate("window.location.hash = 'cloud-address'")
@@ -145,10 +148,39 @@ with sync_playwright() as playwright:
     page.locator('#compare-case').click()
     page.locator('#show-alert[aria-pressed="true"]').wait_for()
     assert page.locator('#metric-briefs').inner_text() == '1'
+    # Changing the number of reporters never erases the company's own lead.
+    page.locator('a[href="#solo"]').first.click()
+    page.locator('[data-count="1"][aria-pressed=true]').wait_for()
+    assert 'update' in page.locator('#local-check').inner_text().lower()
+    for button in page.locator('#scenarios button').all():
+        button.click()
+        for companies in [1, 2, 3]:
+            page.locator('[data-count="' + str(companies) + '"]').click()
+            assert page.locator('#local-decision').get_attribute('data-status') == 'investigate'
+            assert page.locator('#local-check').inner_text()
+            assert page.locator('#metric-briefs').inner_text() == ('1' if companies == 3 else '0')
+            assert page.locator('#export-brief').is_enabled() == (companies == 3)
+        if page.locator('#show-pending').is_visible():
+            page.locator('#show-pending').click()
+            assert page.locator('#local-decision').get_attribute('data-status') == 'verify-approval'
+            assert page.locator('#metric-briefs').inner_text() == '0'
+            assert page.locator('#export-brief').is_disabled()
+            page.locator('#show-comparison').click()
+            assert page.locator('#local-decision').get_attribute('data-status') == 'approved'
+            page.locator('#show-alert').click()
+            assert page.locator('#metric-briefs').inner_text() == '1'
+    page.locator('[data-case="network-check-ins"]').click()
+    page.locator('#show-comparison').click()
+    assert 'Earlier activity' in page.locator('#local-status').inner_text()
+    page.locator('[data-case="suspicious-update"]').click()
+    page.locator('#show-comparison').click()
+    assert page.locator('#local-decision').get_attribute('data-status') == 'review-connection'
     # Disclosure controls withhold both the visible brief and downloadable data.
     page.get_by_role('button', name='Reset demo').click()
     for control in ['consent', 'recipient']:
+        local = page.locator('#local-decision').inner_text()
         page.locator('#' + control).uncheck()
+        assert page.locator('#local-decision').inner_text() == local
         assert page.locator('#export-brief').is_disabled()
         assert page.locator('#metric-briefs').inner_text() == '0'
         assert page.locator('#headline').inner_text() == 'Sharing is off'
@@ -261,6 +293,19 @@ with sync_playwright() as playwright:
     for anchor in page.locator('a[href^="#"]').evaluate_all('(links) => links.map(a => a.getAttribute("href").slice(1))'):
         assert page.locator('[id="' + anchor + '"], #scenarios [data-case="' + anchor + '"], #scenarios [data-alternate="' + anchor + '"]').count() == 1, anchor
 
+    with page.expect_download() as sample:
+     page.locator('#qs-example').click()
+    page.locator('#qs-file').set_input_files(str(sample.value.path()))
+    page.locator('#qs-export').wait_for()
+    assert 'Your file' in page.locator('#qs-count').inner_text()
+    with page.expect_download() as results:
+     page.locator('#qs-export').click()
+    received=json.loads(results.value.path().read_text())
+    assert [r['decision'] for r in received['results']] == ['investigate','hold','update-required']
+    assert not received['shared'] and not received['authorization']
+    page.locator('#qs-clear').click()
+    assert not page.locator('#qs-export').is_visible()
+    assert 'Fictional' in page.locator('#qs-count').inner_text()
     page.locator('#toast').wait_for(state='hidden')
     for width in [360, 390, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
@@ -288,7 +333,7 @@ with sync_playwright() as playwright:
     assert not errors, errors
     assert not [url for url in requests if url.startswith(('http:', 'https:'))], requests
     # Simulate the public host with intercepted responses. No network access or
-    # live CISA publication is needed to test the hourly update and fallback.
+    # live CISA publication is needed to test the two-minute update and fallback.
     from datetime import datetime, timedelta
     from playwright.sync_api import expect
     web = browser.new_page(reduced_motion='reduce')
@@ -300,6 +345,15 @@ with sync_playwright() as playwright:
     vendor = published['rows'][0][1]
     incoming = {**published, 'version': edition.strftime('%Y.%m.%d'), 'released': edition.isoformat(),
                 'rows': [['CVE-2026-888888888888', vendor, 'Example', edition.date().isoformat()]] + published['rows']}
+    sample_id = incoming['rows'][0][0]
+    stamp = int(edition.timestamp()*1000)
+    published_at = (edition - timedelta(hours=1)).isoformat().replace('+00:00','Z')
+    incoming['info'] = {
+        'checkedAt': stamp, 'firstSeen': {sample_id: stamp}, 'published': {sample_id: published_at},
+        'disclosuresCheckedAt': stamp,
+        'disclosures': [{'id':'CVE-2026-999333', 'vendor':vendor, 'product':'Sample client', 'published':published_at}],
+        'epss':{sample_id:{'score':0.321, 'date':edition.date().isoformat()}}
+    }
     checks, unexpected = [], []
     def serve(route):
         req = route.request
@@ -319,9 +373,17 @@ with sync_playwright() as playwright:
     web.locator('#only').click()
     web.locator('#filter').fill('CVE-2026-888888888888')
     expect(web.locator('#page')).to_have_text('0 results')
-    web.clock.fast_forward(3_610_000)
+    web.clock.fast_forward(135_000)
     expect(web.locator('#list')).to_contain_text('CVE-2026-888888888888')
     expect(web.locator('#feed-status')).to_contain_text('1 on your watchlist')
+    expect(web.locator('#list')).to_contain_text('First seen here')
+    expect(web.locator('#list')).to_contain_text('CVE published')
+    expect(web.locator('#list')).to_contain_text('EPSS · 32.10%')
+    web.locator('#qs-cve').click()
+    web.locator('#filter').fill('CVE-2026-999333')
+    expect(web.locator('#list')).to_contain_text('Sample client')
+    web.locator('#qs-kev').click()
+    web.locator('#filter').fill(sample_id)
     for expected in [3, 4]:
         web.locator('#refresh-catalog').click()
         expect(web.locator('#refresh-catalog')).to_be_enabled()
@@ -331,4 +393,4 @@ with sync_playwright() as playwright:
     assert not unexpected and checks == [('GET', None, None, None)] * 4
     web.close()
     browser.close()
-print('Website checks passed: 22 scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, offline privacy, simulated hourly public updates and outage recovery.')
+print('Website checks passed: 22 scenarios, private trace, supplier watch, evidence export, keyboard tabs, FAQ, anchors, mobile menu, five viewport widths, offline privacy, simulated two-minute public updates and outage recovery.')

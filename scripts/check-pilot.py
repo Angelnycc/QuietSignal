@@ -77,6 +77,8 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading', name='Incident workspace', exact=True)).to_be_visible()
     expect(page.get_by_text('No distributable incident is currently supported.', exact=False)).to_be_visible()
 
+    expect(page.locator('#reset-members')).not_to_be_checked()
+    page.locator('#reset-members').check()
     pairs = [
         ('admin-grant', 'approved-admin'),
         ('mail-forwarding', 'approved-mail'),
@@ -165,6 +167,9 @@ with sync_playwright() as p:
     expect(member.get_by_role('button', name='Collectors', exact=False)).not_to_be_visible()
     expect(member.locator('#run-controls')).not_to_be_visible()
     expect(member.locator('.incident-item .pill')).to_have_text('NEEDS INVESTIGATION')
+    expect(member.locator('#private-briefs .private-item')).to_have_count(1)
+    expect(member.locator('#private-briefs')).to_contain_text('Suspicious software update')
+    expect(page.locator('#private-briefs')).to_have_count(0)
     member.screenshot(path=str(output / 'workspace-mobile.png'), full_page=True)
     assert member.evaluate('document.documentElement.scrollWidth <= innerWidth')
     blocked = member.request.get(origin + '/api/pilot/members')
@@ -174,6 +179,17 @@ with sync_playwright() as p:
     member.get_by_role('button', name='Save sharing preference').click()
     expect(member.locator('#toast')).to_have_text('Your sharing consent was updated')
     page.get_by_role('button', name='Refresh', exact=True).click()
+    expect(page.locator('.incident-item')).to_have_count(0)
+    # The first reporter gets a private lead even without consortium consent.
+    page.locator('#scenario').select_option('file-encryption')
+    page.locator('#single-reporter').check()
+    page.locator('#reset-members').uncheck()
+    page.get_by_role('button', name='Start controlled run').click()
+    expect(page.locator('#run-result')).to_contain_text('1 admitted · 0 rejected')
+    member.get_by_role('button', name='Incidents', exact=False).click()
+    expect(member.locator('#private-briefs')).to_contain_text('Possible ransomware')
+    expect(member.locator('#private-briefs')).to_contain_text('Alert incident response immediately')
+    expect(member.locator('.incident-item')).to_have_count(0)
     expect(page.locator('.incident-item')).to_have_count(0)
     member.get_by_role('button', name='Audit trail', exact=False).click()
     expect(member.locator('.audit-integrity')).to_contain_text('Hash chain intact')

@@ -1,0 +1,48 @@
+<section class="wrap qs-automation" id="agents">
+  <div class="qs-about">
+    <div class="kicker eyebrow">Private review · No upload</div>
+    <h2>One report is enough to start.</h2>
+    <p>
+      Check an update, a browser requirement or an automated action before anyone else reports a
+      problem. Your team sees the finding and the next step.
+    </p>
+    <p>
+      Use a prepared JSON file from one organization. This page reads only the records you select.
+      Keep logs, credentials and names out of the file.
+    </p>
+    <details class="details">
+      <summary>Connect a read-only agent</summary>
+      <p>
+        Use the local command to review incoming records. One line in, one result out. Your system
+        remains responsible for approval and enforcement.
+      </p>
+      <code>bun run triage --stream</code>
+      <p>
+        <a
+          href="https://github.com/Angelnycc/QuietSignal/blob/main/docs/automation.md"
+          target="_blank"
+          rel="noreferrer"
+          >Integration guide ↗</a
+        >
+        ·
+        <a href="https://quietsignal.netlify.app/agent.json" target="_blank" rel="noreferrer"
+          >Agent manifest ↗</a
+        >
+      </p>
+    </details>
+  </div>
+  <div class="qs-check">
+    <div class="qs-bar"><strong>Review queue</strong><span id="qs-count" role="status"></span></div>
+    <div id="qs-rows"></div>
+    <div class="qs-controls">
+      <button id="qs-read" class="btn">Choose JSON file</button>
+      <input type="file" id="qs-file" accept=".json,application/json" hidden />
+      <button id="qs-example" class="textbtn">Save example</button>
+      <button id="qs-export" class="textbtn" hidden>Save results</button>
+      <button id="qs-clear" class="textbtn" hidden>Clear</button>
+    </div>
+    <span class="qs-small"
+      >Up to 250 rows · 256 KiB · Advisory only. No changes or messages sent.</span
+    >
+  </div>
+</section>

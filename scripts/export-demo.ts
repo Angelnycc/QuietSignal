@@ -1,3 +1,4 @@
+import { exportContract } from './agent-contract'
 import { prepareSite } from '../demo/site'
 import { renderWebsite } from '../demo/website'
 
@@ -31,6 +32,7 @@ await Bun.write(
   )
 )
 if (output === 'dist/index.html') {
+  await exportContract()
   const html = await Bun.file(output).text()
   await Bun.write(
     'dist/QuietSignal.html',

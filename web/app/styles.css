@@ -804,3 +804,19 @@ td button {
     scroll-behavior: auto !important;
   }
 }
+.private-item {
+  border-top: 1px solid var(--line);
+  padding-block: 16px 4px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.private-item h3 {
+  margin-block: 8px 2px;
+}
+.private-item .pill {
+  color: var(--amber);
+}
+.private-item p {
+  margin-top: 8px;
+  max-width: 78ch;
+}

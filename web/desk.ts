@@ -1,3 +1,5 @@
+import { readFeedInfo, type FeedInfo } from '../intelligence/feed-info'
+import { mountAgent } from './agents'
 import { setupReview } from './review'
 import { examples } from './cases'
 import { comparison, type Scenario } from '../demo/fixtures'
@@ -37,6 +39,7 @@ document
   .querySelectorAll<HTMLElement>('[data-icon]')
   .forEach((node) => node.replaceWith(icon(node.dataset.icon!)))
 landscape()
+mountAgent()
 
 // Links identify public tools and fictional cases only. File contents and queries remain in memory.
 const tools = ['dashboard', 'inventory', 'suppliers', 'verify']
@@ -83,7 +86,8 @@ function navigate() {
     return
   }
   if (hash === 'response') return
-  const caseIndex = examples.findIndex((item) => item.link === hash)
+  const caseIndex =
+    hash === 'solo' ? exampleIndex('correlated') : examples.findIndex((item) => item.link === hash)
   const id = caseIndex >= 0 ? 'dashboard' : hash
   const target = tools.includes(id) ? id : 'dashboard'
   if (tools.includes(id) || !id || id === 'top') {
@@ -96,10 +100,12 @@ function navigate() {
   if (id === 'suppliers') void checkCatalog()
   if (caseIndex >= 0) {
     chosen = caseIndex
+    pending = false
+    if (hash === 'solo') companies = 1
     renderCase()
     el(window.innerWidth <= 820 ? 'case-report' : 'tools').scrollIntoView()
   } else if (tools.includes(id)) el('tools').scrollIntoView()
-  else if (['faq', 'architecture', 'top'].includes(id)) el(id).scrollIntoView()
+  else if (['faq', 'architecture', 'agents', 'top'].includes(id)) el(id).scrollIntoView()
 }
 function show(id: string) {
   if (location.hash === '#' + id) navigate()
@@ -136,8 +142,11 @@ tabs.forEach((name, i) => {
 })
 
 let chosen = 0
+let companies = 3
+let pending = false
 function pickCase(index: number) {
   chosen = index
+  pending = false
   renderCase()
   if (location.protocol === 'https:' || location.protocol === 'http:') {
     history.replaceState(null, '', '#' + examples[index]!.link)
@@ -152,9 +161,9 @@ const groups = [
   ],
 ] as const
 const outcomes: Record<ReturnType<typeof comparison>['rule'], readonly [string, string]> = {
-  'approval-burst': ['Three members', 'One member leaves'],
+  'approval-burst': ['Unfamiliar device', 'One member leaves'],
   'regular-checkins': ['Recent activity', 'Late reports'],
-  'unusual-upload': ['Three companies', 'One company'],
+  'unusual-upload': ['Unusual volume', 'Duplicate reports'],
   correlated: ['Update and launch', 'Connection only'],
   'admin-grant': ['Unapproved role', 'Approved shift'],
   'mail-forwarding': ['Unapproved recipient', 'Approved archive'],
@@ -227,16 +236,35 @@ function chooseOutcome(positive: boolean) {
     : examples[chosen]!.id === rule
       ? exampleIndex(other)
       : chosen
-  if (chosen !== index) pickCase(index)
+  if (chosen !== index || pending) pickCase(index)
 }
 el('show-alert').onclick = () => chooseOutcome(true)
 el('show-comparison').onclick = () => chooseOutcome(false)
+el('show-pending').onclick = () => {
+  chooseOutcome(true)
+  pending = true
+  renderCase()
+}
+const countButtons = document.querySelectorAll<HTMLButtonElement>('#company-options button')
+countButtons.forEach((option) => {
+  option.onclick = () => {
+    companies = Number(option.dataset.count)
+    renderCase()
+  }
+})
+function exerciseState() {
+  const id = examples[chosen]!.id
+  const exercise = outputs[id]!.example
+  const reporters = id === comparison(id).rule ? companies : 3
+  const sample = pending && exercise.pending ? exercise.pending : exercise.standard
+  return { local: sample.local, release: sample.release[reporters - 1] }
+}
 function eligible() {
   return field('consent').checked && field('recipient').checked
 }
 function current() {
   const output = outputs[examples[chosen]!.id]!
-  return eligible() ? output.evidenceBriefs[0] : undefined
+  return eligible() && !pending && exerciseState().release ? output.evidenceBriefs[0] : undefined
 }
 function changeVersion(version: string) {
   const digit = Number(version.slice(-1))
@@ -266,15 +294,52 @@ function renderCase() {
   mobileChoice.value = kind
   text(
     'case-label',
-    'Warning ' +
+    'Demo · Rule ' +
       String([...buttons.keys()].indexOf(kind) + 1).padStart(2, '0') +
       ' / ' +
       buttons.size
   )
   text('show-alert', outcomes[kind][0])
   text('show-comparison', outcomes[kind][1])
-  el('case-modes').hidden = !permitted
-  el('show-alert').setAttribute('aria-pressed', String(active))
+  el('company-control').hidden = !active
+  countButtons.forEach((b) =>
+    b.setAttribute('aria-pressed', String(Number(b.dataset.count) === companies))
+  )
+  el('show-pending').hidden = !isServiceKind(kind)
+  el('show-pending').setAttribute('aria-pressed', String(pending))
+  el('show-alert').setAttribute('aria-pressed', String(active && !pending))
+  const { local } = exerciseState()
+  el('local-decision').dataset.status = local?.status ?? 'approved'
+  text(
+    'local-status',
+    !local
+      ? 'Approved work'
+      : local.historical
+        ? 'Private brief · Earlier activity'
+        : local.status === 'verify-approval'
+          ? 'Verify approval privately'
+          : local.status === 'review-connection'
+            ? 'Review connection privately'
+            : 'Private brief · Investigate'
+  )
+  // This synthetic view never copies a private domain or organization ID into a download.
+  const ownCheck = local?.check.replace(/this (new )?address/g, 'the new address in your logs')
+  text('local-check', ownCheck ?? example.action)
+  const fewer = active && companies < 3
+  const limited = fewer || pending
+  text(
+    'group-check',
+    !permitted
+      ? 'Sharing is off. The local decision stays with your team.'
+      : pending
+        ? 'Missing approval records cannot establish that the activity was unauthorized.'
+        : fewer
+          ? (companies === 1 ? 'Only your company reported.' : 'Two companies reported.') +
+            ' Three eligible companies must match to share a warning.'
+          : ready
+            ? 'Three companies met the rule. Authorized teams can investigate the pattern. Its cause remains unconfirmed.'
+            : 'The reports do not meet the sharing rule. Check your own evidence independently.'
+  )
   el('show-comparison').setAttribute('aria-pressed', String(!active))
   text(
     'match-scope',
@@ -287,7 +352,7 @@ function renderCase() {
   compare.hidden = !permitted
   compare.href = '#' + comparisonCase.link
   compare.textContent =
-    (ready ? 'See why a brief is withheld · ' : 'Compare with a shared brief · ') +
+    (active && !pending ? 'Compare with · ' : 'See another outcome · ') +
     comparisonCase.label +
     ' →'
   text('rule-summary', ruleText(kind))
@@ -301,7 +366,7 @@ function renderCase() {
   ]
     .filter(Boolean)
     .join(' ')
-  el('observations').hidden = !permitted
+  el('observations').hidden = !permitted || limited
   el('observations')
     .querySelectorAll('li')
     .forEach((line, i) => {
@@ -321,35 +386,53 @@ function renderCase() {
               : ['box', 'globe', 'branch']
       label.replaceChildren(icon(symbols[i]!), headings[i]!)
       const event = example.observations[i]
-      line.classList.toggle('unreported', permitted && event === null)
-      line.querySelector('span')!.textContent = permitted
-        ? (event ??
-          (i === 0
-            ? 'No company reported installing an update.'
-            : 'No company reported the tool starting an unexpected program.'))
-        : ''
+      line.classList.toggle('unreported', permitted && !limited && event === null)
+      line.querySelector('span')!.textContent =
+        permitted && !limited
+          ? (event ??
+            (i === 0
+              ? 'No company reported installing an update.'
+              : 'No company reported the tool starting an unexpected program.'))
+          : ''
     })
   el('verdict').classList.toggle('warn', ready)
-  text('headline', permitted ? example.title : 'Sharing is off')
-  text('story', permitted ? example.story : permissionIssue)
+  text(
+    'headline',
+    !permitted
+      ? 'Sharing is off'
+      : pending
+        ? (local?.title ?? example.label) + ' · Approval unknown'
+        : fewer && kind === 'correlated'
+          ? 'An update starts an unexpected program'
+          : example.title
+  )
+  text('story', permitted ? example.story : example.label + ' · ' + permissionIssue)
   text(
     'decision-title',
     ready
-      ? 'Why your team gets a brief'
+      ? 'Why teams can share a warning'
       : permitted
-        ? 'Why there is no brief'
+        ? 'Why there is no shared brief'
         : 'Why can’t I see the reports?'
   )
   text(
     'explanation',
-    permitted
-      ? example.reason
-      : 'The companies must agree to contribute their reports. Your team also needs permission to receive the brief. The demo hides the reports and blocks the download until both conditions are met.'
+    !permitted
+      ? 'Shared details and the download are withheld. A private review can proceed even when nobody agrees to share.'
+      : pending
+        ? 'The team could not confirm approval. The event stays open for review and cannot support a shared warning.'
+        : fewer
+          ? 'Repeated alerts at the same company still count once. Another team may have a different software version, a reporting outage or no matching events.'
+          : example.reason
   )
   text(
     'case-action',
     permitted
-      ? example.action
+      ? pending
+        ? 'Confirm the scope and time with the service owner. Follow your incident response plan immediately if you see harm.'
+        : fewer
+          ? 'Investigate locally now. Select 3 companies to see what changes when more teams report this pattern.'
+          : example.action
       : 'Under Sharing rules, turn on ' +
           [!consent && '“Companies allow sharing”', !recipient && '“Your team can receive briefs”']
             .filter(Boolean)
@@ -388,7 +471,7 @@ function renderCase() {
       : permitted
         ? 'In “' +
           example.label +
-          '”, QuietSignal didn’t issue a brief. There’s no signed report for that case.'
+          '”, QuietSignal didn’t issue a shared brief. Your local decision is separate.'
         : permissionIssue
   )
   text(
@@ -456,6 +539,7 @@ function renderCase() {
 }
 field('consent').onchange = field('recipient').onchange = renderCase
 el('reset').onclick = () => {
+  companies = 3
   field('consent').checked = field('recipient').checked = true
   pickCase(0)
 }
@@ -830,7 +914,7 @@ let offset = 0,
   only = false
 const filter = field('filter')
 function edition() {
-  text('edition', 'Published ' + date(feed.released))
+  text('edition', 'CISA edition · ' + date(feed.released))
   text('count', feed.rows.length.toLocaleString('en-US') + ' catalog entries')
 }
 edition()
@@ -840,8 +924,62 @@ const publicHost = ['https://quietsignal.netlify.app', 'https://angelnycc.github
 const refresh = button('refresh-catalog')
 refresh.hidden = !publicHost
 let checkedAt = 0
+let sourceData: FeedInfo | undefined
+let showEarly = false
+const localTime = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  })
+const freshness = (stamp: number | null | undefined, age: number) =>
+  stamp
+    ? (Date.now() - stamp > age ? 'Delayed · ' : 'Checked · ') + localTime(stamp)
+    : 'No check recorded'
+function sourceStatus() {
+  // Expire time-sensitive metadata even when a scheduled read fails or the tab was asleep.
+  if (sourceData) {
+    const now = Date.now()
+    const fresh = sourceData.disclosures.filter((d) => now - Date.parse(d.published) <= 86400000)
+    let removed = fresh.length !== sourceData.disclosures.length
+    sourceData.disclosures = fresh
+    for (const [id, forecast] of Object.entries(sourceData.epss ?? {})) {
+      if (now - Date.parse(forecast.date) >= 172800000) {
+        delete sourceData.epss![id]
+        removed = true
+      }
+    }
+    if (removed) {
+      offset = 0
+      renderList()
+    }
+  }
+  text('qs-kev-time', freshness(sourceData?.checkedAt, 360000))
+  text('qs-cve-time', freshness(sourceData?.disclosuresCheckedAt, 1800000))
+  text('qs-new-count', sourceData?.disclosures.length?.toString() ?? '—')
+}
+function selectSource(early: boolean) {
+  showEarly = early
+  offset = 0
+  el('qs-kev').setAttribute('aria-pressed', String(!early))
+  el('qs-cve').setAttribute('aria-pressed', String(early))
+  text('qs-date-column', early ? 'CVE published' : 'Added by CISA')
+  text(
+    'qs-desc',
+    early
+      ? 'A limited sample from the CVE Program’s recent changes. Only the first named product is shown. Exploitation is unconfirmed in this catalog. Check the vendor notice.'
+      : 'CISA lists flaws used in real attacks. Its date shows when CISA added the flaw. Check the vendor notice to see if your installed version is affected.'
+  )
+  renderList()
+}
+button('qs-kev').onclick = () => selectSource(false)
+button('qs-cve').onclick = () => selectSource(true)
+sourceStatus()
 async function checkCatalog(force = false) {
-  if (!publicHost || refresh.disabled || (!force && Date.now() - checkedAt < 3_600_000)) return
+  if (!publicHost || refresh.disabled || (!force && Date.now() - checkedAt < 120_000)) return
   refresh.disabled = true
   checkedAt = Date.now()
   text('feed-status', 'Checking CISA’s catalog for changes…')
@@ -854,20 +992,29 @@ async function checkCatalog(force = false) {
       signal: AbortSignal.timeout(16000),
     })
     if (!response.ok) throw Error()
-    const next = readProjection(await response.json())
+    const raw = await response.json()
+    const next = readProjection(raw)
+    const info = readFeedInfo(raw, next)
+    if (info && sourceData && info.checkedAt < sourceData.checkedAt) throw Error('Older check')
     const changed = publication(feed, next, Date.now())
     const checkTime = new Date().toLocaleTimeString(undefined, {
       hour: 'numeric',
       minute: '2-digit',
     })
     const watchedChanges = changed.filter((row) => watched.has(row[1])).length
+    const priorNew = new Set(sourceData?.disclosures.map((d) => d.id))
+    const newWatched =
+      info?.disclosures.filter((d) => watched.has(d.vendor) && !priorNew.has(d.id)).length ?? 0
+    const infoChanged = JSON.stringify(info) !== JSON.stringify(sourceData)
+    sourceData = info
+    sourceStatus()
     if (next.released !== feed.released) {
       feed = next
       edition()
       offset = 0
       renderList()
       if (profile < 0 && documentValue) showCatalogMatches(documentValue)
-    }
+    } else if (infoChanged) renderList()
     text(
       'feed-status',
       'Checked at ' +
@@ -880,7 +1027,11 @@ async function checkCatalog(force = false) {
             '. '
           : '') +
         (watchedChanges ? watchedChanges + ' on your watchlist. ' : '') +
-        'Checks hourly while you view Supplier watch.'
+        (newWatched ? newWatched + ' recent disclosures on your watchlist. ' : '') +
+        (info && Date.now() - info.checkedAt > 360000
+          ? 'CISA check delayed. Using the last saved data. '
+          : '') +
+        'Rechecks every 2 minutes while this view is active.'
     )
   } catch {
     text(
@@ -896,14 +1047,25 @@ async function checkCatalog(force = false) {
 refresh.onclick = () => void checkCatalog(true)
 if (publicHost) {
   const checkWhenVisible = () => {
+    sourceStatus()
     if (!document.hidden && el('response').hidden && !el('suppliers').hidden) void checkCatalog()
   }
   document.addEventListener('visibilitychange', checkWhenVisible)
-  window.setInterval(checkWhenVisible, 60_000)
+  window.setInterval(checkWhenVisible, 15_000)
 }
 function renderList() {
   const term = filter.value.trim().toLowerCase()
-  const rows = feed.rows.filter(
+  const source = showEarly
+    ? (sourceData?.disclosures ?? []).map(
+        ({ id, vendor, product, published }): Catalog['rows'][number] => [
+          id,
+          vendor,
+          product,
+          published,
+        ]
+      )
+    : feed.rows
+  const rows = source.filter(
     ([id, supplier, product]) =>
       (!only || watched.has(supplier)) &&
       [id, supplier, product].some((v) => v.toLowerCase().includes(term))
@@ -911,6 +1073,9 @@ function renderList() {
   if (offset >= rows.length) offset = 0
   const limit = 7
   const list = el('list')
+  const focused = list.contains(document.activeElement)
+    ? document.activeElement?.getAttribute('data-source-key')
+    : null
   list.replaceChildren()
   text('only', only ? 'Show all suppliers' : 'Watchlist (' + watched.size + ')')
   el('only').setAttribute('aria-pressed', String(only))
@@ -918,16 +1083,19 @@ function renderList() {
     list.append(
       make(
         'p',
-        only && !watched.size
-          ? 'Your watchlist is empty. Choose Show all suppliers, then select the star beside a company.'
-          : only
-            ? 'No starred supplier matches your search. Choose Show all suppliers to search the full catalog.'
-            : 'No entry matches that name or CVE number in this edition. Check the spelling or search for the supplier instead of the product.'
+        showEarly && !source.length
+          ? 'No recent records in this sample. Check the source time above. An empty sample cannot establish safety.'
+          : only && !watched.size
+            ? 'Your watchlist is empty. Choose Show all suppliers, then select the star beside a company.'
+            : only
+              ? 'No starred supplier matches your search. Choose Show all suppliers to search the full catalog.'
+              : 'No entry matches that name or CVE number in this edition. Check the spelling or search for the supplier instead of the product.'
       )
     )
   for (const [id, supplier, product, added] of rows.slice(offset, offset + limit)) {
     const row = make('div')
     const star = document.createElement('button')
+    star.dataset.sourceKey = 'star-' + id
     star.append(icon('star'))
     star.setAttribute('aria-label', 'Watch ' + supplier + ' · ' + id)
     star.setAttribute('aria-pressed', String(watched.has(supplier)))
@@ -947,16 +1115,41 @@ function renderList() {
     const name = make('div')
     name.append(make('strong', supplier), make('span', product))
     const link = document.createElement('a')
+    link.dataset.sourceKey = 'link-' + id
     link.textContent = id + ' ↗'
     link.href = 'https://www.cve.org/CVERecord?id=' + encodeURIComponent(id)
     link.target = '_blank'
     link.rel = 'noreferrer'
     const when = make('time', date(added))
     when.setAttribute('datetime', added)
-    when.setAttribute('aria-label', 'Added ' + date(added))
+    when.setAttribute('aria-label', (showEarly ? 'Published ' : 'Added by CISA ') + date(added))
+    if (!showEarly) {
+      const published = sourceData?.published[id],
+        seen = sourceData?.firstSeen[id]
+      const stamp = make(
+        'span',
+        (published ? 'CVE published ' + date(published) : 'CVE date unavailable') +
+          (seen ? ' · First seen here ' + localTime(seen) : '')
+      )
+      stamp.className = 'qs-stamp'
+      name.append(stamp)
+    }
+    const prediction = sourceData?.epss?.[id]
+    if (prediction && Date.now() - Date.parse(prediction.date) < 172800000) {
+      const badge = make(
+        'span',
+        'EPSS · ' + (100 * prediction.score).toFixed(2) + '% · ' + date(prediction.date)
+      )
+      badge.className = 'qs-stamp'
+      name.append(badge)
+    }
     row.append(star, name, link, when)
     list.append(row)
   }
+  if (focused)
+    list
+      .querySelector<HTMLElement>('[data-source-key="' + focused + '"]')
+      ?.focus({ preventScroll: true })
   text(
     'page',
     rows.length

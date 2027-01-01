@@ -29,26 +29,33 @@ export async function prepareSite() {
   const faces = await Promise.all(
     ['newsreader', 'newsreader', 'manrope'].map(async (name, i) => {
       const style = i === 1 ? 'italic' : 'normal'
+      // The italic face is used only by the fixed heading. Keep the self-contained
+      // monitor response under its compressed byte budget (see docs/website.md).
       const data = await file(
-        '../node_modules/@fontsource-variable/' +
-          name +
-          '/files/' +
-          name +
-          '-latin-wght-' +
-          style +
-          '.woff2'
+        i === 1
+          ? '../web/fonts/heading.woff2'
+          : '../node_modules/@fontsource-variable/' +
+              name +
+              '/files/' +
+              name +
+              '-latin-wght-' +
+              style +
+              '.woff2'
       ).arrayBuffer()
       return `@font-face{font-family:${name};font-style:${style};font-weight:200 800;font-display:swap;src:url(data:font/woff2;base64,${Buffer.from(data).toString('base64')}) format("woff2")}`
     })
   )
   const css =
     (await file('../web/desk.css').text()) + '\n' + (await file('../web/review.css').text())
+  const agent = await file('../web/agents.html').text()
+  const agentCSS = await file('../web/agents.css').text()
   const desk = await file('../web/review.html').text()
   const template = await file('../web/index.html').text()
   const feed = await currentCatalog()
   return template
+    .replace('<section class="wrap faq"', () => agent + '<section class="wrap faq"')
     .replace('<!-- review -->', () => desk)
-    .replace('<!-- sheet -->', () => '<style>' + faces.join('') + css + '</style>')
+    .replace('<!-- sheet -->', () => '<style>' + faces.join('') + css + agentCSS + '</style>')
     .replace(
       '<!-- catalog -->',
       () => '<script id="public-data" type="application/json">' + inline(feed) + '</script>'

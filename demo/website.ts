@@ -1,3 +1,4 @@
+import { exercise } from './exercise'
 import { generateKeyPairSync, sign, createPublicKey, verify } from 'node:crypto'
 import { scenarios } from './fixtures'
 import { scenarioResult } from './scenarios'
@@ -7,7 +8,10 @@ export function inline(data: unknown) {
 }
 export function demoData(now: number, local = false) {
   const outputs = Object.fromEntries(
-    scenarios.map((scenario) => [scenario, scenarioResult(scenario, now, !local)])
+    scenarios.map((scenario) => [
+      scenario,
+      { ...scenarioResult(scenario, now, !local), example: exercise(scenario, now) },
+    ])
   )
   // The ephemeral key is never persisted or included in the client bundle.
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')

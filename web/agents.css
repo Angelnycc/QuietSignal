@@ -1,0 +1,185 @@
+.qs-automation {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 6%;
+  padding: 62px 0;
+  border-top: 1px solid var(--hair);
+}
+.qs-about h2 {
+  font: 450 clamp(33px, 4.3vw, 56px) / 1.06 var(--title);
+  letter-spacing: -0.04em;
+  margin: 20px 0;
+}
+.qs-about p,
+.qs-finding p {
+  font-size: 15px;
+  color: var(--sub);
+  margin: 12px 0;
+}
+.qs-about .details {
+  margin-top: 22px;
+}
+.qs-about a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.qs-about code {
+  color: var(--teal);
+  overflow-wrap: anywhere;
+}
+.qs-check {
+  background: #fffef7;
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 32px);
+  align-self: start;
+  min-width: 0;
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.qs-bar,
+.qs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.qs-bar {
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+.qs-controls {
+  padding: 20px 0 12px;
+}
+.qs-controls button {
+  min-height: 42px;
+}
+.qs-small,
+#qs-count,
+.qs-badge {
+  font: 13px/1.45 var(--code);
+  color: var(--sub);
+}
+.qs-finding {
+  border-top: 1px solid var(--hair);
+  padding: 13px 0;
+}
+.qs-finding strong {
+  font-size: 15px;
+  display: block;
+}
+.qs-finding p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.qs-badge {
+  font-weight: 650;
+  display: inline-block;
+  background: #ffebda;
+  color: #882d12;
+  padding: 3px 7px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+.qs-badge.quiet {
+  background: #e1ebe4;
+  color: var(--teal);
+}
+#qs-rows details {
+  margin-top: 12px;
+}
+#qs-rows summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 840px) {
+  .qs-automation {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 40px 0;
+  }
+  .qs-about {
+    min-width: 0;
+  }
+}
+.qs-sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0 18px;
+}
+.qs-sources button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  border: 1px solid var(--hair);
+  padding: 15px 17px;
+  border-radius: 9px;
+}
+.qs-sources strong {
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qs-sources strong:before {
+  content: '';
+  height: 10px;
+  width: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #df512f;
+}
+#qs-cve strong:before {
+  background: #448ecb;
+}
+.qs-sources button[aria-pressed='true'] {
+  background: var(--sea);
+  color: var(--paper);
+}
+.qs-sources button[aria-pressed='true'] small {
+  color: var(--mint);
+}
+.qs-sources button[aria-pressed='false']:hover {
+  background: #e7eee6;
+}
+.qs-sources button span {
+  font-size: 14px;
+  font-weight: 650;
+}
+.qs-sources button small {
+  font: 12px/1.55 var(--code);
+}
+#list .qs-stamp {
+  font: 12px/1.55 var(--code);
+  margin-top: 4px;
+}
+#list > div {
+  overflow-wrap: anywhere;
+}
+#list time:before {
+  content: none;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #list time {
+    display: block;
+    grid-column: 2;
+    text-align: left;
+    font-size: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  #list time:before {
+    content: 'Added by CISA ';
+  }
+  #suppliers:has(#qs-cve[aria-pressed='true']) time:before {
+    content: 'Published ';
+  }
+}
+@media (max-width: 650px) {
+  .qs-sources {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .qs-sources button {
+    padding: 11px 15px;
+  }
+}

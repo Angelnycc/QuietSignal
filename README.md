@@ -1,6 +1,10 @@
 # QuietSignal
 
-**Share enough threat evidence to investigate a shared supplier incident—without forwarding everyone's logs.**
+**Investigate the first suspicious report privately. Share a limited warning when independent evidence and permissions support it.**
+
+[Try a single company](https://quietsignal.netlify.app/#solo) · [Private brief rules](docs/private-briefs.md) · [Supplier Watch sources](docs/sources.md) · [Agent integration](docs/automation.md)
+
+An update followed by an unexpected connection and program launch can trigger a private brief straight away. A second customer can investigate independently. Three eligible companies are needed only for the shared warning. Network examples are synthetic. Prepared records can also be evaluated privately in the browser or over local standard input.
 
 [![Validate QuietSignal](https://github.com/Angelnycc/QuietSignal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Angelnycc/QuietSignal/actions/workflows/ci.yml)
 
@@ -31,7 +35,7 @@ With Bun 1.3.11 installed, run `bun install --frozen-lockfile` and `bun run buil
 3. Reset the demo. Download the signed example and check the original in **Verify evidence**.
 4. Try **Supplier watch** or use **Check exposure** with a trusted CycloneDX file.
 
-The [website guide](docs/website.md) covers the optional hourly monitor, local file limits, signature verification and data boundaries. Public deployments may be on a previous release. [Hosting details](docs/publishing.md).
+The [website guide](docs/website.md) covers the scheduled public feed, optional local monitor, file limits, signature verification and data boundaries. Public deployments may be on a previous release. [Hosting details](docs/publishing.md).
 
 ## What is implemented
 
@@ -74,7 +78,7 @@ flowchart LR
 
 The processing pipeline is **scoped observations → authentication/validation → correlation → consent and disclosure checks → an approved brief**. One shared policy engine supports three execution modes: the public static demo, the persistent local pilot and the experimental CRE adapter. They do not require separate backend services.
 
-The CRE workflow currently reads fictional loopback fixtures, not the pilot database, and does not deliver participant briefs. The public website embeds approved fictional outputs, synthetic inventories and a dated public CISA catalog. `correlation/defaults.ts` owns shared policy defaults; `app/incidents.ts` owns incident matching/delivery projection; `demo/` owns fictional scenarios and website export.
+The CRE workflow currently reads fictional loopback fixtures, not the pilot database, and does not deliver participant briefs. The public website embeds approved fictional outputs, synthetic inventories and a dated public CISA catalog. `correlation/policy.ts` holds shared thresholds; `app/incidents.ts` owns incident matching/delivery projection; `demo/` owns fictional scenarios and website export.
 
 See [the architecture walkthrough](docs/architecture.md), [design decisions and tradeoffs](docs/design-decisions.md), and [API contract](docs/api.md).
 

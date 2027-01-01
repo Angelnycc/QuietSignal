@@ -47,7 +47,7 @@ export class PilotStore {
         'PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;'
       )
       const version = this.db.query('PRAGMA user_version').get() as { user_version: number }
-      if (version.user_version > 1)
+      if (version.user_version > 2)
         throw new Error('Database version is newer than this application')
       this.db.transaction(() => {
         this.db.exec(
@@ -64,7 +64,10 @@ export class PilotStore {
             'CREATE TABLE IF NOT EXISTS incidents(id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES runs(id),fingerprint TEXT NOT NULL UNIQUE,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL);',
             'CREATE TABLE IF NOT EXISTS reviews(incident_id TEXT NOT NULL REFERENCES incidents(id),principal TEXT NOT NULL,reviewed_at INTEGER NOT NULL,PRIMARY KEY(incident_id,principal));',
             'CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,at INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,details TEXT NOT NULL,previous_hash TEXT NOT NULL,hash TEXT NOT NULL);',
-            'PRAGMA user_version=1;',
+            // Admission-time consent is positive-only. Existing v1 records have
+            // no proof of consent at admission and stay private after migration.
+            'CREATE TABLE IF NOT EXISTS shareable_observations(collector_id TEXT NOT NULL,event_id TEXT NOT NULL,PRIMARY KEY(collector_id,event_id),FOREIGN KEY(collector_id,event_id) REFERENCES observations(collector_id,event_id));',
+            'PRAGMA user_version=2;',
           ].join('\n')
         )
         this.db
@@ -165,7 +168,7 @@ export class PilotStore {
     const collectors = this.collectors().filter((c) => c.active)
     const rows = this.db
       .query(
-        'SELECT payload FROM observations WHERE run_id=? ORDER BY received_at,collector_id,event_id LIMIT 1001'
+        'SELECT o.payload FROM observations o JOIN shareable_observations s ON s.collector_id=o.collector_id AND s.event_id=o.event_id JOIN organizations m ON m.id=o.organization_id AND m.sharing=1 WHERE o.run_id=? ORDER BY o.received_at,o.collector_id,o.event_id LIMIT 1001'
       )
       .all(run) as { payload: string }[]
     if (rows.length > 1000) throw new Error('Snapshot capacity exceeded')

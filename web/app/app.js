@@ -54,7 +54,8 @@ async function api(path, method = 'GET', body) {
   const version = authVersion
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (method !== 'GET' && state.session) headers['X-QS-CSRF'] = state.session.csrf
+  if ((method !== 'GET' || path === '/private-briefs') && state.session)
+    headers['X-QS-CSRF'] = state.session.csrf
   const response = await fetch('/api/pilot' + path, {
     method,
     headers,
@@ -63,7 +64,11 @@ async function api(path, method = 'GET', body) {
   })
   const result = await response.json()
   if (!response.ok) {
-    if (response.status === 401 && version === authVersion) showLogin()
+    if (
+      (response.status === 401 || result.error?.code === 'SESSION_MISMATCH') &&
+      version === authVersion
+    )
+      showLogin()
     throw new Error(result.error?.message || 'Workspace request failed')
   }
   return result
@@ -119,6 +124,11 @@ async function loadSession() {
     showLogin()
     return
   }
+  if (state.session && state.session.csrf !== session.csrf) {
+    showLogin()
+    $('login-error').textContent = 'Session changed. Sign in again to view this workspace.'
+    return
+  }
   state.session = session
   $('login-view').hidden = true
   $('workspace-view').hidden = false
@@ -149,13 +159,89 @@ async function loadView() {
     if (version === renderVersion) $('page-content').classList.remove('loading')
   }
 }
+function privatePanel(feed) {
+  const box = panel(
+    'Your private briefs',
+    'Only your organization’s reports in this run. Investigate local warnings immediately, even when sharing is off. These are leads from signed test observations.'
+  )
+  box.id = 'private-briefs'
+  if (feed.excluded)
+    box.append(
+      node(
+        'p',
+        'error',
+        feed.excluded +
+          ' reports excluded due to inactive collectors or inconsistent counts. Check coverage.'
+      )
+    )
+  if (!feed.briefs.length) {
+    box.append(
+      node(
+        'p',
+        'empty',
+        feed.observations
+          ? 'No local rule matched the eligible reports. Review other warning signs separately.'
+          : 'No eligible observations from your organization. Check that your collector is reporting.'
+      )
+    )
+  }
+  for (const brief of feed.briefs) {
+    const item = node('article', 'private-item')
+    const action = {
+      investigate: 'INVESTIGATE',
+      'verify-approval': 'CHECK APPROVAL',
+      'review-connection': 'REVIEW CONNECTION',
+      'review-partial': 'PARTIAL SIGNAL',
+    }[brief.status]
+    item.append(
+      node('span', 'pill', brief.historical ? 'HISTORY · ' + action : action),
+      node('h3', '', brief.title),
+      node(
+        'code',
+        '',
+        [brief.supplierId, brief.softwareVersion, brief.destination].filter(Boolean).join(' · ')
+      ),
+      node('p', '', brief.check),
+      node(
+        'div',
+        'subtle',
+        brief.eventCount +
+          (brief.eventCount === 1 ? ' event' : ' events') +
+          ' · Last seen ' +
+          date(brief.lastAtMs) +
+          (brief.historical ? ' · Outside the 30-minute sharing window' : '')
+      )
+    )
+    box.append(item)
+  }
+  return box
+}
 async function renderIncidents(root) {
-  const result = await api('/incidents')
-  state.incidents = result.incidents
+  const participant = state.session.role === 'participant'
+  const [own, shared] = await Promise.allSettled([
+    participant ? api('/private-briefs') : Promise.resolve(null),
+    api('/incidents'),
+  ])
   root.replaceChildren()
+  if (participant) {
+    if (own.status === 'fulfilled') root.append(privatePanel(own.value))
+    else root.append(node('p', 'error', 'Private feed unavailable. Refresh or check your session.'))
+  }
+  if (shared.status !== 'fulfilled') {
+    root.append(node('p', 'error', 'Shared feed unavailable. Refresh to retry.'))
+    return
+  }
+  const result = shared.value
+  if (participant && own.status === 'fulfilled' && own.value.activeRun !== result.activeRun) {
+    root.replaceChildren(
+      node('p', 'error', 'The active run changed. Refresh to see the new reports.')
+    )
+    return
+  }
+  state.incidents = result.incidents
   const stats = node('div', 'stat-grid')
   for (const [label, value, note] of [
-    ['Available briefs', result.incidents.length, 'Current evidence permissions'],
+    ['Shared briefs', result.incidents.length, 'Current evidence permissions'],
     [
       'Review scope',
       result.operatorPreview ? 'Preview' : 'Your org',
@@ -171,7 +257,12 @@ async function renderIncidents(root) {
   }
   root.append(stats)
   const grid = node('div', 'incident-layout')
-  const list = panel('Incident feed', 'Only currently releasable, unexpired evidence appears here.')
+  const list = panel(
+    'Shared incident feed',
+    result.operatorPreview
+      ? 'Private briefs are visible in the reporting participant’s session. Issue access under Sharing policy.'
+      : 'Only unexpired evidence that passes the sharing rules appears here.'
+  )
   const detail = node('section', 'panel detail')
   detail.id = 'incident-detail'
   grid.append(list, detail)
@@ -181,7 +272,7 @@ async function renderIncidents(root) {
       node(
         'p',
         'empty',
-        'No distributable incident is currently supported. An operator can start a controlled run. Expired evidence, consent changes, and revoked collectors can remove a brief from this feed.'
+        'No distributable incident is currently supported. A missing shared brief does not rule out a local problem.'
       )
     )
     detail.append(
@@ -406,7 +497,7 @@ async function renderPolicies(root) {
     const { organization } = await api('/profile')
     const box = panel(
       'Your organization’s evidence-sharing consent',
-      'This controls whether your evidence can support a released member brief. It does not disable aggregate processing.'
+      'Your private briefs stay available either way. The local pilot stores test reports with organization IDs. Only reports received with consent can support a shared warning. Turning sharing off excludes all of your reports from new comparisons. Turning it back on can restore earlier eligible reports.'
     )
     const label = node('label', 'consent-toggle')
     const check = node('input')
@@ -646,6 +737,7 @@ $('run-form').addEventListener('submit', async (event) => {
     const result = await api('/simulate', 'POST', {
       scenario: $('scenario').value,
       resetTestMembership: $('reset-members').checked,
+      singleReporter: $('single-reporter').checked,
     })
     $('run-result').textContent =
       result.accepted +

@@ -1,13 +1,16 @@
-import { correlate, type PrivateFinding } from '../correlation/model'
+import { correlate, type Observation, type PrivateFinding } from '../correlation/model'
+import { privateBriefs, consistentCounts } from '../correlation/private'
 import { disclosurePolicySchema, evaluateEvidenceReleases } from '../correlation/evidence'
 import { policy } from '../correlation/defaults'
 import { PilotStore, sessionPrincipal, type SessionRow } from './store'
 
-// Retain the legacy fingerprint for existing update incidents.
+// Keep v1 IDs and reviews for audit only. Fresh consented evidence for the
+// same pattern in the same run cannot inherit the old review or first-seen time.
 function incidentIdentity(finding: PrivateFinding) {
+  const identity = ['admission-consent/v2', finding.supplierId]
   if (finding.destination === null || finding.softwareVersion === null)
-    return [finding.supplierId, finding.kind]
-  const base = [finding.supplierId, finding.softwareVersion, finding.destination]
+    return [...identity, finding.kind]
+  const base = [...identity, finding.softwareVersion, finding.destination]
   return finding.kind === 'post-update-process-chain' ? base : [...base, finding.kind]
 }
 
@@ -24,6 +27,38 @@ export class IncidentService {
     if (!run) return
     for (const finding of correlate(this.store.snapshot(now), policy, now).privateFindings) {
       this.store.incident(run, incidentIdentity(finding), now)
+    }
+  }
+
+  // This projection only consumes the caller's admitted observations. It must
+  // never depend on shared incident creation, participation or recipient grants.
+  own(session: SessionRow, now: number) {
+    const id = session.organization_id
+    if (session.role !== 'participant' || !id) throw new Error('Participant required')
+    const member = this.store.member(id)
+    if (!member?.active || member.valid_from > now || member.expires_at <= now)
+      throw new Error('Inactive participant')
+    const activeRun = this.store.meta('active_run')
+    const rows = this.store.db
+      .query(
+        'SELECT o.payload, c.active FROM observations o JOIN collectors c ON c.id=o.collector_id AND c.organization_id=o.organization_id WHERE o.run_id=? AND o.organization_id=? ORDER BY o.received_at,o.collector_id,o.event_id LIMIT 1001'
+      )
+      .all(activeRun, id) as { payload: string; active: number }[]
+    if (rows.length > 1000) throw new Error('Snapshot capacity exceeded')
+    // Before v2, an observation could have impossible file and folder counts.
+    const observations = rows
+      .filter((r) => r.active)
+      .map((r) => JSON.parse(r.payload) as Observation)
+      .filter(consistentCounts)
+    return {
+      schemaVersion: 'quietsignal-private/v1',
+      scope: 'private',
+      synthetic: true,
+      asOfMs: now,
+      activeRun,
+      observations: observations.length,
+      excluded: rows.length - observations.length,
+      briefs: privateBriefs(observations, id, now),
     }
   }
 

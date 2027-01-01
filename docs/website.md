@@ -55,9 +55,9 @@ flowchart TD
 
 ### A real public source
 
-Supplier watch uses CISA's [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). The committed snapshot is a four-field projection of the [December 18, 2026 mirror](https://github.com/cisagov/kev-data/blob/b1ef00331a9d0310564b42d15796615e02b73a28/known_exploited_vulnerabilities.json). It includes the CVE identifier, supplier, product and addition date. The date above the results identifies the displayed edition. The public Netlify and GitHub Pages sites check the mirror on the first visit to Supplier watch, then hourly while the view is active. A return to the view checks if due. The refresh button requests a check at any time. Netlify may cache a successful public response for five minutes. An unavailable, malformed or older response leaves the current in-memory list visible and reports the failure. Reloading starts from the bundled snapshot. Nothing polls on a visitor’s behalf after the page closes.
+Supplier watch checks three public sources with [different coverage and timing](sources.md). The bundled CISA fallback has 1,883 rows from December 31, 2026. On Netlify, the scheduled function checks CISA's public mirror and the CVE Program's most recent changes every two minutes, even with no open browser. The website requests the saved results when Supplier watch opens and about every two minutes while visible. A cached response can be 30 seconds old. Publication delays, failed checks and a limited CVE sample can add gaps. The table distinguishes CISA addition, original publication if known and the first successful collection here. FIRST scores cover selected records only.
 
-The only automatic request from the public client is a fixed GET to the QuietSignal Netlify catalog function. The browser omits credentials and referrer. The function accepts no query or file input, fetches the fixed CISA mirror and returns only validated public fields. As with the page request, the host can observe network metadata such as IP and request timing. Local and offline copies use the bundled list. To refresh those copies:
+The website fetches a fixed public URL without cookies, referrer or file contents. Hosting providers can still see network metadata. Local copies of the website use the bundled list. To refresh those copies run the following commands.
 
 ```sh
 bun run refresh:public
@@ -69,7 +69,7 @@ The last command repeats the public fetch every hour until stopped. Run a single
 
 Only the fixed CISA mirror is contacted by the monitor. It rejects redirects, oversized data, duplicate identifiers, publication rollback, conflicting same-time editions, future editions beyond five minutes and drops over ten percent. This catches some feed errors but cannot authenticate the upstream publisher beyond the transport and mirror. Review source changes. The process prints new and changed public rows to standard output and replaces the validated cache in `.quietsignal-public/` by rename. It neither reports removals nor tracks changes outside the four fields. Compare failures with the previous snapshot before relying on freshness.
 
-Rebuild to incorporate accepted changes into a static file. Restart the local server to reload its cached showcase. Netlify attempts a refresh at build time and can fall back to a dated bundled copy. No background notification channel is installed by building this project.
+Rebuild to incorporate accepted changes into a static file. Restart the local server to reload its cached showcase. The Netlify build uses the reviewed fallback. Changes to live records are served separately. No background notification channel is installed by building this project.
 
 ### Private inventory
 
@@ -81,7 +81,7 @@ The page keeps selections in memory. It has no analytics, remote inventory endpo
 
 ### Evidence and trust
 
-Each build signs each approved fictional example separately with a fresh Ed25519 key. The private key stays in the build process. Retain the **public** key from the details panel through a trusted channel, separate from the download. Verification is also available independently of the website.
+The public build verifies the approved fictional samples against the release fixture. It reuses their signatures so that rebuilding the same release produces the same page. Retain the **public** key from the details panel through a trusted channel, separate from the download. Verification is also available independently of the website.
 
 ```sh
 bun run verify:brief QuietSignal-Example.json TRUSTED_PUBLIC_KEY
@@ -92,3 +92,12 @@ The compact JSON file contains the format, the evidenceBriefs array and a detach
 The fictional scenario clock is fixed at build time. The website contains the permitted sample even when controls hide it. Production controls cannot be implemented by hiding fields in a public document. The local pilot separately reevaluates permissions on access. Downloaded copies cannot be recalled.
 
 The original terrain illustration and icons are rendered locally. Newsreader and Manrope come from pinned Fontsource packages. Their SIL Open Font License notices are included in the exported document.
+
+
+## Page monitor budget
+
+The CRE page monitor has a 245,000 byte compressed response limit. The browser test checks the built page with gzip level four and leaves room for hosting changes. The only italic heading uses a subset of the installed Newsreader font, licensed under the SIL Open Font License in `web/fonts/OFL.txt`. After changing its text, regenerate the subset from the locked font package with FontTools and Brotli.
+
+```sh
+pyftsubset node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2 --text='Keep logs private.' --flavor=woff2 --output-file=web/fonts/heading.woff2 --name-IDs='*' --name-languages='*'
+```

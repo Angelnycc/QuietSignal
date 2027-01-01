@@ -2,6 +2,10 @@
 
 QuietSignal should quietly share relevant threat evidence with trusted participants, while withholding unnecessary sensitive context. Confidential processing is a means to that outcome. An aggregate warning alone is insufficient for a useful investigation.
 
+## First response at one company
+
+An active participant can read its [private review queue](private-briefs.md) without opting into contribution or receiving shared warnings. Only records admitted with consent can count toward release. Current consent, current membership, evidence age, collector status, disclosure policy and recipient permissions are rechecked. An older record with no admission consent stays private. No shared warning can establish that other customers were unaffected.
+
 ## Member evidence brief
 
 The contributor's policy must authorize each released field and its recipients. Start with an allowlist; do not attempt to clean and forward arbitrary raw logs.

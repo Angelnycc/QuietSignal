@@ -9,6 +9,7 @@ import {
 import { services, serviceKinds } from '../correlation/service-rules'
 import { disclosurePolicySchema } from '../correlation/evidence'
 import { IncidentService } from './incidents'
+import { consistentCounts } from '../correlation/private'
 import { policy } from '../correlation/defaults'
 import { fixture, scenarios, type Scenario } from '../demo/fixtures'
 import { disclosurePolicy as defaultDisclosure } from '../correlation/defaults'
@@ -303,6 +304,8 @@ export class PilotApi {
         'Observation timestamps are outside the permitted evidence window'
       )
     }
+    if (!consistentCounts(event))
+      fail(422, 'COUNTS_REJECTED', 'Observation counts are inconsistent')
     if (!validSequence(event, times, policy)) {
       fail(422, 'SEQUENCE_REJECTED', 'Observation sequence is invalid')
     }
@@ -343,6 +346,11 @@ export class PilotApi {
           hash,
           this.now()
         )
+      // Private by default. An idempotent retry cannot upgrade earlier consent.
+      if (member.sharing)
+        this.store.db
+          .query('INSERT INTO shareable_observations VALUES (?,?)')
+          .run(collector.id, event.eventId)
       this.store.audit(
         'collector:' + collector.id,
         'observation_accepted',
@@ -380,7 +388,7 @@ export class PilotApi {
     })()
     return id
   }
-  private async simulate(scenario: Scenario, reset: boolean, session: SessionRow) {
+  private async simulate(scenario: Scenario, reset: boolean, session: SessionRow, single = false) {
     if (this.simulationActive) fail(409, 'RUN_BUSY', 'A controlled run is already in progress')
     this.simulationActive = true
     try {
@@ -407,6 +415,7 @@ export class PilotApi {
       let rejected = 0
       let duplicates = 0
       for (const observation of sample.observations) {
+        if (single && observation.organizationId !== 'demo-alpha') continue
         const seed = this.options.seeds.find((s) => s.id === observation.collectorId)
         if (!seed) continue
         const event = { ...observation, eventId: runId + ':' + observation.eventId }
@@ -550,6 +559,18 @@ export class PilotApi {
         this.store.db.query('DELETE FROM sessions WHERE id_hash=?').run(session.id_hash)
         return reply({ loggedOut: true }, 200, { 'Set-Cookie': this.setCookie('', 0) })
       }
+      if (path === '/api/pilot/private-briefs') {
+        if (request.method !== 'GET' || url.search)
+          fail(405, 'METHOD_REJECTED', 'Use GET without query parameters')
+        if (session.role !== 'participant' || !session.organization_id)
+          fail(403, 'PARTICIPANT_REQUIRED', 'Private briefs require a participant session')
+        if (
+          request.headers.get('X-QS-CSRF') !== session.csrf ||
+          request.headers.get('Sec-Fetch-Site') === 'cross-site'
+        )
+          fail(403, 'SESSION_MISMATCH', 'Refresh your participant session')
+        return reply(this.incidents.own(session, this.now()))
+      }
       if (path === '/api/pilot/incidents' && request.method === 'GET') {
         return reply({
           incidents: this.incidents.visible(session, this.now()),
@@ -618,6 +639,7 @@ export class PilotApi {
             { sharing: input.shareEvidence },
             this.now()
           )
+          this.incidents.refresh(this.now())
         })()
         return reply({ sharing: input.shareEvidence })
       }
@@ -841,10 +863,21 @@ export class PilotApi {
       }
       if (path === '/api/pilot/simulate' && request.method === 'POST') {
         const input = z
-          .object({ scenario: z.enum(scenarios), resetTestMembership: boolean })
+          .object({
+            scenario: z.enum(scenarios),
+            resetTestMembership: boolean,
+            singleReporter: boolean.optional(),
+          })
           .strict()
           .parse(this.parse(await this.body(request)))
-        return reply(await this.simulate(input.scenario, input.resetTestMembership, session))
+        return reply(
+          await this.simulate(
+            input.scenario,
+            input.resetTestMembership,
+            session,
+            input.singleReporter
+          )
+        )
       }
       fail(404, 'NOT_FOUND', 'Endpoint not found')
     } catch (error) {

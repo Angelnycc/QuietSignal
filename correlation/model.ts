@@ -200,7 +200,35 @@ export function validSequence(event: Observation, times: number[], policy: Polic
 }
 // Distinguish valid but insufficient reports from invalid timing. A bare
 // connection may support ONLY the original update rule.
+export function approvalState(event: Observation): 'approved' | 'unapproved' | 'unknown' | null {
+  switch (event.kind) {
+    case 'admin-grant':
+      return event.changeApproval
+    case 'mail-forwarding':
+      return event.recipientApproval
+    case 'file-encryption':
+    case 'cloud-key':
+      return event.jobApproval
+    case 'wallet-transfer':
+      return event.paymentApproval
+    case 'ai-access':
+      return event.workApproval
+    case 'domain-change':
+      // Both authorizations are required. Mixed evidence needs local review.
+      return event.hostApproval === event.changeApproval ? event.hostApproval : 'unknown'
+    default:
+      return null
+  }
+}
+
+// Activity alone is insufficient for a shared finding. Keep authorization
+// separate so an unresolved approval can generate a *private* follow-up.
 function qualifies(event: Observation, times: number[]): boolean {
+  const approval = approvalState(event)
+  return (approval === null || approval === 'unapproved') && matchesActivity(event, times)
+}
+
+export function matchesActivity(event: Observation, times: number[]): boolean {
   switch (event.kind) {
     case 'approval-burst':
       return event.unfamiliarDevice && event.deniedAtMs.length >= 5
@@ -213,43 +241,23 @@ function qualifies(event: Observation, times: number[]): boolean {
     case 'unusual-upload':
       return event.newDestination && event.sentMB >= 500 && event.sentMB >= 5 * event.typicalMB
     case 'admin-grant':
-      return (
-        event.standardToAdmin && event.changeApproval === 'unapproved' && event.grantedAnotherRole
-      )
+      return event.standardToAdmin && event.grantedAnotherRole
     case 'mail-forwarding':
-      return (
-        event.unfamiliarDevice &&
-        event.externalForwardingEnabled &&
-        event.recipientApproval === 'unapproved'
-      )
+      return event.unfamiliarDevice && event.externalForwardingEnabled
     case 'file-encryption':
       return (
         event.encryptedFileCount >= 100 &&
         event.folderCount >= 3 &&
-        event.folderCount <= event.encryptedFileCount &&
-        event.jobApproval === 'unapproved'
+        event.folderCount <= event.encryptedFileCount
       )
     case 'domain-change':
-      return (
-        event.recordChanged &&
-        event.hostApproval === 'unapproved' &&
-        event.confirmingResolvers >= 2 &&
-        event.changeApproval === 'unapproved'
-      )
+      return event.recordChanged && event.confirmingResolvers >= 2
     case 'cloud-key':
-      return event.newRegion && event.secretsRead >= 10 && event.jobApproval === 'unapproved'
+      return event.newRegion && event.secretsRead >= 10
     case 'wallet-transfer':
-      return (
-        event.newSpenderGranted &&
-        event.transferBySameSpender &&
-        event.paymentApproval === 'unapproved'
-      )
+      return event.newSpenderGranted && event.transferBySameSpender
     case 'ai-access':
-      return (
-        event.broadReadGranted &&
-        event.restrictedDocumentsRead >= 50 &&
-        event.workApproval === 'unapproved'
-      )
+      return event.broadReadGranted && event.restrictedDocumentsRead >= 50
     case 'new-destination':
     case 'post-update-process-chain':
       return true

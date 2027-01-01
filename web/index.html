@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f6ee" />
     <meta name="referrer" content="no-referrer" />
+    <link
+      rel="alternate"
+      type="application/json"
+      href="https://quietsignal.netlify.app/agent.json"
+    />
     <title>QuietSignal — Shared warnings, private logs</title>
     <meta
       name="description"
@@ -51,13 +56,14 @@
           <div class="kicker eyebrow">Private security checks</div>
           <h1>Check your exposure.<br /><em>Keep logs private.</em></h1>
           <p>
-            Find out which computers need an update, trace a warning back to the software you use
-            and share a signed result without handing over device logs.
+            Find computers that missed an update. Trace supplier warnings to the apps you use. Give
+            a client one signed answer while keeping activity logs on the device.
           </p>
           <div class="actions">
             <a class="btn hot" href="#quick">Check my browser <i data-icon="arrow"></i></a>
-            <a class="btn outline" href="#devices">Device desk <i data-icon="down"></i></a>
+            <a class="btn outline" href="#solo">Try one alert <i data-icon="down"></i></a>
           </div>
+          <a class="agent-jump" href="#agents">Automation for agents <i data-icon="arrow"></i></a>
         </div>
         <figure class="land">
           <div class="terrain">
@@ -106,9 +112,9 @@
               <div class="ticket"><span>Device desk</span><span>Local pilot</span></div>
               <h3>What changed on this computer?</h3>
               <p>
-                Check disk encryption, firewall settings, pending updates and Chrome or Edge
-                versions. Turn on five-minute checks to see what changes while your workspace is
-                unlocked.
+                Run the local checker to read disk encryption, firewall settings, pending updates
+                and Chrome or Edge versions. Optional five-minute checks run while unlocked.
+                Visiting this page never scans your computer.
               </p>
               <div class="signal-path">
                 <span>Device</span><i data-icon="arrow"></i><span>Local checks</span
@@ -127,9 +133,9 @@
               <div class="ticket"><span>Update desk</span><span>In your browser</span></div>
               <h3>Which computers still need an update?</h3>
               <p>
-                Set a minimum version for Chrome or Edge. Enter results, import a spreadsheet saved
-                as CSV or request signed replies. Computers that haven’t reported stay on the
-                follow-up list.
+                Set a minimum Chrome or Edge version for up to 250 computers. Enter readings, import
+                a CSV or request signed replies. Recheck after an update. Missing or stale results
+                stay on the follow-up list.
               </p>
               <div class="signal-path">
                 <span>Set a rule</span><i data-icon="arrow"></i><span>Check replies</span
@@ -211,11 +217,11 @@ go run . console</code></pre>
           <nav class="toolnav" aria-label="Tools">
             <a href="#dashboard"
               ><i data-icon="wave"></i
-              ><span>Network demo<small>See when teams get a warning</small></span></a
+              ><span>Network demo<small>Compare private and shared briefs</small></span></a
             >
             <a href="#inventory"
               ><i data-icon="tree"></i
-              ><span>Check exposure<small>Find affected apps and services</small></span></a
+              ><span>Check exposure<small>Trace software dependencies</small></span></a
             >
             <a href="#suppliers"
               ><i data-icon="radar"></i
@@ -233,10 +239,10 @@ go run . console</code></pre>
                 <div class="kicker light">
                   Interactive demo · 11 warning types · 22 fictional cases
                 </div>
-                <h2>Is anyone else seeing this?</h2>
+                <h2>What if only your team sees it?</h2>
                 <p class="guide">
-                  Choose a warning and compare two cases. See what each company observed, what
-                  changed the decision and what your team can check next.
+                  One company can act on its own evidence. Change the number of companies to see
+                  when other teams can get a warning. All companies and events here are fictional.
                 </p>
               </div>
               <button class="reset" id="reset"><i data-icon="undo"></i>Reset demo</button>
@@ -258,7 +264,7 @@ go run . console</code></pre>
                   /></label>
                 </fieldset>
                 <section class="rule-card" aria-label="When a brief can be shared">
-                  <h3>What qualifies for a brief?</h3>
+                  <h3>What qualifies for sharing?</h3>
                   <p>
                     <strong>Across companies</strong> At least
                     <b id="metric-members">3</b> companies must report matching activity in the last
@@ -272,20 +278,40 @@ go run . console</code></pre>
                 </section>
               </aside>
               <div class="sheet" id="case-report">
+                <div id="solo" class="simulation">
+                  <span class="kicker" id="case-label">Case 01</span>
+                  <div id="company-control">
+                    <span id="company-label">Companies reporting</span>
+                    <div id="company-options" role="group" aria-labelledby="company-label">
+                      <button data-count="1" aria-pressed="false">Only us</button>
+                      <button data-count="2" aria-pressed="false">2</button>
+                      <button data-count="3" aria-pressed="true">3</button>
+                    </div>
+                  </div>
+                </div>
                 <div id="case-modes" role="group" aria-label="Compare outcomes">
                   <button id="show-alert" aria-pressed="true">Shared brief</button>
+                  <button id="show-pending" aria-pressed="false" hidden>Approval unknown</button>
                   <button id="show-comparison" aria-pressed="false">No shared brief</button>
                 </div>
-                <div class="bar">
-                  <span class="kicker tag" id="verdict"
-                    ><span id="metric-briefs">1</span
-                    ><span id="brief-count">brief shared</span></span
-                  ><span class="kicker" id="case-label">Case 01</span>
-                </div>
+                <section id="outcome-pair" aria-label="Two separate decisions" aria-live="polite">
+                  <div id="local-decision">
+                    <span class="kicker"><i data-icon="lock"></i>Your company</span>
+                    <h4 id="local-status"></h4>
+                    <p id="local-check"></p>
+                  </div>
+                  <div id="group-decision">
+                    <span class="kicker"><i data-icon="wave"></i>Shared network</span>
+                    <h4 id="verdict">
+                      <span id="metric-briefs">1</span> <span id="brief-count">brief shared</span>
+                    </h4>
+                    <p id="group-check"></p>
+                  </div>
+                </section>
                 <h3 id="headline" aria-live="polite"></h3>
                 <p id="story"></p>
                 <section id="observations" aria-labelledby="observed-heading">
-                  <h4 id="observed-heading">What the companies reported</h4>
+                  <h4 id="observed-heading">What the example shows</h4>
                   <ol class="sequence">
                     <li>
                       <strong><i data-icon="box"></i>Software update</strong><span></span>
@@ -347,7 +373,7 @@ go run . console</code></pre>
                 </details>
                 <div class="foot-actions">
                   <button id="export-brief" class="textbtn">
-                    <i data-icon="download"></i>Download signed brief</button
+                    <i data-icon="download"></i>Download signed shared brief</button
                   ><a href="#verify" id="verify-link"
                     >Verify this brief <i data-icon="external"></i
                   ></a>
@@ -439,8 +465,8 @@ go run . console</code></pre>
           <article class="tool" id="suppliers" hidden>
             <div class="titleline">
               <div>
-                <div class="kicker light">Public records · CISA catalog</div>
-                <h2>Which software flaws have attackers used?</h2>
+                <div class="kicker light">Public records · Supplier watch</div>
+                <h2>Which warnings affect your software?</h2>
                 <p class="guide">
                   Search for software your team uses. Open a flaw’s record to check which versions
                   it affects, then compare them with the version you have installed.
@@ -465,10 +491,20 @@ go run . console</code></pre>
                   Check for updates <i data-icon="undo"></i>
                 </button>
               </div>
-              <p>
-                The U.S. Cybersecurity and Infrastructure Security Agency (CISA) lists flaws used in
-                real attacks. Each CVE number is a public identifier for one flaw. The date in each
-                row is when CISA added it to the catalog.
+              <div class="qs-sources" aria-label="Choose a vulnerability list">
+                <button id="qs-kev" aria-pressed="true">
+                  <strong>Known exploited</strong><span>CISA · Full catalog</span
+                  ><small id="qs-kev-time"></small>
+                </button>
+                <button id="qs-cve" aria-pressed="false">
+                  <strong>Newly disclosed</strong
+                  ><span>CVE Program · Sample (<b id="qs-new-count">—</b>)</span
+                  ><small id="qs-cve-time"></small>
+                </button>
+              </div>
+              <p id="qs-desc">
+                CISA lists flaws used in real attacks. Its date shows when CISA added the flaw.
+                Check the vendor notice to see if your installed version is affected.
               </p>
               <div class="search">
                 <input
@@ -494,7 +530,7 @@ go run . console</code></pre>
               <span id="watch-feedback" role="status"></span>
               <div class="column-guide" aria-hidden="true">
                 <span>Star</span><span>Supplier and product</span><span>Open CVE record</span
-                ><span>Added by CISA</span>
+                ><span id="qs-date-column">Added by CISA</span>
               </div>
               <div id="list" aria-label="Public vulnerabilities"></div>
               <div class="bar pager">
@@ -518,10 +554,17 @@ go run . console</code></pre>
                   check the supplier’s own notices too.
                 </p>
                 <p>
-                  On the public sites, opening Supplier watch checks CISA’s public catalog mirror.
-                  QuietSignal checks again each hour while this tab is active. Check for updates
-                  retries immediately. If a check fails, the last accepted list stays visible with
-                  its publication date. Files, search terms and stars stay in your browser.
+                  When available, FIRST’s daily EPSS score estimates the chance that attackers will
+                  exploit a vulnerability somewhere in the next 30 days. It cannot tell you whether
+                  your company was hit. A missing score means the estimate is unavailable.
+                </p>
+                <p>
+                  The server checks the CISA mirror and the CVE Program on a two-minute schedule.
+                  Your open view checks every two minutes. Source publishing, caching and outages
+                  can add delays. First seen here refers to the current collection history and may
+                  start with an initial import. Check for updates retries immediately. If a check
+                  fails, the last accepted list stays visible with its publication date. Files,
+                  search terms and stars stay in your browser.
                 </p>
               </details>
             </div>
@@ -574,8 +617,8 @@ go run . console</code></pre>
                 <div class="check-own">
                   <h4>Check your downloaded brief</h4>
                   <p>
-                    Choose the .json file saved by Download signed brief in Network demo. Your
-                    browser checks the file without uploading it.
+                    Choose the .json file saved by Download signed shared brief in Network demo.
+                    Your browser checks the file without uploading it.
                   </p>
                   <button class="btn outline" id="load-proof">
                     <i data-icon="file"></i>Choose signed file
@@ -609,40 +652,40 @@ go run . console</code></pre>
         <div class="kicker eyebrow">How it works</div>
         <h2>When does QuietSignal create a brief?</h2>
         <p class="rule-lead">
-          An alert at one company can have a harmless explanation. A brief helps your team
-          investigate when several companies report the same warning signs.
+          In the pilot, your own evidence can trigger a private brief immediately. A second,
+          separate decision determines whether other teams can receive a warning.
         </p>
         <div class="steps">
           <div>
-            <span>Compare</span>
-            <h3>Who noticed it?</h3>
+            <span>01 · Your evidence</span>
+            <h3>Act on the first signal</h3>
             <p>
-              To create a brief, QuietSignal needs at least three companies reporting matching
-              activity in the last 30 minutes. Fifty reports from a single company count once. Your
-              team can investigate its own alerts immediately.
+              One unexpected program starts after an update. Your team gets a private check to
+              investigate, even if you opt out of sharing. If a job approval is missing, verify it
+              locally. Silence from other companies tells you nothing about your safety.
             </p>
           </div>
           <div>
-            <span>Check the evidence</span>
-            <h3>What looks suspicious?</h3>
+            <span>02 · Permission</span>
+            <h3>Compare only eligible reports</h3>
             <p>
-              A wallet transfer is checked against payment approvals. Rapid file changes are checked
-              against planned jobs. Companies must report the same kind of activity in the same
-              service. Similar timing alone is insufficient.
+              The pilot stores internal organization and collector IDs. It uses them to verify the
+              source key and count each member once. Only consenting members’ reports can support a
+              shared brief. Fifty alerts from one company still count as one.
             </p>
           </div>
           <div>
-            <span>Share</span>
-            <h3>Who gets the warning?</h3>
+            <span>03 · Shared warning</span>
+            <h3>Give others a lead</h3>
             <p>
-              Only current members who agree to share contribute to a brief. Approved teams get a
-              signed report naming the service, the pattern, the time range and what to check. They
-              can verify it and compare it with their own records.
+              When at least three companies meet the same rule within 30 minutes, authorized
+              recipients can get a short list of checks. Contributor names and raw logs stay out. A
+              match can also reflect a legitimate software change.
             </p>
           </div>
         </div>
         <div class="rule-note">
-          <h3>What can trigger a brief?</h3>
+          <h3>Which patterns qualify for sharing?</h3>
           <p>
             These 11 rules use fictional examples. Open a group to see the conditions each company
             must meet. A match can help prioritize an investigation. It cannot prove an attack or
@@ -679,9 +722,9 @@ go run . console</code></pre>
             software version and internet address.
           </div>
           <div id="withheld-panel" role="tabpanel" aria-labelledby="withheld-tab" hidden>
-            The brief leaves out full logs, people’s names, wallet addresses, keys, file contents
-            and unrelated activity. A very unusual address could still give clues about who reported
-            it.
+            The shared brief excludes names, internal IDs, raw logs, wallet addresses, keys and file
+            contents. The pilot operator can access stored records. A rare address or time range
+            could still suggest who reported an event. Anonymity is never guaranteed.
           </div>
         </div>
       </section>
@@ -691,6 +734,27 @@ go run . console</code></pre>
           <h2>Good to know.</h2>
         </div>
         <div class="faq-list">
+          <details>
+            <summary>Can I check compliance without sharing logs?</summary>
+            <p>
+              Yes. For a browser update review, choose a minimum version for one platform and a
+              complete roster. Record a reading for each computer. Update and relaunch outdated
+              browsers, then check again. The client summary separates passing, outdated and
+              unresolved results. This measures the chosen rule only. It cannot certify your
+              organization against an entire compliance framework.
+            </p>
+          </details>
+          <details>
+            <summary>How does a company contribute an observation?</summary>
+            <p>
+              In the local pilot a test collector signs a small structured report with a rule, time
+              and details such as version or approval status. The pilot checks its registered key
+              and counts each member once. A report needs consent both when it arrives and when a
+              team requests a shared brief. Reports submitted while opted out stay private even
+              after opting in. Withdrawing consent does not erase stored observations or recall
+              downloads. This fictional exercise is separate from Device desk and your inventory.
+            </p>
+          </details>
           <details>
             <summary>Can I explore without an account?</summary>
             <p>
@@ -714,7 +778,8 @@ go run . console</code></pre>
               A software supplier can move to a new server during routine maintenance. In
               <a href="#cloud-address">A new cloud address</a>, three companies report the
               connection. None reports an update before it or an unexpected program starting
-              afterward. Without those details, QuietSignal has too little evidence to send a brief.
+              afterward. Without those details, QuietSignal has too little evidence to send a shared
+              brief.
             </p>
           </details>
           <details>
@@ -754,10 +819,10 @@ go run . console</code></pre>
           <details>
             <summary>How do I check a browser update for a client?</summary>
             <p>
-              Open <a href="#devices">Device desk</a><a href="#response">Update desk</a> and choose
-              New review. Use a minimum version from the release notice or your IT team. Enter
-              readings, import results, or ask for a one-time signed reply. An unanswered check
-              stays open. Preview the client copy before you send it.
+              Open <a href="#response">Update desk</a> and choose New review. Use a minimum version
+              from the release notice or your IT team. Enter readings, import results, or ask for a
+              one-time signed reply. An unanswered check stays open. Preview the client copy before
+              you send it.
             </p>
           </details>
           <details>
