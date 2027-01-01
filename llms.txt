@@ -1,0 +1,7 @@
+# QuietSignal
+Read-only public intelligence and private local triage.
+- [Machine-readable capabilities](https://quietsignal.netlify.app/agent.json)
+- [Local input schema](https://quietsignal.netlify.app/triage.schema.json)
+- [Integration guide](https://github.com/Angelnycc/QuietSignal/blob/main/docs/automation.md)
+- [Public catalog](https://quietsignal.netlify.app/.netlify/functions/kev-catalog)
+No private upload API. Do not send credentials, inventories, customer events or watchlists. No output grants authorization.

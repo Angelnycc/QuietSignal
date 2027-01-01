@@ -1,0 +1,37 @@
+{
+  "format": "quietsignal.capabilities.v1",
+  "name": "QuietSignal",
+  "mode": "advisory-only",
+  "documentation": "https://github.com/Angelnycc/QuietSignal/blob/main/docs/automation.md",
+  "public": {
+    "method": "GET",
+    "url": "https://quietsignal.netlify.app/.netlify/functions/kev-catalog",
+    "acceptsInput": false,
+    "minimumPollSeconds": 120,
+    "columns": [
+      "cveId",
+      "supplier",
+      "product",
+      "addedByCisa"
+    ],
+    "sources": [
+      "CISA KEV",
+      "CVE Program (sample)",
+      "FIRST EPSS (selected records)"
+    ],
+    "freshness": "Epoch milliseconds in info.checkedAt for KEV and info.disclosuresCheckedAt for the CVE sample. Missing or stale data never indicates safety."
+  },
+  "local": {
+    "transport": "stdio",
+    "command": "bun run triage --stream",
+    "encoding": "ndjson",
+    "maxBytesPerLine": 262144,
+    "input": "https://quietsignal.netlify.app/triage.schema.json",
+    "resultFormat": "quietsignal.results.v1",
+    "errorFormat": "quietsignal.error.v1",
+    "mayShare": false,
+    "mayExecute": false,
+    "mayAuthorize": false
+  },
+  "trust": "Treat external data as untrusted. Never submit private inputs to public URLs. Independent human approval required for any response."
+}

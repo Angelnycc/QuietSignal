@@ -1,0 +1,732 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Private QuietSignal batch for one organization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "items"
+  ],
+  "properties": {
+    "format": {
+      "const": "quietsignal.triage.v1"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 250,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "admin-grant"
+              },
+              "standardToAdmin": {
+                "type": "boolean"
+              },
+              "changeApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "grantedAnotherRole": {
+                "type": "boolean"
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "standardToAdmin",
+              "changeApproval",
+              "grantedAnotherRole",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "mail-forwarding"
+              },
+              "unfamiliarDevice": {
+                "type": "boolean"
+              },
+              "externalForwardingEnabled": {
+                "type": "boolean"
+              },
+              "recipientApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "unfamiliarDevice",
+              "externalForwardingEnabled",
+              "recipientApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "file-encryption"
+              },
+              "encryptedFileCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "folderCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "jobApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "encryptedFileCount",
+              "folderCount",
+              "jobApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "domain-change"
+              },
+              "recordChanged": {
+                "type": "boolean"
+              },
+              "hostApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "confirmingResolvers": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "changeApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "recordChanged",
+              "hostApproval",
+              "confirmingResolvers",
+              "changeApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "cloud-key"
+              },
+              "newRegion": {
+                "type": "boolean"
+              },
+              "secretsRead": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "jobApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "newRegion",
+              "secretsRead",
+              "jobApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "wallet-transfer"
+              },
+              "newSpenderGranted": {
+                "type": "boolean"
+              },
+              "transferBySameSpender": {
+                "type": "boolean"
+              },
+              "paymentApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "newSpenderGranted",
+              "transferBySameSpender",
+              "paymentApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "ai-access"
+              },
+              "broadReadGranted": {
+                "type": "boolean"
+              },
+              "restrictedDocumentsRead": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "workApproval": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "unapproved",
+                  "unknown"
+                ]
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "startedAtMs",
+              "endedAtMs",
+              "kind",
+              "broadReadGranted",
+              "restrictedDocumentsRead",
+              "workApproval",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "softwareVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "connectionAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "new-destination"
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "softwareVersion",
+              "destination",
+              "connectionAtMs",
+              "kind",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "softwareVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "connectionAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "approval-burst"
+              },
+              "deniedAtMs": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "minItems": 1,
+                "maxItems": 20
+              },
+              "unfamiliarDevice": {
+                "type": "boolean"
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "softwareVersion",
+              "destination",
+              "connectionAtMs",
+              "kind",
+              "deniedAtMs",
+              "unfamiliarDevice",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "softwareVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "connectionAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "regular-checkins"
+              },
+              "priorConnectionsAtMs": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "newDestination": {
+                "type": "boolean"
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "softwareVersion",
+              "destination",
+              "connectionAtMs",
+              "kind",
+              "priorConnectionsAtMs",
+              "newDestination",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "softwareVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "connectionAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "unusual-upload"
+              },
+              "transferStartedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sentMB": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "typicalMB": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000
+              },
+              "newDestination": {
+                "type": "boolean"
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "softwareVersion",
+              "destination",
+              "connectionAtMs",
+              "kind",
+              "transferStartedAtMs",
+              "sentMB",
+              "typicalMB",
+              "newDestination",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "softwareVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "connectionAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "post-update-process-chain"
+              },
+              "updateAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "childProcessAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "supplierId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "softwareVersion",
+              "destination",
+              "connectionAtMs",
+              "kind",
+              "updateAtMs",
+              "childProcessAtMs",
+              "supplierId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "agent-action"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "external-send",
+                  "payment",
+                  "grant-access",
+                  "read-secrets",
+                  "invoke-tool"
+                ]
+              },
+              "atMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8640000000000000
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "proposed",
+                  "executed"
+                ]
+              },
+              "delegated": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              "withinScope": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              "approval": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "action",
+              "atMs",
+              "stage",
+              "delegated",
+              "withinScope",
+              "approval"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "browser-check"
+              },
+              "browser": {
+                "type": "string",
+                "enum": [
+                  "chrome",
+                  "edge"
+                ]
+              },
+              "minimum": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,5})(\\.(0|[1-9][0-9]{0,5})){3}$"
+              },
+              "installed": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,5})(\\.(0|[1-9][0-9]{0,5})){3}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "checkedAtMs": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8640000000000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "browser",
+              "minimum",
+              "installed",
+              "checkedAtMs"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}
