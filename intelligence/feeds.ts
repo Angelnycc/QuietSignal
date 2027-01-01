@@ -117,7 +117,7 @@ async function scores(
   if (prior && prior.nextScoresAt > now) return { epss, nextScoresAt: prior.nextScoresAt }
   const retry = { epss, nextScoresAt: now + day }
   try {
-    const stop = AbortSignal.any([signal, AbortSignal.timeout(2500)])
+    const stop = AbortSignal.any([signal, AbortSignal.timeout(6500)])
     const result = (await publicJson('epss', request, stop, ids.join(','))).body as {
       status: string
       total: number
